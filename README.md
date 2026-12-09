@@ -1,4 +1,4 @@
-# fyrabeplan
+# fyrabig
 
 A self-hosted tool for planning the transition into retirement in Switzerland. It starts with a short conversation
 about your situation and keeps a list of the documents the calculations will need. German, French, Italian and
