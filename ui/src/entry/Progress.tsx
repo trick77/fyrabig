@@ -17,9 +17,9 @@ interface Props {
   onEdit: (key: Key) => void;
 }
 
-// Fortschritt says where the conversation stands and what is still to come:
+// Progress says where the conversation stands and what is still to come:
 // a column beside it, a bar on top of it on a narrow screen (index.css).
-export function Fortschritt({ answers, started, editing, onEdit }: Props) {
+export function Progress({ answers, started, editing, onEdit }: Props) {
   const { t } = useTranslation();
   // Only the narrow layout folds the list away.
   const [open, setOpen] = useState(false);

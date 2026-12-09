@@ -1,18 +1,25 @@
 import { setFetcher } from "../api";
-import { type Profile, EMPTY } from "../einstieg/questions";
+import { type Profile, EMPTY } from "../entry/questions";
 
 // A stand-in for the profile API: one document in memory, as the server
-// keeps one row.
+// keeps one row, with the same revision check.
 export interface FakeServer {
   profile: Profile;
-  // Every document a PUT carried, in order.
+  // Every document a PUT carried, in order, refused ones included.
   saved: Profile[];
   // Answer the next requests with this status instead; 0 answers normally.
   fail: number;
+  // When set, a PUT waits for it before it is answered.
+  hold: Promise<void> | null;
 }
 
 export function fakeServer(start: Profile = EMPTY): FakeServer {
-  const server: FakeServer = { profile: start, saved: [], fail: 0 };
+  const server: FakeServer = {
+    profile: start,
+    saved: [],
+    fail: 0,
+    hold: null,
+  };
   setFetcher(async (_url, init) => {
     if (server.fail) {
       return new Response(JSON.stringify({ error: "nope" }), {
@@ -20,10 +27,16 @@ export function fakeServer(start: Profile = EMPTY): FakeServer {
       });
     }
     switch (init?.method) {
-      case "PUT":
-        server.profile = JSON.parse(init.body as string) as Profile;
-        server.saved.push(server.profile);
+      case "PUT": {
+        const sent = JSON.parse(init.body as string) as Profile;
+        server.saved.push(sent);
+        if (server.hold) await server.hold;
+        if (sent.revision !== server.profile.revision) {
+          return Response.json(server.profile, { status: 409 });
+        }
+        server.profile = { ...sent, revision: sent.revision + 1 };
         return Response.json(server.profile);
+      }
       case "DELETE":
         server.profile = EMPTY;
         return new Response(null, { status: 204 });
@@ -36,6 +49,7 @@ export function fakeServer(start: Profile = EMPTY): FakeServer {
 
 // A couple with every question answered.
 export const COUPLE: Profile = {
+  revision: 7,
   language: "de",
   started: true,
   completed: true,

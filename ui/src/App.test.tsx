@@ -85,6 +85,8 @@ describe("first visit", () => {
     expect(screen.getByRole("navigation")).toBeVisible();
     expect(screen.getByText("Alle neun Fragen beantwortet")).toBeVisible();
     expect(server.profile).toEqual({
+      // The start and nine answers, each saved on the one before.
+      revision: 10,
       language: "de",
       started: true,
       completed: true,
@@ -115,6 +117,7 @@ describe("first visit", () => {
 
   it("refuses a date that is none, and says how to enter one", async () => {
     fakeServer({
+      revision: 1,
       language: "de",
       started: true,
       completed: false,
@@ -136,6 +139,7 @@ describe("first visit", () => {
 describe("coming back", () => {
   it("picks up where the conversation was left and says so", async () => {
     fakeServer({
+      revision: 1,
       language: "de",
       started: true,
       completed: false,
@@ -292,6 +296,7 @@ describe("when the server fails", () => {
 
   it("keeps the question open when an answer cannot be saved", async () => {
     const server = fakeServer({
+      revision: 1,
       language: "de",
       started: true,
       completed: false,
@@ -311,6 +316,133 @@ describe("when the server fails", () => {
     next();
     await screen.findByText("Danke, Eva.");
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+});
+
+describe("when a save is not taken", () => {
+  it("says a refusal is not worth repeating", async () => {
+    const server = fakeServer({ ...COUPLE, completed: false, revision: 1 });
+    history.replaceState(null, "", "/conversation");
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: "Wohnkanton" }));
+    await screen.findByText("Antwort ändern");
+    server.fail = 400;
+    next();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Diese Eingabe wurde nicht angenommen.",
+    );
+    click("Meldung schliessen");
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("shows a failed save in the overview too", async () => {
+    const server = fakeServer(COUPLE);
+    render(<App />);
+    await screen.findByRole("heading", { name: "Das wissen wir, Jan." });
+    server.fail = 500;
+    click("FR");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "L’enregistrement a échoué.",
+    );
+    expect(server.profile.language).toBe("de");
+  });
+
+  it("shows a failed start over, and keeps everything", async () => {
+    const server = fakeServer(COUPLE);
+    render(<App />);
+    await screen.findByRole("heading", { name: "Das wissen wir, Jan." });
+    server.fail = 500;
+    click("Neu beginnen");
+    click("Ja, alles löschen");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Das konnte nicht gespeichert werden.",
+    );
+    expect(
+      screen.getByRole("heading", { name: "Das wissen wir, Jan." }),
+    ).toBeVisible();
+    // The next save still goes through.
+    server.fail = 0;
+    click("IT");
+    await waitFor(() => expect(server.profile.language).toBe("it"));
+  });
+
+  it("shows what another browser stored instead of writing over it", async () => {
+    const server = fakeServer(COUPLE);
+    render(<App />);
+    await screen.findByRole("heading", { name: "Das wissen wir, Jan." });
+    // Meanwhile, on the other tablet.
+    server.profile = {
+      ...COUPLE,
+      revision: 8,
+      answers: { ...COUPLE.answers, canton: "GR" },
+    };
+    click("FR");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Deine Angaben wurden inzwischen an einem anderen Ort geändert.",
+    );
+    expect(screen.getByText("Graubünden")).toBeVisible();
+    expect(server.profile.answers.canton).toBe("GR");
+    expect(server.profile.language).toBe("de");
+    // From the copy just shown, a save is taken again.
+    click("FR");
+    await waitFor(() => expect(server.profile.language).toBe("fr"));
+    expect(server.profile.answers.canton).toBe("GR");
+  });
+});
+
+describe("two actions in a row", () => {
+  it("stores both, the second on top of the first", async () => {
+    const server = fakeServer(COUPLE);
+    let release = () => {};
+    server.hold = new Promise<void>((r) => (release = r));
+    render(<App />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Wohnkanton: ändern" }),
+    );
+    fireEvent.change(await screen.findByLabelText("Kanton wählen"), {
+      target: { value: "GR" },
+    });
+    next();
+    // The answer is still on its way when the language is switched.
+    await waitFor(() => expect(server.saved).toHaveLength(1));
+    click("FR");
+    server.hold = null;
+    release();
+    await waitFor(() => expect(server.profile.language).toBe("fr"));
+    expect(server.profile.answers.canton).toBe("GR");
+    expect(server.profile.revision).toBe(9);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+});
+
+describe("changing an answer above a question still open", () => {
+  it("shows the question being changed, not only up to the gap", async () => {
+    // Alone until now; as a couple, the partner's name is open.
+    fakeServer({
+      revision: 3,
+      language: "de",
+      started: true,
+      completed: false,
+      answers: {
+        name: "Eva",
+        birth: "1968-03-12",
+        household: "married",
+        canton: "ZH",
+        work: "none",
+      },
+    });
+    render(<App />);
+    await screen.findByText("Wie heisst dein Partner?");
+    click("Wohnkanton");
+    expect(await screen.findByText("Antwort ändern")).toBeVisible();
+    expect(screen.getByLabelText("Kanton wählen")).toHaveValue("ZH");
+    fireEvent.change(screen.getByLabelText("Kanton wählen"), {
+      target: { value: "GR" },
+    });
+    next();
+    // Back at the gap afterwards.
+    expect(await screen.findByLabelText("Vorname")).toBeVisible();
+    expect(screen.getByText("Graubünden")).toBeVisible();
   });
 });
 

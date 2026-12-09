@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { stationAnswers } from "../einstieg/format";
+import { stationAnswers } from "../entry/format";
 import {
   type Answers,
   type DocRow,
@@ -8,16 +8,16 @@ import {
   STATIONS,
   docRows,
   visible,
-} from "../einstieg/questions";
+} from "../entry/questions";
 
 interface Props {
   answers: Answers;
   onEdit: (key: Key) => void;
 }
 
-// Stand is what the conversation left: the answers, the documents at hand and
+// Overview is what the conversation left: the answers, the documents at hand and
 // missing, and what each topic still waits for.
-export function Stand({ answers: a, onEdit }: Props) {
+export function Overview({ answers: a, onEdit }: Props) {
   const { t } = useTranslation();
   const rows = docRows(a);
   const missing = rows.filter((r) => !r.ok);
@@ -32,16 +32,16 @@ export function Stand({ answers: a, onEdit }: Props) {
     : CONCERNS;
 
   return (
-    <main className="stand">
-      <p className="kicker">{t("stand.kicker")}</p>
-      <h1>{t("stand.title", { name: a.name })}</h1>
+    <main className="overview">
+      <p className="kicker">{t("overview.kicker")}</p>
+      <h1>{t("overview.title", { name: a.name })}</h1>
       <p className="intro">
         {missing.length
-          ? t("stand.missing", { count: missing.length })
-          : t("stand.complete")}
+          ? t("overview.missing", { count: missing.length })
+          : t("overview.complete")}
       </p>
 
-      <h2>{t("stand.answers")}</h2>
+      <h2>{t("overview.answers")}</h2>
       <dl>
         {STATIONS.map((s) => (
           <div key={s} className="line">
@@ -59,7 +59,7 @@ export function Stand({ answers: a, onEdit }: Props) {
         ))}
       </dl>
 
-      <h2>{t("stand.docs")}</h2>
+      <h2>{t("overview.docs")}</h2>
       <ul className="docs">
         {rows.map((r) => (
           <li key={`${r.who}-${r.doc}`} className={r.ok ? "" : "miss"}>
@@ -69,14 +69,14 @@ export function Stand({ answers: a, onEdit }: Props) {
             <span>{label(r)}</span>
             <span className="h">
               {r.ok
-                ? t("stand.present")
-                : `${t("stand.absent")} ${t(`opt.docHints.${r.doc}`)}`}
+                ? t("overview.present")
+                : `${t("overview.absent")} ${t(`opt.docHints.${r.doc}`)}`}
             </span>
           </li>
         ))}
       </ul>
 
-      <h2>{chosen.length ? t("stand.concerns") : t("stand.topics")}</h2>
+      <h2>{chosen.length ? t("overview.concerns") : t("overview.topics")}</h2>
       <div className="cards">
         {topics.map((c) => {
           const need = missing.filter((r) => c.needs.includes(r.doc));
@@ -85,8 +85,8 @@ export function Stand({ answers: a, onEdit }: Props) {
               <b>{t(`opt.concerns.${c.id}`)}</b>
               <span>
                 {need.length
-                  ? `${t("stand.need")} ${need.map(label).join(", ")}`
-                  : t("stand.ready")}
+                  ? `${t("overview.need")} ${need.map(label).join(", ")}`
+                  : t("overview.ready")}
               </span>
             </div>
           );

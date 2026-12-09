@@ -5,10 +5,10 @@ import type { Catalog } from "./de";
 export const fr = {
   title: "fyrabeplan",
   menu: {
-    stand: "Ta situation",
-    vorsorge: "Prévoyance",
-    steuern: "Impôts",
-    fristen: "Délais",
+    overview: "Ta situation",
+    pensions: "Prévoyance",
+    taxes: "Impôts",
+    deadlines: "Délais",
     talk: "Entretien",
     label: "Menu principal",
     language: "Langue",
@@ -25,6 +25,11 @@ export const fr = {
     loadFailed: "Tes données n’ont pas pu être chargées.",
     saveFailed:
       "L’enregistrement a échoué. Tes réponses précédentes sont toujours là, merci de réessayer.",
+    refused:
+      "Cette saisie n’a pas été acceptée. Merci de la vérifier ; si elle est correcte, recharge la page.",
+    conflict:
+      "Tes données ont été modifiées ailleurs entre-temps. Tu vois maintenant l’état actuel ; ta dernière saisie n’a pas été enregistrée.",
+    dismiss: "Fermer le message",
     retry: "Réessayer",
   },
   common: {
@@ -249,7 +254,7 @@ export const fr = {
     topics_one: "{{count}} sujet",
     topics_other: "{{count}} sujets",
   },
-  stand: {
+  overview: {
     kicker: "Ta situation",
     title: "Voici ce que nous savons, {{name}}.",
     complete:

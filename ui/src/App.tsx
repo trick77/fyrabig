@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { api } from "./api";
-import { Einstieg } from "./einstieg/Einstieg";
+import { ApiError, ConflictError, api } from "./api";
+import { Entry } from "./entry/Entry";
 import {
   type Key,
   type Profile,
@@ -9,16 +9,20 @@ import {
   EMPTY,
   active,
   answer,
-} from "./einstieg/questions";
+  visible,
+} from "./entry/questions";
 import { LANGUAGES, type Language, isLanguage, setLanguage } from "./i18n";
-import { Stand } from "./stand/Stand";
+import { Overview } from "./overview/Overview";
 
-type View = "stand" | "talk";
+type View = "overview" | "talk";
+// What went wrong with the last save, as a key of the catalog's status texts.
+type Notice = "saveFailed" | "refused" | "conflict";
 
 // "/" is wherever the household stands: the overview once the conversation
 // is finished, the conversation until then.
 const TALK_PATH = "/conversation";
-const viewOf = (path: string): View => (path === TALK_PATH ? "talk" : "stand");
+const viewOf = (path: string): View =>
+  path === TALK_PATH ? "talk" : "overview";
 
 export default function App() {
   const { t, i18n } = useTranslation();
@@ -27,17 +31,27 @@ export default function App() {
   const [view, setView] = useState<View>(() => viewOf(location.pathname));
   const [editing, setEditing] = useState<Key | null>(null);
   const [resumed, setResumed] = useState(false);
-  const [saveFailed, setSaveFailed] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
   const [confirming, setConfirming] = useState(false);
-  // One save at a time: a second click while one runs is dropped, not queued
-  // on top of a document the first is about to replace.
-  const saving = useRef(false);
+  // What the server holds as far as this page knows: the document the next
+  // save starts from. State alone would not do, a save queued behind another
+  // must build on that one's result, not on the render it was clicked in.
+  const latest = useRef<Profile>(EMPTY);
+  // Saves run one after the other, each on the result of the one before:
+  // none is dropped, none overwrites another.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+
+  const adopt = (p: Profile) => {
+    latest.current = p;
+    setProfile(p);
+  };
 
   const fetchProfile = useCallback(async () => {
     setLoad("loading");
     try {
       const p = await api.profile();
       if (isLanguage(p.language)) setLanguage(p.language);
+      latest.current = p;
       setProfile(p);
       setResumed(p.started && !!active(p.answers, null));
       // "/" means the overview only once there is one. Pinned here, so the
@@ -63,19 +77,32 @@ export default function App() {
     return () => window.removeEventListener("popstate", back);
   }, []);
 
-  const save = async (next: Profile): Promise<boolean> => {
-    if (saving.current) return false;
-    saving.current = true;
-    setSaveFailed(false);
-    try {
-      setProfile(await api.save(next));
-      return true;
-    } catch {
-      setSaveFailed(true);
-      return false;
-    } finally {
-      saving.current = false;
-    }
+  // save applies change to the latest profile and stores the result; false
+  // when it was not stored, with the reason on screen.
+  const save = (change: (p: Profile) => Profile): Promise<boolean> => {
+    const run = async (): Promise<boolean> => {
+      setNotice(null);
+      try {
+        adopt(await api.save(change(latest.current)));
+        return true;
+      } catch (err) {
+        if (err instanceof ConflictError) {
+          // Another browser was faster: show what is stored now rather than
+          // write an older copy over it.
+          adopt(err.stored);
+          if (isLanguage(err.stored.language)) setLanguage(err.stored.language);
+          setEditing(null);
+          setNotice("conflict");
+        } else {
+          const refused = err instanceof ApiError && err.refused;
+          setNotice(refused ? "refused" : "saveFailed");
+        }
+        return false;
+      }
+    };
+    const result = queue.current.then(run);
+    queue.current = result;
+    return result;
   };
 
   const go = (to: View, edit: Key | null = null) => {
@@ -83,8 +110,8 @@ export default function App() {
     if (location.pathname !== path) history.pushState(null, "", path);
     setView(to);
     setEditing(edit);
-    setSaveFailed(false);
-    if (to === "stand") window.scrollTo(0, 0);
+    setNotice(null);
+    if (to === "overview") window.scrollTo(0, 0);
   };
 
   const language = (
@@ -92,10 +119,13 @@ export default function App() {
   ) as Language;
 
   const onAnswer = async (key: Key, value: Value) => {
-    const answers = answer(profile.answers, key, value);
-    const completed = profile.completed || !active(answers, null);
     setView("talk");
-    if (await save({ ...profile, language, answers, completed })) {
+    const stored = await save((p) => {
+      const answers = answer(p.answers, key, value);
+      const completed = p.completed || !active(answers, null);
+      return { ...p, language, answers, completed };
+    });
+    if (stored) {
       setEditing(null);
       setResumed(false);
     }
@@ -105,25 +135,38 @@ export default function App() {
     setLanguage(l);
     // Before the first answer there is nothing to store it with; the browser
     // remembers it until then.
-    if (profile.started) void save({ ...profile, language: l });
+    if (latest.current.started) void save((p) => ({ ...p, language: l }));
   };
 
   const reset = async () => {
     setConfirming(false);
+    setNotice(null);
+    // Behind any save still on its way: that one must not bring the profile
+    // back. The queue itself never rejects, or the saves after it would not
+    // run.
+    const done = queue.current.then(() => api.reset());
+    queue.current = done.catch(() => undefined);
     try {
-      await api.reset();
+      await done;
     } catch {
-      setSaveFailed(true);
+      setNotice("saveFailed");
       return;
     }
-    setProfile(EMPTY);
+    adopt(EMPTY);
     setResumed(false);
-    go("talk");
+    setEditing(null);
+    setView("talk");
     history.replaceState(null, "", "/");
     window.scrollTo(0, 0);
   };
 
-  const shown: View = view === "stand" && profile.completed ? "stand" : "talk";
+  const shown: View =
+    view === "overview" && profile.completed ? "overview" : "talk";
+  // An answer that no longer applies cannot be changed (questions.active).
+  const edit =
+    editing && visible(profile.answers).some((q) => q.key === editing)
+      ? editing
+      : null;
 
   return (
     <div className="page">
@@ -132,14 +175,14 @@ export default function App() {
         {profile.completed && (
           <nav className="menu" aria-label={t("menu.label")}>
             <button
-              className={shown === "stand" ? "on" : ""}
-              aria-current={shown === "stand" ? "page" : undefined}
-              onClick={() => go("stand")}
+              className={shown === "overview" ? "on" : ""}
+              aria-current={shown === "overview" ? "page" : undefined}
+              onClick={() => go("overview")}
             >
-              {t("menu.stand")}
+              {t("menu.overview")}
             </button>
             {/* Named so the household sees what is coming; nothing behind them yet. */}
-            {(["vorsorge", "steuern", "fristen"] as const).map((m) => (
+            {(["pensions", "taxes", "deadlines"] as const).map((m) => (
               <button key={m} className="soon" disabled>
                 {t(`menu.${m}`)}
               </button>
@@ -178,19 +221,18 @@ export default function App() {
         </div>
       )}
       {load === "ready" && shown === "talk" && (
-        <Einstieg
+        <Entry
           profile={profile}
-          editing={editing}
+          editing={edit}
           resumed={resumed}
-          saveFailed={saveFailed}
-          onStart={() => void save({ ...profile, language, started: true })}
+          onStart={() => void save((p) => ({ ...p, language, started: true }))}
           onAnswer={(k, v) => void onAnswer(k, v)}
           onEdit={(k) => go("talk", k)}
-          onDone={() => go("stand")}
+          onDone={() => go("overview")}
         />
       )}
-      {load === "ready" && shown === "stand" && (
-        <Stand answers={profile.answers} onEdit={(k) => go("talk", k)} />
+      {load === "ready" && shown === "overview" && (
+        <Overview answers={profile.answers} onEdit={(k) => go("talk", k)} />
       )}
 
       {load === "ready" && (
@@ -212,6 +254,20 @@ export default function App() {
             )
           )}
         </footer>
+      )}
+
+      {/* At the screen's edge, in every view: a save can fail from the
+          overview and the footer as well as from a question. */}
+      {notice && (
+        <div className="notice" role="alert">
+          <span>{t(`status.${notice}`)}</span>
+          <button
+            aria-label={t("status.dismiss")}
+            onClick={() => setNotice(null)}
+          >
+            ×
+          </button>
+        </div>
       )}
     </div>
   );
