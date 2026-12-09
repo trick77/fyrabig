@@ -219,8 +219,63 @@ describe("changing an answer", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Allein" }));
     await screen.findByText(/Welche Vorsorge und welches Vermögen hast du/);
     expect(server.profile.answers.partnerName).toBeUndefined();
-    expect(server.profile.completed).toBe(true);
     expect(screen.getByText("Frage 7 von 9")).toBeVisible();
+    // Open questions again: no overview to show, so no menu either.
+    expect(server.profile.completed).toBe(false);
+    expect(screen.queryByRole("navigation")).toBeNull();
+    click("Nichts davon, weiter");
+    await screen.findByText(/Welche Unterlagen hast du/);
+    click("Nichts davon, weiter");
+    await screen.findByText(/Das war die letzte Frage/);
+    expect(server.profile.completed).toBe(true);
+    expect(screen.getByRole("navigation")).toBeVisible();
+  });
+
+  it("keeps a tick list usable when another browser turns one into a couple", async () => {
+    const alone = {
+      revision: 6,
+      language: "de" as const,
+      started: true,
+      completed: false,
+      answers: {
+        name: "Eva",
+        birth: "1968-03-12",
+        household: "single",
+        canton: "ZH",
+        work: "none",
+        when: "unknown",
+      },
+    };
+    const server = fakeServer(alone);
+    render(<App />);
+    await screen.findByText(/Welche Vorsorge und welches Vermögen hast du/);
+    click("Pensionskasse");
+    // Meanwhile, elsewhere: married, and everything about the partner.
+    server.profile = {
+      ...alone,
+      revision: 10,
+      answers: {
+        ...alone.answers,
+        household: "married",
+        partnerName: "Tom",
+        partnerBirth: "1966-01-02",
+        work2: "none",
+      },
+    };
+    next();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "an einem anderen Ort geändert",
+    );
+    // The same question, now asked per person, and it still takes ticks.
+    const tom = within(await screen.findByRole("group", { name: "Tom" }));
+    fireEvent.click(tom.getByRole("button", { name: "Säule 3a" }));
+    next();
+    await screen.findByText(/Welche Unterlagen habt ihr/);
+    expect(server.profile.answers.inventory).toEqual({
+      me: [],
+      partner: ["3a"],
+      shared: [],
+    });
   });
 
   it("ticks per person for a couple", async () => {
@@ -276,6 +331,21 @@ describe("language", () => {
     click("Let’s go");
     await screen.findByText("What should I call you?");
     expect(server.profile.language).toBe("en");
+  });
+
+  it("is stored when chosen while the start is still on its way", async () => {
+    const server = fakeServer();
+    let release = () => {};
+    server.hold = new Promise<void>((r) => (release = r));
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: "Los geht’s" }));
+    await waitFor(() => expect(server.saved).toHaveLength(1));
+    click("FR");
+    server.hold = null;
+    release();
+    await screen.findByText("Comment dois-je t’appeler ?");
+    await waitFor(() => expect(server.profile.language).toBe("fr"));
+    expect(server.profile.started).toBe(true);
   });
 });
 
@@ -463,6 +533,11 @@ describe("starting over", () => {
     expect(server.profile.started).toBe(false);
     expect(screen.queryByRole("navigation")).toBeNull();
     expect(location.pathname).toBe("/");
+    // The count went on over the reset, and the fresh start goes on from it.
+    click("Los geht’s");
+    await screen.findByText("Wie soll ich dich ansprechen?");
+    expect(server.profile.revision).toBe(9);
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });
 

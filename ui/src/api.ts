@@ -58,7 +58,7 @@ export const api = {
   // answer is what the server stored, at its new revision.
   save: async (p: Profile): Promise<Profile> =>
     (await (await send("PUT", p)).json()) as Profile,
-  reset: async (): Promise<void> => {
-    await send("DELETE");
-  },
+  // Starts over; the answer is the empty profile, its revision counted on.
+  reset: async (): Promise<Profile> =>
+    (await (await send("DELETE")).json()) as Profile,
 };

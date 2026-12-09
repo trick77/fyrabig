@@ -18,7 +18,7 @@ interface Props {
   q: Question;
   answers: Answers;
   // Never disabled while a save runs: a button that stays grey after a hiccup
-  // is a dead end. The caller drops what arrives during a save.
+  // is a dead end. The caller stores answers one after the other.
   onAnswer: (v: Value) => void;
 }
 
@@ -222,19 +222,26 @@ function Multi({ q, answers, onAnswer }: Props) {
       asked.map((g) => [g.id, before[g.id] ?? []] as const),
     );
   });
-  const count = Object.values(sets).reduce((n, s) => n + s.length, 0);
+  // A group that was not asked when this mounted has no ticks yet: who is
+  // asked can change under it, when another browser's answers come in.
+  const ticks = (group: string): string[] => sets[group] ?? [];
+  const count = asked.reduce((n, g) => n + ticks(g.id).length, 0);
   const toggle = (group: string, code: string) =>
-    setSets((s) => ({
-      ...s,
-      [group]: s[group].includes(code)
-        ? s[group].filter((c) => c !== code)
-        : [...s[group], code],
-    }));
+    setSets((s) => {
+      const before = s[group] ?? [];
+      return {
+        ...s,
+        [group]: before.includes(code)
+          ? before.filter((c) => c !== code)
+          : [...before, code],
+      };
+    });
   const send = () => {
     // In the order offered, whatever order they were ticked in.
     const picked = Object.fromEntries(
       asked.map(
-        (g) => [g.id, g.options.filter((o) => sets[g.id].includes(o))] as const,
+        (g) =>
+          [g.id, g.options.filter((o) => ticks(g.id).includes(o))] as const,
       ),
     );
     onAnswer(q.kind === "groups" ? (picked as unknown as Groups) : picked.me);
@@ -249,7 +256,7 @@ function Multi({ q, answers, onAnswer }: Props) {
             {title && <div className="grp">{title}</div>}
             <div className="chips">
               {g.options.map((code) => {
-                const on = sets[g.id].includes(code);
+                const on = ticks(g.id).includes(code);
                 return (
                   <button
                     key={code}

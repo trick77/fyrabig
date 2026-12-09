@@ -78,12 +78,15 @@ export default function App() {
   }, []);
 
   // save applies change to the latest profile and stores the result; false
-  // when it was not stored, with the reason on screen.
-  const save = (change: (p: Profile) => Profile): Promise<boolean> => {
+  // when it was not stored, with the reason on screen. A change that returns
+  // null has nothing to store. change runs when its turn comes, not when it
+  // was clicked: it must read what it depends on (the language) then.
+  const save = (change: (p: Profile) => Profile | null): Promise<boolean> => {
     const run = async (): Promise<boolean> => {
       setNotice(null);
       try {
-        adopt(await api.save(change(latest.current)));
+        const next = change(latest.current);
+        if (next) adopt(await api.save(next));
         return true;
       } catch (err) {
         if (err instanceof ConflictError) {
@@ -114,16 +117,20 @@ export default function App() {
     if (to === "overview") window.scrollTo(0, 0);
   };
 
-  const language = (
-    isLanguage(i18n.language) ? i18n.language : "de"
-  ) as Language;
+  // The language shown right now; not a render's copy, a queued save asks
+  // when it runs.
+  const current = (): Language =>
+    isLanguage(i18n.language) ? i18n.language : "de";
+  const language = current();
 
   const onAnswer = async (key: Key, value: Value) => {
     setView("talk");
     const stored = await save((p) => {
       const answers = answer(p.answers, key, value);
-      const completed = p.completed || !active(answers, null);
-      return { ...p, language, answers, completed };
+      // Worked out anew each time: a changed answer can open questions
+      // again (a partner added), and then there is no overview to show.
+      const completed = !active(answers, null);
+      return { ...p, language: current(), answers, completed };
     });
     if (stored) {
       setEditing(null);
@@ -133,9 +140,12 @@ export default function App() {
 
   const chooseLanguage = (l: Language) => {
     setLanguage(l);
-    // Before the first answer there is nothing to store it with; the browser
-    // remembers it until then.
-    if (latest.current.started) void save((p) => ({ ...p, language: l }));
+    // Before the start there is nothing to store it with; the browser
+    // remembers it until then. Decided when the save's turn comes: the start
+    // itself may still be on its way.
+    void save((p) =>
+      p.started && p.language !== l ? { ...p, language: l } : null,
+    );
   };
 
   const reset = async () => {
@@ -147,12 +157,12 @@ export default function App() {
     const done = queue.current.then(() => api.reset());
     queue.current = done.catch(() => undefined);
     try {
-      await done;
+      // The empty profile at the revision the next save has to name.
+      adopt(await done);
     } catch {
       setNotice("saveFailed");
       return;
     }
-    adopt(EMPTY);
     setResumed(false);
     setEditing(null);
     setView("talk");
