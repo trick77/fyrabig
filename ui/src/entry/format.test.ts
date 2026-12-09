@@ -73,6 +73,24 @@ describe("questionText", () => {
     );
     expect(questionText(t, question("when"), couple)).toMatch(/, Jan\?/);
   });
+
+  it("asks someone without a job about the pension, not the job", () => {
+    const when = question("when");
+    const when2 = question("when2");
+    expect(questionText(t, when, couple)).toMatch(/aufhören zu arbeiten/);
+    expect(questionText(t, when2, couple)).toBe("Und Maria?");
+    const one = { ...couple, work2: "none" };
+    expect(questionText(t, when2, one)).toBe(
+      "Und Maria: Wann soll die AHV-Rente beginnen?",
+    );
+    const other = { ...couple, work: "none" };
+    expect(questionText(t, when, other)).toMatch(/AHV-Rente beziehen, Jan\?/);
+    expect(questionText(t, when2, other)).toBe(
+      "Und Maria: Wann soll die Erwerbsarbeit enden?",
+    );
+    const both = { ...other, work2: "none" };
+    expect(questionText(t, when2, both)).toBe("Und Maria?");
+  });
 });
 
 describe("short", () => {

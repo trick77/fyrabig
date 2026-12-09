@@ -10,6 +10,7 @@ import {
   type Question,
   type Station,
   groups,
+  idle,
   offered,
   paired,
   question,
@@ -41,6 +42,11 @@ export function groupTitle(t: TFunction, a: Answers, id: GroupId): string {
 export function questionText(t: TFunction, q: Question, a: Answers): string {
   const vars = { name: a.name, partner: a.partnerName };
   if (q.kind === "groups" && paired(a)) return t(`q.${q.key}.textPair`, vars);
+  if (q.key === "when" && idle(q, a)) return t("q.when.textIdle", vars);
+  // "And Maria?" only reads right after the same question.
+  if (q.key === "when2" && idle(q, a) !== idle(question("when"), a)) {
+    return t(idle(q, a) ? "q.when2.textIdle" : "q.when2.textWork", vars);
+  }
   return t(`q.${q.key}.text`, vars);
 }
 

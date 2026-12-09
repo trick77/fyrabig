@@ -7,7 +7,9 @@ import {
   answer,
   docRows,
   groups,
+  idle,
   offered,
+  options,
   question,
   sameDocument,
   stationStates,
@@ -40,7 +42,19 @@ describe("visible", () => {
     const idle = { ...couple, work2: "none" };
     expect(keys(idle)).toContain("work2");
     expect(keys(idle)).not.toContain("pensum2");
-    expect(keys(idle)).not.toContain("when2");
+  });
+
+  it("asks the timing of someone not working too, without the gradual way", () => {
+    const none = { ...couple, work2: "none" };
+    expect(keys(none)).toContain("when2");
+    expect(idle(question("when2"), none)).toBe(true);
+    expect(options(question("when2"), none)).toEqual([
+      "early",
+      "regular",
+      "later",
+    ]);
+    expect(idle(question("when"), none)).toBe(false);
+    expect(options(question("when"), none)).toContain("gradual");
   });
 
   it("skips the workload of someone not working", () => {
@@ -123,6 +137,13 @@ describe("answer", () => {
     expect(next.pensum2).toBeUndefined();
     expect(next.when2).toBeUndefined();
     expect(next.when).toBe("regular");
+    expect(active(next, null)?.key).toBe("when2");
+  });
+
+  it("keeps the timing between two ways of working", () => {
+    const next = answer(couple, "work", "both");
+    expect(next.when).toBe("regular");
+    expect(answer(next, "work", "none").when).toBeUndefined();
   });
 });
 
