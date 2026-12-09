@@ -9,6 +9,7 @@ import {
   type Key,
   type Question,
   type Station,
+  answered,
   groups,
   idle,
   offered,
@@ -43,8 +44,12 @@ export function questionText(t: TFunction, q: Question, a: Answers): string {
   const vars = { name: a.name, partner: a.partnerName };
   if (q.kind === "groups" && paired(a)) return t(`q.${q.key}.textPair`, vars);
   if (q.key === "when" && idle(q, a)) return t("q.when.textIdle", vars);
-  // "And Maria?" only reads right after the same question.
-  if (q.key === "when2" && idle(q, a) !== idle(question("when"), a)) {
+  // "And Maria?" only reads right after the same question, answered.
+  const first = question("when");
+  if (
+    q.key === "when2" &&
+    (idle(q, a) !== idle(first, a) || !answered(a, first))
+  ) {
     return t(idle(q, a) ? "q.when2.textIdle" : "q.when2.textWork", vars);
   }
   return t(`q.${q.key}.text`, vars);
@@ -60,7 +65,9 @@ export function shown(t: TFunction, q: Question, a: Answers): string {
     case "select":
       return optionName(t, q, v as string);
     case "single": {
-      const name = optionName(t, q, v as string);
+      const option = optionName(t, q, v as string);
+      // Read back without its question, a timing has to say what it is of.
+      const name = idle(q, a) ? t("short.pension", { answer: option }) : option;
       // The partner's answers carry the name: they sit next to one's own.
       return q.key === "work2" || q.key === "when2"
         ? `${a.partnerName}: ${name}`

@@ -66,6 +66,11 @@ export default function App() {
       } else if (p.started && p.language !== pick) {
         p = await api.save({ ...p, language: pick });
       }
+      // Stored as finished by a version that asked less: the open question
+      // comes first, the next save stores it so.
+      if (p.completed && active(p.answers, null)) {
+        p = { ...p, completed: false };
+      }
       picked.current = null;
       loaded.current = true;
       latest.current = p;

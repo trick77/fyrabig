@@ -90,6 +90,16 @@ describe("questionText", () => {
     );
     const both = { ...other, work2: "none" };
     expect(questionText(t, when2, both)).toBe("Und Maria?");
+    // Not after a question that is open again.
+    expect(questionText(t, when2, { ...both, when: undefined })).toBe(
+      "Und Maria: Wann soll die AHV-Rente beginnen?",
+    );
+  });
+
+  it("says which timing an answer is when read back", () => {
+    const one = { ...couple, work2: "none", when2: "later" };
+    expect(shown(t, question("when"), one)).toBe("Zum Referenzalter");
+    expect(shown(t, question("when2"), one)).toBe("Maria: Später (AHV-Rente)");
   });
 });
 

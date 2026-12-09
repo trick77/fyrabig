@@ -245,6 +245,7 @@ export const de = {
     single: "allein",
     paired: "zu zweit",
     pairedWith: "zu zweit, mit {{partner}}",
+    pension: "{{answer}} (AHV-Rente)",
     ticked: "{{n}} angekreuzt",
     docs: "{{n}} von {{total}} vorhanden",
     topics_one: "{{count}} Thema",

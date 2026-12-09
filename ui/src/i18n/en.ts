@@ -250,6 +250,7 @@ export const en = {
     single: "on my own",
     paired: "as a couple",
     pairedWith: "as a couple, with {{partner}}",
+    pension: "{{answer}} (AHV pension)",
     ticked: "{{n}} ticked",
     docs: "{{n}} of {{total}} at hand",
     topics_one: "{{count}} topic",

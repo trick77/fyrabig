@@ -258,8 +258,9 @@ export const question = (key: Key): Question =>
   QUESTIONS.find((q) => q.key === key)!;
 
 // idle tells whether a timing question goes to someone without paid work.
-// It is asked all the same, about the AHV pension instead of the job: that
-// one can be drawn earlier or later without one.
+// It is asked all the same, about the AHV pension instead of the job: early
+// withdrawal and deferral depend on age, not on a job (AHV/IV leaflet 3.04
+// "Flexibler Rentenbezug", https://www.ahv-iv.ch/p/3.04.d, read 2026-12).
 export const idle = (q: Question, a: Answers): boolean =>
   (q.key === "when" && !working(a.work)) ||
   (q.key === "when2" && !working(a.work2));
@@ -274,7 +275,15 @@ export const visible = (a: Answers): Question[] =>
 
 // null as well as undefined: the server sends neither, but a hand-edited
 // document might.
-export const answered = (a: Answers, q: Question): boolean => a[q.key] != null;
+// A choice counts only while it is still on offer: an answer stored before
+// the question changed for this household is asked again.
+export const answered = (a: Answers, q: Question): boolean => {
+  const v = a[q.key];
+  if (v == null) return false;
+  return (
+    q.kind !== "single" || v === q.quiet || options(q, a).includes(v as string)
+  );
+};
 
 // active is the question to show a control for: the one being changed, else
 // the first without an answer; none once all are answered.

@@ -140,6 +140,12 @@ describe("answer", () => {
     expect(active(next, null)?.key).toBe("when2");
   });
 
+  it("asks again for a choice that is no longer on offer", () => {
+    const old = { ...couple, work: "none", when: "gradual" };
+    expect(active(old, null)?.key).toBe("when");
+    expect(active({ ...old, when: "unknown" }, null)).toBeUndefined();
+  });
+
   it("keeps the timing between two ways of working", () => {
     const next = answer(couple, "work", "both");
     expect(next.when).toBe("regular");
