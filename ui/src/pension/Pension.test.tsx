@@ -216,9 +216,132 @@ describe("pension or capital", () => {
     await waitFor(() => expect(server.profile.pension?.share).toBe(45));
     await waitFor(() => expect(server.compared).toBeGreaterThanOrEqual(2));
     expect(share).toHaveValue("40");
+    // Let go, and moved again before that one is stored: the 40 coming back
+    // must not pull the slider off 35.
+    server.hold = new Promise<void>((r) => (release = r));
     fireEvent.keyUp(share);
-    await waitFor(() => expect(server.profile.pension?.share).toBe(40));
-    expect(share).toHaveValue("40");
+    await waitFor(() => expect(server.saved.length).toBeGreaterThanOrEqual(2));
+    fireEvent.change(share, { target: { value: "35" } });
+    fireEvent.keyUp(share);
+    server.hold = null;
+    release();
+    await waitFor(() => expect(server.profile.pension?.share).toBe(35));
+    expect(share).toHaveValue("35");
+    expect(server.saved.map((p) => p.pension?.share)).toEqual([45, 40, 35]);
+  });
+
+  it("stores a figure once when Enter is followed by leaving the field", async () => {
+    const server = await open();
+    let release = () => {};
+    server.hold = new Promise<void>((r) => (release = r));
+    const age = within(
+      screen.getByRole("group", { name: "Jan" }),
+    ).getByLabelText(AGE);
+    fireEvent.change(age, { target: { value: "65" } });
+    fireEvent.keyDown(age, { key: "Enter" });
+    await waitFor(() => expect(server.saved.length).toBeGreaterThanOrEqual(1));
+    fireEvent.blur(age);
+    server.hold = null;
+    release();
+    // A save behind both, to know the second had its turn.
+    enter(
+      within(screen.getByRole("group", { name: "Maria" })).getByLabelText(AGE),
+      "64",
+    );
+    await waitFor(() => expect(server.profile.pension?.partner?.age).toBe(64));
+    expect(server.saved).toHaveLength(2);
+    expect(server.profile.pension?.me?.age).toBe(65);
+  });
+
+  it("puts the stored figure back when a save fails", async () => {
+    const server = await open({
+      ...COUPLE,
+      pension: {
+        share: 50,
+        return: 0,
+        me: { age: 65, capital: 500000, pension: 30000 },
+      },
+    });
+    const jan = within(screen.getByRole("group", { name: "Jan" }));
+    const share = screen.getByLabelText("Kapitalanteil beim gemischten Weg");
+    server.fail = 502;
+    enter(jan.getByLabelText(AGE), "66");
+    await screen.findByText(/Das konnte nicht gespeichert werden/);
+    await waitFor(() => expect(jan.getByLabelText(AGE)).toHaveValue("65"));
+    fireEvent.change(share, { target: { value: "30" } });
+    fireEvent.keyUp(share);
+    await waitFor(() => expect(share).toHaveValue("50"));
+    expect(server.profile.pension?.me?.age).toBe(65);
+  });
+
+  it("drops a refusal once the figure it was made against changes", async () => {
+    const server = await open({
+      ...COUPLE,
+      pension: {
+        share: 50,
+        return: 0,
+        me: { age: 65, capital: 500000, pension: 30000 },
+      },
+    });
+    const jan = within(screen.getByRole("group", { name: "Jan" }));
+    enter(jan.getByLabelText(CAPITAL), "25000");
+    expect(await screen.findByRole("alert")).toBeVisible();
+    enter(jan.getByLabelText(YEARLY), "1500");
+    await waitFor(() => expect(server.profile.pension?.me?.pension).toBe(1500));
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+    // The field shows what is stored, not the figure that was refused.
+    expect(jan.getByLabelText(CAPITAL)).toHaveValue(whole("de-CH", 500000));
+  });
+
+  it("takes over what another browser stored when the comparison is newer", async () => {
+    const server = fakeServer(COUPLE);
+    render(<App />);
+    await screen.findByRole("heading", { name: "Das wissen wir, Jan." });
+    // Meanwhile, on the other tablet.
+    server.profile = {
+      ...COUPLE,
+      revision: 8,
+      pension: {
+        share: 50,
+        return: 0,
+        me: { age: 65, capital: 500000, pension: 30000 },
+      },
+    };
+    server.comparison = { me: JAN };
+    fireEvent.click(screen.getByRole("button", { name: "Vorsorge" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "an einem anderen Ort geändert",
+    );
+    const jan = within(screen.getByRole("group", { name: "Jan" }));
+    expect(jan.getByLabelText(AGE)).toHaveValue("65");
+    expect(await screen.findByRole("region", { name: "Jan" })).toBeVisible();
+    await waitFor(() =>
+      expect(document.querySelector("[aria-busy=true]")).toBeNull(),
+    );
+  });
+
+  it("lets a partner's figures go with the partner", async () => {
+    const server = fakeServer({
+      ...COUPLE,
+      pension: {
+        share: 50,
+        return: 0,
+        me: { age: 65, capital: 500000, pension: 30000 },
+        partner: { age: 64, capital: 200000, pension: 11000 },
+      },
+    });
+    history.replaceState(null, "", "/conversation");
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: "Haushalt" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Allein" }));
+    await waitFor(() =>
+      expect(server.profile.answers.household).toBe("single"),
+    );
+    expect(server.profile.pension).toEqual({
+      share: 50,
+      return: 0,
+      me: { age: 65, capital: 500000, pension: 30000 },
+    });
   });
 
   it("shows the three ways as the server worked them out", async () => {
