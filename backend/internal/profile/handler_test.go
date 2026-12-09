@@ -193,6 +193,41 @@ func TestPutFromAnOlderCopyIsRefused(t *testing.T) {
 	}
 }
 
+func getPension(h http.Handler) *httptest.ResponseRecorder {
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/pension", nil))
+	return w
+}
+
+func TestPension(t *testing.T) {
+	h, _ := rig(t)
+	if got := strings.TrimSpace(getPension(h).Body.String()); got != `{"revision":0}` {
+		t.Fatalf("body=%s, want nothing compared on a fresh installation", got)
+	}
+	w := call(h, http.MethodPut, `{"pension":{"share":50,"return":0,"me":{"age":65,"capital":500000,"pension":30000}}}`)
+	if w.Code != http.StatusOK {
+		t.Fatalf("put: status=%d body=%s", w.Code, w.Body)
+	}
+	var c Comparison
+	if err := json.Unmarshal(getPension(h).Body.Bytes(), &c); err != nil {
+		t.Fatal(err)
+	}
+	if c.Revision != 1 || c.Me == nil || c.Partner != nil || c.Me.Rate != 600 || len(c.Me.Variants) != 3 {
+		t.Fatalf("got %+v, want one person compared at revision 1", c)
+	}
+	if v := c.Me.Variants[1]; v.Pension != 15_000 || v.Capital != 250_000 || v.Lasts != 81 {
+		t.Errorf("mix = %+v", v)
+	}
+}
+
+func TestPensionStoreFailureIs500(t *testing.T) {
+	mux := http.NewServeMux()
+	(&API{Store: broken{}}).Register(mux)
+	if w := getPension(mux); w.Code != http.StatusInternalServerError {
+		t.Errorf("status=%d, want 500", w.Code)
+	}
+}
+
 func TestStoreFailureIs500(t *testing.T) {
 	for name, b := range map[string]broken{"failing": {}, "corrupt": {doc: "not json"}} {
 		mux := http.NewServeMux()

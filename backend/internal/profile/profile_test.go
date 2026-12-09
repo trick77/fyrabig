@@ -3,6 +3,8 @@ package profile
 import (
 	"strings"
 	"testing"
+
+	"github.com/trick77/fyrabig/backend/internal/pension"
 )
 
 func full() Profile {
@@ -27,6 +29,11 @@ func TestValidateAccepts(t *testing.T) {
 		"alone, household items under me": {Answers: Answers{
 			Inventory: &Groups{Me: []string{"pk", "home", "savings"}},
 			Docs:      &Groups{Me: []string{"ahv_forecast", "tax_return"}},
+		}},
+		"figures half entered": {Pension: &pension.Inputs{
+			Share: 50, Return: 150,
+			Me:      &pension.Person{Capital: 500_000},
+			Partner: &pension.Person{Age: 64, Capital: 200_000, Pension: 11_000},
 		}},
 		"unmarried, a tax return each": {Answers: Answers{
 			Household: "unmarried",
@@ -59,6 +66,17 @@ func TestValidateRejects(t *testing.T) {
 		"answers.docs.shared":    func(p *Profile) { p.Answers.Docs.Shared = []string{"pk_rules"} },
 		"answers.concerns":       func(p *Profile) { p.Answers.Concerns = &[]string{"form", "form"} },
 		"answers.inventory.me: ": func(p *Profile) { p.Answers.Inventory.Me = []string{"pk", "pk"} },
+		"pension.share":          func(p *Profile) { p.Pension = &pension.Inputs{Share: 100} },
+		"pension.return":         func(p *Profile) { p.Pension = &pension.Inputs{Share: 50, Return: -1} },
+		"pension.me.age": func(p *Profile) {
+			p.Pension = &pension.Inputs{Share: 50, Me: &pension.Person{Age: 49}}
+		},
+		"pension.me.capital": func(p *Profile) {
+			p.Pension = &pension.Inputs{Share: 50, Me: &pension.Person{Capital: -1}}
+		},
+		"pension.partner.pension": func(p *Profile) {
+			p.Pension = &pension.Inputs{Share: 50, Partner: &pension.Person{Capital: 1000, Pension: 1001}}
+		},
 	} {
 		p := full()
 		change(&p)
