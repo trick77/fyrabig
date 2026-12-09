@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>fyrabeplan – Mock Einstiegsgespräch</title>
+<style>
+  :root {
+    --surface: #fbf8f1;
+    --raised: #ffffff;
+    --ink: #1d2a26;
+    --muted: #6b7570;
+    --faint: #a3aaa4;
+    --rule: #d9d3c4;
+    --accent: #1f5c4a;
+    --accent-soft: #e4ede7;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 90px; }
+  body { margin: 0; background: var(--surface); color: var(--ink); font: 16px/1.55 var(--sans); }
+  button, input, select { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+  .page { max-width: 1040px; margin: 0 auto; padding: 0 28px; }
+
+  header.top { display: flex; align-items: baseline; gap: 28px; padding: 26px 0 18px; border-bottom: 1px solid var(--rule); }
+  .mark { font: 600 26px/1 var(--serif); letter-spacing: -0.01em; color: var(--accent); margin-right: auto; }
+  nav.menu { display: flex; gap: 24px; animation: appear 0.7s ease both; }
+  nav.menu button { background: none; border: 0; padding: 0 0 19px; margin-bottom: -19px; font-size: 14px; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; }
+  nav.menu button.on { color: var(--ink); border-bottom-color: var(--accent); }
+  nav.menu button.soon { color: var(--faint); cursor: default; }
+  .lang { display: flex; gap: 10px; font-size: 12px; letter-spacing: 0.08em; color: var(--faint); }
+  .lang b { color: var(--ink); font-weight: 600; border-bottom: 1px solid var(--ink); }
+  @keyframes appear { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+  .talk { display: grid; grid-template-columns: 250px minmax(0, 620px); gap: 72px; padding: 48px 0 140px; align-items: start; }
+  /* Room below the conversation, inside the grid row so the sticky progress column keeps its place. */
+  .talk.going #thread { padding-bottom: 62vh; }
+
+  /* Fortschritt */
+  .prog { position: sticky; top: 28px; }
+  .prog-head { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 0; cursor: default; }
+  .prog-label { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+  .prog-count { font: 500 19px/1.3 var(--serif); margin-top: 6px; }
+  .prog-rest { font-size: 13px; color: var(--muted); }
+  .segs { display: flex; gap: 3px; margin: 14px 0 6px; }
+  .segs i { flex: 1; height: 3px; background: var(--rule); }
+  .segs i.done { background: var(--accent); }
+  .segs i.now { background: var(--accent); opacity: 0.45; }
+  .prog ol { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--ink); }
+  .prog li { display: grid; grid-template-columns: 22px 1fr; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--rule); font-size: 14px; color: var(--faint); }
+  .prog li .n { font: 500 14px var(--serif); font-variant-numeric: tabular-nums; }
+  .prog li .v { grid-column: 2; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .prog li.done { color: var(--ink); cursor: pointer; }
+  .prog li.done .n { color: var(--accent); }
+  .prog li.done:hover .t { text-decoration: underline; text-underline-offset: 3px; }
+  .prog li.now { color: var(--accent); font-weight: 600; }
+  .prog li.now .n::after { content: ""; }
+  .prog li.now .t::after { content: " ←"; font-weight: 400; }
+  .chev { display: none; }
+
+  /* Gespräch */
+  .bot { font: 400 20px/1.5 var(--serif); margin: 0 0 14px; max-width: 34em; }
+  .bot, .ctl, .check { scroll-margin-bottom: 96px; }
+  .bot.lead { font-size: clamp(26px, 3.6vw, 34px); line-height: 1.2; letter-spacing: -0.015em; margin-bottom: 22px; }
+  .bot.q { margin-top: 34px; }
+  .me { display: flex; align-items: baseline; gap: 14px; margin: 4px 0 14px 26px; padding: 2px 0 2px 16px; border-left: 2px solid var(--accent); color: var(--accent); font-weight: 600; font-size: 18px; }
+  .me button { background: none; border: 0; padding: 0; font-size: 13px; font-weight: 400; color: var(--faint); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .me button:hover { color: var(--ink); }
+  .dim { opacity: 0.38; }
+
+  .ctl { margin: 6px 0 0 26px; padding-left: 16px; border-left: 2px solid var(--rule); animation: appear 0.35s ease both; }
+  .ctl .row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+  .ctl input[type="text"], .ctl input[type="date"], .ctl select { border: 0; border-bottom: 1px solid var(--ink); background: transparent; font: 500 20px/1.6 var(--serif); padding: 0 2px; min-width: 240px; outline: none; border-radius: 0; }
+  .ctl .row input.part[type="text"] { min-width: 0; width: 2.6em; text-align: center; }
+  .ctl .row input.part.year[type="text"] { width: 4em; }
+  .ctl input:focus, .ctl select:focus { border-bottom: 2px solid var(--accent); margin-bottom: -1px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { background: transparent; border: 1px solid var(--ink); border-radius: 2px; padding: 9px 15px; font-size: 15px; cursor: pointer; text-align: left; }
+  .chip:hover { background: var(--accent-soft); }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip.tick::before { content: ""; display: inline-block; width: 11px; height: 11px; border: 1px solid currentColor; margin-right: 9px; vertical-align: -1px; }
+  .chip.tick.on::before { background: #fff; box-shadow: inset 0 0 0 2px var(--accent); }
+  .grp { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin: 16px 0 8px; }
+  .ctl .many { margin: 0 0 10px; }
+  .chip.quiet { border-color: var(--rule); color: var(--muted); }
+  .go { background: var(--accent); color: #fff; border: 1px solid var(--accent); border-radius: 2px; padding: 9px 20px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .go:hover { background: #17493b; }
+  .go:disabled { opacity: 0.35; cursor: default; }
+  .ctl .multi-go { margin-top: 14px; }
+  .small { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+
+  .check { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); margin: 30px 0 26px; }
+  .check > div { padding: 18px 22px 20px 0; }
+  .check > div + div { border-left: 1px solid var(--rule); padding-left: 22px; }
+  .check h3 { font: 500 18px/1.3 var(--serif); margin: 0 0 2px; }
+  .check .sub { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .check ul { margin: 12px 0 0; padding: 0; list-style: none; font-size: 15px; }
+  .check li { padding: 5px 0 5px 22px; position: relative; }
+  .check li::before { content: "–"; position: absolute; left: 2px; top: 5px; color: var(--accent); }
+  .check .later li { color: var(--muted); }
+  .check .later li::before { color: var(--faint); }
+  .check p { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
+
+  /* Dein Stand */
+  .stand { padding: 56px 0 120px; max-width: 860px; animation: appear 0.5s ease both; }
+  .kicker { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+  .stand h1 { font: 500 clamp(34px, 5vw, 50px)/1.08 var(--serif); letter-spacing: -0.02em; margin: 0 0 14px; }
+  .stand .intro { font: 400 19px/1.6 var(--serif); color: #3c4a45; max-width: 56ch; margin: 0 0 44px; }
+  .stand h2 { font: 500 22px/1.2 var(--serif); margin: 48px 0 0; padding-bottom: 10px; border-bottom: 1px solid var(--ink); }
+  .stand dl { margin: 0; }
+  .stand .line { display: grid; grid-template-columns: 170px 1fr auto; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .stand dt { font-size: 13px; color: var(--muted); }
+  .stand dd { margin: 0; font-size: 16px; }
+  .stand .line button { background: none; border: 0; padding: 0; font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .docs { list-style: none; margin: 0; padding: 0; }
+  .docs li { display: grid; grid-template-columns: 26px 1fr; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  .docs .s { font: 500 16px var(--serif); color: var(--accent); }
+  .docs li.miss .s { color: #b7791f; }
+  .docs .h { grid-column: 2; font-size: 13px; color: var(--muted); }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+  .card { padding: 16px 0; border-bottom: 1px solid var(--rule); }
+  .card b { font: 500 18px var(--serif); display: block; }
+  .card span { font-size: 14px; color: var(--muted); }
+  .card.ready span { color: var(--accent); }
+
+  footer { border-top: 1px solid var(--rule); padding: 16px 0 40px; font-size: 12px; color: var(--faint); display: flex; gap: 16px; }
+  footer button { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 12px; }
+
+  @media (max-width: 860px) {
+    .page { padding: 0 18px; }
+    header.top { padding: 18px 0 14px; gap: 16px; flex-wrap: wrap; }
+    nav.menu { order: 3; width: 100%; gap: 18px; overflow-x: auto; padding-top: 6px; }
+    nav.menu button { padding-bottom: 8px; margin-bottom: 0; white-space: nowrap; }
+    .talk { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 0 110px; }
+    .prog { top: 0; z-index: 5; background: var(--surface); margin: 0 -18px 28px; padding: 12px 18px 10px; border-bottom: 1px solid var(--rule); }
+    .prog-head { cursor: pointer; display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
+    .prog-label { display: none; }
+    .prog-count { font-size: 15px; margin: 0; }
+    .prog-rest { grid-column: 1; font-size: 12px; }
+    .chev { display: block; grid-row: 1 / span 2; grid-column: 2; align-self: center; color: var(--muted); font-size: 13px; }
+    .segs { grid-column: 1 / -1; margin: 9px 0 0; }
+    .prog ol { display: none; margin-top: 10px; }
+    .prog.open ol { display: block; }
+    .bot { font-size: 18px; }
+    .me, .ctl { margin-left: 8px; }
+    .ctl input[type="text"], .ctl input[type="date"], .ctl select { min-width: 0; width: 100%; }
+    .check { grid-template-columns: 1fr; }
+    .check > div + div { border-left: 0; border-top: 1px solid var(--rule); padding-left: 0; }
+    .stand { padding-top: 36px; }
+    .stand .line { grid-template-columns: 1fr auto; }
+    .stand dt { grid-column: 1 / -1; }
+    .cards { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div class="mark">fyrabeplan</div>
+    <nav class="menu" id="menu" hidden>
+      <button data-view="stand">Dein Stand</button>
+      <button class="soon">Vorsorge</button>
+      <button class="soon">Steuern</button>
+      <button class="soon">Fristen</button>
+      <button data-view="talk">Gespräch</button>
+    </nav>
+    <div class="lang"><b>DE</b><span>FR</span><span>IT</span><span>EN</span></div>
+  </header>
+
+  <main id="talk" class="talk">
+    <aside class="prog" id="prog"></aside>
+    <section id="thread" aria-live="polite"></section>
+  </main>
+  <main id="stand" class="stand" hidden></main>
+
+  <footer><span>Mock, Daten nur in diesem Browser</span><button id="reset">Neu beginnen</button></footer>
+</div>
+
+<script>
+(function () {
+  const KEY = 'fyrabig-mock-gespraech-2';
+  const CANTONS = ['Aargau', 'Appenzell Ausserrhoden', 'Appenzell Innerrhoden', 'Basel-Landschaft', 'Basel-Stadt', 'Bern', 'Freiburg', 'Genf', 'Glarus', 'Graubünden', 'Jura', 'Luzern', 'Neuenburg', 'Nidwalden', 'Obwalden', 'Schaffhausen', 'Schwyz', 'Solothurn', 'St. Gallen', 'Tessin', 'Thurgau', 'Uri', 'Waadt', 'Wallis', 'Zug', 'Zürich'];
+  const DOCS = [
+    { id: 'ausweis', name: 'Vorsorgeausweis der Pensionskasse', hint: 'Kommt jedes Jahr von deiner Pensionskasse, oft auch im Online-Portal.' },
+    { id: 'reglement', name: 'Reglement der Pensionskasse', hint: 'Bei deiner Pensionskasse oder beim Arbeitgeber erhältlich.' },
+    { id: 'ik', name: 'Auszug aus dem individuellen AHV-Konto', hint: 'Bestellst du bei der Ausgleichskasse.' },
+    { id: 'ahv', name: 'AHV-Rentenvorausberechnung', hint: 'Bestellst du bei der Ausgleichskasse.' },
+    { id: '3a', name: 'Auszüge der Säule-3a-Konten', hint: 'Bei deiner Bank oder Versicherung.' },
+    { id: 'steuer', name: 'Letzte Steuererklärung', hint: 'In deinen Steuerunterlagen.' },
+  ];
+  const CONCERNS = [
+    { id: 'reicht', name: 'Reicht das Geld?', needs: ['ausweis', 'ahv'] },
+    { id: 'form', name: 'Rente oder Kapital?', needs: ['ausweis', 'reglement'] },
+    { id: 'frueh', name: 'Kann ich früher aufhören?', needs: ['reglement', 'ahv'] },
+    { id: 'steuern', name: 'Steuern beim Bezug', needs: ['ausweis', '3a', 'steuer'] },
+    { id: 'partner', name: 'Ist mein Partner abgesichert?', needs: ['reglement'] },
+    { id: 'fristen', name: 'Welche Fristen muss ich einhalten?', needs: ['reglement'] },
+  ];
+  // Vorsorge und ihre Unterlagen gehören immer einer Person; Wohneigentum, Erspartes und die Steuererklärung dem Haushalt.
+  const opt = (n) => ({ id: n, name: n });
+  const INV_PERSON = ['Pensionskasse', 'Freizügigkeitskonto', 'Säule 3a', 'Lebensversicherung'].map(opt);
+  const INV_SHARED = ['Wohneigentum', 'Erspartes und Wertschriften'].map(opt);
+  const DOCS_PERSON = DOCS.filter((d) => d.id !== 'steuer');
+  const DOCS_SHARED = DOCS.filter((d) => d.id === 'steuer');
+  const WORK = ['Angestellt', 'Selbständig', 'Beides', 'Zurzeit nicht erwerbstätig'];
+  const PENSUM = ['100 %', '80 bis 90 %', '50 bis 70 %', 'Weniger als 50 %'];
+  const WHEN = ['Vor dem ordentlichen Rentenalter', 'Zum ordentlichen Rentenalter', 'Später', 'Schrittweise, mit reduziertem Pensum'];
+  const STATIONS = ['Name', 'Geburtsdatum', 'Haushalt', 'Wohnkanton', 'Arbeit', 'Zeitpunkt', 'Vorsorge', 'Unterlagen', 'Anliegen'];
+
+  // Texte laufen alle durch tr(): heute nur Platzhalter einsetzen, später der Ort für die Übersetzungen (F/I/E).
+  const tr = (s, vars) => {
+    let out = s;
+    for (const k in vars || {}) out = out.split(`{${k}}`).join(vars[k]);
+    return out;
+  };
+
+  const date = (v) => (v ? v.split('-').reverse().join('.') : '');
+  const list = (ids, src) => ids.map((id) => tr((src.find((s) => s.id === id) || { name: id }).name));
+  const paired = (a) => !!a.household && a.household !== 'Allein';
+  const working = (w) => !!w && w !== 'Zurzeit nicht erwerbstätig';
+  const groupsFor = (person, shared) => (a) => (paired(a)
+    ? [{ id: 'me', title: a.name, options: person }, { id: 'partner', title: a.partnerName, options: person }, { id: 'shared', title: 'Gemeinsam', options: shared }]
+    : [{ id: 'me', title: '', options: person.concat(shared) }]);
+  const picked = (q, a) => q.groups(a).flatMap((g) => g.options.filter((o) => ((a[q.key] || {})[g.id] || []).includes(o.id)).map((o) => ({ g, o })));
+  const groupFmt = (q, none) => (v, a) => {
+    const parts = q.groups(a).map((g) => {
+      const names = g.options.filter((o) => (v[g.id] || []).includes(o.id)).map((o) => tr(o.name));
+      return names.length ? (g.title ? `${tr(g.title)}: ` : '') + names.join(', ') : null;
+    }).filter(Boolean);
+    return parts.length ? parts.join(' · ') : tr(none);
+  };
+  const QINV = { key: 'inventory', station: 6, kind: 'groups', groups: groupsFor(INV_PERSON, INV_SHARED), text: (a) => tr(paired(a) ? 'Welche Vorsorge und welches Vermögen habt ihr? Vorsorge gehört immer einer Person, darum frage ich für euch beide einzeln. Nur ankreuzen, Beträge kommen später.' : 'Welche Vorsorge und welches Vermögen hast du? Nur ankreuzen, Beträge kommen später.') };
+  QINV.fmt = groupFmt(QINV, 'Nichts davon');
+  const QDOCS = { key: 'docs', station: 7, kind: 'groups', groups: groupsFor(DOCS_PERSON, DOCS_SHARED), text: (a) => tr(paired(a) ? 'Welche Unterlagen habt ihr schon zur Hand? Was fehlt, kommt auf deine Liste, hochladen musst du jetzt nichts.' : 'Welche Unterlagen hast du schon zur Hand? Was fehlt, kommt auf deine Liste, hochladen musst du jetzt nichts.') };
+  QDOCS.fmt = groupFmt(QDOCS, 'Noch keine');
+  const total = (q, a) => q.groups(a).reduce((n, g) => n + g.options.length, 0);
+
+  const Q = [
+    { key: 'name', station: 0, kind: 'text', placeholder: 'Vorname oder Spitzname', text: () => tr('Wie soll ich dich ansprechen?'), ack: (a) => tr('Danke, {name}.', { name: a.name }) },
+    { key: 'birth', station: 1, kind: 'date', text: () => tr('Wann bist du geboren? Daraus ergeben sich später deine Fristen.'), fmt: date },
+    { key: 'household', station: 2, kind: 'single', options: ['Allein', 'Zu zweit, verheiratet', 'Zu zweit, eingetragene Partnerschaft', 'Zu zweit, unverheiratet'], text: () => tr('Planst du für dich allein oder zu zweit? Bei Paaren hängen AHV, Steuern und die Absicherung des anderen zusammen.') },
+    { key: 'partnerName', station: 2, kind: 'text', placeholder: 'Vorname', cond: paired, text: () => tr('Wie heisst dein Partner?') },
+    { key: 'partnerBirth', station: 2, kind: 'date', cond: paired, text: (a) => tr('Und wann ist {partner} geboren?', { partner: a.partnerName }), fmt: date },
+    { key: 'canton', station: 3, kind: 'select', options: CANTONS, text: () => tr('In welchem Kanton wohnst du? Die Steuern beim Bezug unterscheiden sich von Kanton zu Kanton. Die Gemeinde fragen wir später, wenn es um die Steuern geht.') },
+    { key: 'work', station: 4, kind: 'single', options: WORK, text: () => tr('Wie arbeitest du heute? Davon hängt ab, ob und wie du einer Pensionskasse angeschlossen bist.') },
+    { key: 'pensum', station: 4, kind: 'single', options: PENSUM, cond: (a) => working(a.work), text: () => tr('Mit welchem Pensum?') },
+    { key: 'work2', station: 4, kind: 'single', options: WORK, cond: paired, text: (a) => tr('Und wie arbeitet {partner}?', { partner: a.partnerName }), fmt: (v, a) => `${a.partnerName}: ${tr(v)}` },
+    { key: 'pensum2', station: 4, kind: 'single', options: PENSUM, cond: (a) => paired(a) && working(a.work2), text: () => tr('Mit welchem Pensum?') },
+    { key: 'when', station: 5, kind: 'single', options: WHEN, quiet: 'Weiss ich noch nicht', text: (a) => tr('Wann möchtest du aufhören zu arbeiten, {name}? Eine grobe Vorstellung genügt, du kannst sie jederzeit ändern.', { name: a.name }) },
+    { key: 'when2', station: 5, kind: 'single', options: WHEN, quiet: 'Weiss ich noch nicht', cond: (a) => paired(a) && working(a.work2), text: (a) => tr('Und {partner}?', { partner: a.partnerName }), fmt: (v, a) => `${a.partnerName}: ${tr(v)}` },
+    QINV,
+    QDOCS,
+    { key: 'concerns', station: 8, kind: 'multi', options: CONCERNS, text: () => tr('Zum Schluss: Was beschäftigt dich am meisten? Damit beginnen wir.'), fmt: (v) => (v.length ? list(v, CONCERNS).join(', ') : tr('Nichts Bestimmtes')) },
+  ];
+  // Antworten aus einer festen Auswahl werden in der gewählten Sprache gezeigt, freie Eingaben (Namen, Kanton) nicht.
+  const shown = (q, a) => (q.fmt ? q.fmt(a[q.key], a) : q.kind === 'single' ? tr(a[q.key]) : a[q.key]);
+
+  const SHORT = [
+    (a) => a.name,
+    (a) => (a.birth || '').slice(0, 4),
+    (a) => (a.household === 'Allein' ? tr('allein') : tr('zu zweit') + (a.partnerName ? ', mit ' + a.partnerName : '')),
+    (a) => a.canton,
+    (a) => [a.work, a.pensum].filter(Boolean).map((v) => tr(v)).join(', '),
+    (a) => tr(a.when),
+    (a) => tr('{n} angekreuzt', { n: picked(QINV, a).length }),
+    (a) => tr('{n} von {t} vorhanden', { n: picked(QDOCS, a).length, t: total(QDOCS, a) }),
+    (a) => (a.concerns.length === 1 ? '1 Thema' : tr('{n} Themen', { n: a.concerns.length })),
+  ];
+
+  let S = { a: {}, started: false, completed: false, view: 'talk' };
+  try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* fresh start */ }
+  let editing = null;
+  const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = typeof text === 'string' ? tr(text) : text;
+    return e;
+  };
+  const visible = () => Q.filter((q) => !q.cond || q.cond(S.a));
+  const has = (q) => S.a[q.key] !== undefined;
+  const active = () => (editing ? Q.find((q) => q.key === editing) : visible().find((q) => !has(q)));
+  const done = () => S.started && !active();
+
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // --- Antworten ---
+  function answer(q, v) {
+    const was = paired(S.a);
+    S.a[q.key] = v;
+    // Allein oder zu zweit ändert, wer gefragt wird: Vorsorge und Unterlagen werden dann neu gestellt.
+    if (paired(S.a) !== was) { delete S.a.inventory; delete S.a.docs; }
+    if (!paired(S.a)) ['partnerName', 'partnerBirth', 'work2', 'pensum2', 'when2'].forEach((k) => delete S.a[k]);
+    if (!working(S.a.work)) delete S.a.pensum;
+    if (!working(S.a.work2)) { delete S.a.pensum2; delete S.a.when2; }
+    editing = null;
+    save();
+    render({});
+  }
+
+  function control(q) {
+    const box = el('div', 'ctl');
+    const cur = S.a[q.key];
+    if (q.kind === 'date') {
+      // Three plain fields instead of the browser's date picker: it behaves differently per browser and is slow for birth years.
+      const row = el('div', 'row');
+      const parts = cur ? cur.split('-').reverse() : ['', '', ''];
+      const fields = [['d', 'TT', 2], ['m', 'MM', 2], ['y', 'JJJJ', 4]].map(([id, ph, len], i) => {
+        const f = el('input', 'part' + (len === 4 ? ' year' : ''));
+        f.type = 'text';
+        f.inputMode = 'numeric';
+        f.maxLength = len;
+        f.placeholder = ph;
+        f.value = parts[i];
+        f.dataset.q = `${q.key}-${id}`;
+        f.setAttribute('aria-label', ['Tag', 'Monat', 'Jahr'][i]);
+        return f;
+      });
+      const go = el('button', 'go', 'Weiter');
+      const note = el('p', 'small');
+      note.hidden = true;
+      const read = () => {
+        const [d, m, y] = fields.map((f) => parseInt(f.value, 10));
+        const dt = new Date(y, m - 1, d);
+        const ok = y >= 1930 && y <= 2010 && dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+        return ok ? `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` : null;
+      };
+      const send = () => {
+        const v = read();
+        if (v) return answer(q, v);
+        note.textContent = tr('Bitte als Tag, Monat und Jahr eingeben, zum Beispiel 12 03 1968.');
+        note.hidden = false;
+      };
+      fields.forEach((f, i) => {
+        f.addEventListener('input', () => {
+          f.value = f.value.replace(/\D/g, '');
+          note.hidden = true;
+          if (f.value.length === f.maxLength && fields[i + 1]) fields[i + 1].focus();
+        });
+        f.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.stopPropagation(); send(); }
+          if (e.key === 'Backspace' && !f.value && fields[i - 1]) fields[i - 1].focus();
+        });
+      });
+      go.addEventListener('click', send);
+      row.append(...fields, go);
+      box.append(row, note);
+      box.focusTarget = fields[0];
+    } else if (q.kind === 'text' || q.kind === 'select') {
+      const row = el('div', 'row');
+      let input;
+      if (q.kind === 'select') {
+        input = el('select');
+        input.appendChild(new Option(tr('Kanton wählen'), ''));
+        q.options.forEach((o) => input.appendChild(new Option(o, o)));
+      } else {
+        input = el('input');
+        input.type = q.kind;
+        if (q.placeholder) input.placeholder = tr(q.placeholder);
+      }
+      input.dataset.q = q.key;
+      if (cur) input.value = cur;
+      const go = el('button', 'go', 'Weiter');
+      const send = () => { if (input.value.trim()) answer(q, input.value.trim()); else input.focus(); };
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.stopPropagation(); send(); } });
+      go.addEventListener('click', send);
+      row.append(input, go);
+      box.appendChild(row);
+      box.focusTarget = input;
+    } else if (q.kind === 'single') {
+      const chips = el('div', 'chips');
+      q.options.forEach((o) => {
+        const b = el('button', 'chip' + (cur === o ? ' on' : ''), o);
+        b.addEventListener('click', () => answer(q, o));
+        chips.appendChild(b);
+      });
+      if (q.quiet) {
+        const b = el('button', 'chip quiet' + (cur === q.quiet ? ' on' : ''), q.quiet);
+        b.addEventListener('click', () => answer(q, q.quiet));
+        chips.appendChild(b);
+      }
+      box.appendChild(chips);
+    } else {
+      // Mehrfachauswahl, bei Paaren je Person: 'multi' hat eine Gruppe ohne Titel, 'groups' eine pro Person plus «Gemeinsam».
+      const groups = q.kind === 'groups' ? q.groups(S.a) : [{ id: 'all', title: '', options: q.options }];
+      const before = q.kind === 'groups' ? cur || {} : { all: cur || [] };
+      const sets = {};
+      const go = el('button', 'go multi-go');
+      const count = () => Object.values(sets).reduce((n, s) => n + s.size, 0);
+      const sync = () => { go.textContent = tr(count() ? 'Weiter' : 'Nichts davon, weiter'); };
+      box.appendChild(el('p', 'small many', 'Mehrere möglich'));
+      groups.forEach((g) => {
+        const set = (sets[g.id] = new Set(before[g.id] || []));
+        if (g.title) box.appendChild(el('div', 'grp', g.title));
+        const chips = el('div', 'chips');
+        g.options.forEach((o) => {
+          const b = el('button', 'chip tick' + (set.has(o.id) ? ' on' : ''), o.name);
+          b.setAttribute('aria-pressed', set.has(o.id));
+          b.addEventListener('click', () => {
+            set.has(o.id) ? set.delete(o.id) : set.add(o.id);
+            b.classList.toggle('on');
+            b.setAttribute('aria-pressed', set.has(o.id));
+            sync();
+          });
+          chips.appendChild(b);
+        });
+        box.appendChild(chips);
+      });
+      go.addEventListener('click', () => {
+        const v = {};
+        groups.forEach((g) => { v[g.id] = g.options.map((o) => o.id).filter((id) => sets[g.id].has(id)); });
+        answer(q, q.kind === 'groups' ? v : v.all);
+      });
+      sync();
+      box.appendChild(go);
+    }
+    return box;
+  }
+
+  // --- Fortschritt ---
+  function progress() {
+    const p = $('prog');
+    const act = active();
+    const now = act ? act.station : -1;
+    const state = STATIONS.map((t, i) => {
+      const qs = visible().filter((q) => q.station === i);
+      if (S.started && i === now) return 'now';
+      return S.started && qs.every(has) ? 'done' : 'todo';
+    });
+    const left = state.filter((s) => s !== 'done').length;
+    let count = 'Neun kurze Fragen';
+    let rest = 'etwa zwei Minuten';
+    if (editing) {
+      count = 'Antwort ändern';
+      rest = `${tr(STATIONS[now])} · ${tr('die übrigen Antworten bleiben')}`;
+    } else if (S.started && act) {
+      count = tr('Frage {n} von 9', { n: now + 1 });
+      rest = `${tr(STATIONS[now])} · ${tr(left >= 6 ? 'noch etwa zwei Minuten' : left >= 3 ? 'noch etwa eine Minute' : 'gleich geschafft')}`;
+    } else if (S.started) {
+      count = 'Alle neun Fragen beantwortet';
+      rest = 'Du kannst jede Antwort ändern.';
+    }
+    const open = p.classList.contains('open');
+    p.innerHTML = '';
+    const head = el('button', 'prog-head');
+    head.append(el('div', 'prog-label', 'Dein Einstieg'), el('div', 'prog-count', count), el('div', 'prog-rest', rest), el('span', 'chev', open ? 'schliessen' : 'alle zeigen'));
+    const segs = el('div', 'segs');
+    state.forEach((s) => segs.appendChild(el('i', s === 'todo' ? '' : s)));
+    head.appendChild(segs);
+    head.addEventListener('click', () => { p.classList.toggle('open'); progress(); });
+    const ol = el('ol');
+    STATIONS.forEach((t, i) => {
+      const li = el('li', state[i] === 'todo' ? '' : state[i]);
+      li.append(el('span', 'n', state[i] === 'done' ? '✓' : String(i + 1)), el('span', 't', t));
+      if (state[i] === 'done') {
+        li.appendChild(el('span', 'v', SHORT[i](S.a)));
+        li.addEventListener('click', () => edit(visible().find((q) => q.station === i).key));
+      }
+      ol.appendChild(li);
+    });
+    p.append(head, ol);
+  }
+
+  function edit(key) {
+    editing = key;
+    S.view = 'talk';
+    $('prog').classList.remove('open');
+    render({});
+  }
+
+  // --- Gespräch ---
+  function render(opt) {
+    if (done()) S.completed = true;
+    save();
+    $('menu').hidden = !S.completed;
+    document.querySelectorAll('#menu [data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === S.view));
+    const showStand = S.view === 'stand' && S.completed;
+    $('talk').hidden = showStand;
+    $('stand').hidden = !showStand;
+    if (showStand) return stand();
+
+    progress();
+    const th = $('thread');
+    th.innerHTML = '';
+    let lead = null; // first line of the current step
+    let last = null; // its answer control
+
+    const intro = [
+      el('p', 'bot lead', 'Willkommen bei fyrabeplan, dem Werkzeug für deinen Übergang in die Pensionierung.'),
+      el('p', 'bot', 'Bevor es etwas zu rechnen gibt, muss ich deine Situation kennen: wer plant, wann du aufhören möchtest, welche Vorsorge du hast und welche Unterlagen schon da sind. Daraus ergibt sich, welche Fragen für dich wichtig sind und was dir noch fehlt.'),
+      el('p', 'bot', 'Es sind neun kurze Fragen, das dauert etwa zwei Minuten. Du kannst jederzeit aufhören: Deine Antworten sind gespeichert, und beim nächsten Mal machen wir genau an dieser Stelle weiter.'),
+      el('p', 'bot', 'Damit du nicht mittendrin stecken bleibst, hier vorab, was du brauchst:'),
+    ];
+    const check = el('div', 'check');
+    const column = (cls, sub, title, items, note) => {
+      const col = el('div', cls);
+      const ul = el('ul');
+      items.forEach((i) => ul.appendChild(el('li', '', i)));
+      col.append(el('div', 'sub', sub), el('h3', '', title), ul, el('p', '', note));
+      return col;
+    };
+    check.append(
+      column('', 'Jetzt', 'Für dieses Gespräch', ['Dein Geburtsdatum', 'Falls ihr zu zweit plant: dieselben Angaben für deinen Partner', 'Dein Wohnkanton', 'Eine grobe Vorstellung, wann du aufhören möchtest'], 'Keine Beträge, kein Upload. «Weiss ich noch nicht» ist auch eine Antwort.'),
+      column('later', 'Später', 'Für die Berechnungen', DOCS.map((d) => d.name), 'Im Gespräch kreuzt du nur an, was du schon hast. Was fehlt, kommt auf deine Liste.'),
+    );
+    th.append(...intro, check);
+
+    if (!S.started) {
+      const start = el('div', 'ctl');
+      const go = el('button', 'go', 'Los geht’s');
+      go.addEventListener('click', () => { S.started = true; save(); render({}); });
+      start.appendChild(go);
+      th.appendChild(start);
+    } else {
+      const act = active();
+      let lastAck = null;
+      let dim = false;
+      for (const q of visible()) {
+        const qel = el('p', 'bot q' + (dim ? ' dim' : ''), q.text(S.a));
+        if (q === act) {
+          const pre = (opt.pre || []).map((t) => el('p', 'bot q', t));
+          if (pre.length) qel.classList.remove('q');
+          const ctl = control(q);
+          th.append(...pre, qel, ctl);
+          lead = lastAck || pre[0] || qel;
+          last = ctl;
+          lastAck = null;
+          if (!editing) break;
+          dim = true;
+          continue;
+        }
+        if (!has(q)) break;
+        const me = el('div', 'me' + (dim ? ' dim' : ''));
+        const said = el('span');
+        said.textContent = shown(q, S.a);
+        me.appendChild(said);
+        const ch = el('button', '', 'ändern');
+        ch.addEventListener('click', () => edit(q.key));
+        me.appendChild(ch);
+        th.append(qel, me);
+        lastAck = null;
+        if (q.ack) {
+          lastAck = el('p', 'bot' + (dim ? ' dim' : ''), q.ack(S.a));
+          th.appendChild(lastAck);
+        }
+      }
+      if (!act) {
+        const bye = el('p', 'bot q', tr('Das war die letzte Frage. Danke, {name}. Dein Stand ist bereit, und oben findest du ab jetzt das Menü.', { name: S.a.name }));
+        const ctl = el('div', 'ctl');
+        const go = el('button', 'go', 'Deinen Stand ansehen');
+        go.addEventListener('click', () => show('stand'));
+        ctl.appendChild(go);
+        th.append(bye, ctl);
+        lead = bye;
+        last = ctl;
+      }
+    }
+
+    $('talk').classList.toggle('going', S.started);
+    if (!last) return;
+    const smooth = { behavior: calm ? 'auto' : 'smooth' };
+    const ask = last.previousElementSibling;
+    // A tall answer block would push its own question off screen: then the question goes to the top instead.
+    const tall = last.getBoundingClientRect().bottom - ask.getBoundingClientRect().top > window.innerHeight - 200;
+    if (tall) ask.scrollIntoView({ block: 'start', ...smooth });
+    else if (editing) last.scrollIntoView({ block: 'center', ...smooth });
+    else {
+      // The current question always sits at the same height, a good quarter down the screen, instead of drifting to the bottom edge.
+      const y = lead.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.28;
+      window.scrollTo({ top: Math.max(0, y), ...smooth });
+    }
+    if (last.focusTarget) last.focusTarget.focus({ preventScroll: true });
+  }
+
+  // --- Dein Stand ---
+  function stand() {
+    const a = S.a;
+    const m = $('stand');
+    m.innerHTML = '';
+    // Eine Zeile pro Unterlage und Person.
+    const rows = QDOCS.groups(a).flatMap((g) => g.options.map((d) => ({ d, who: g.id === 'shared' ? '' : g.title, ok: (a.docs[g.id] || []).includes(d.id) })));
+    const label = (r) => (r.who ? `${tr(r.d.name)} (${r.who})` : tr(r.d.name));
+    const missing = rows.filter((r) => !r.ok);
+    m.append(
+      el('p', 'kicker', 'Dein Stand'),
+      el('h1', '', tr('Das wissen wir, {name}.', { name: a.name })),
+      el('p', 'intro', missing.length === 0
+        ? 'Deine Situation ist erfasst und alle Unterlagen sind da. Als Nächstes erfassen wir die Zahlen daraus.'
+        : missing.length === 1
+          ? 'Deine Situation ist erfasst. Für die Berechnungen fehlt noch eine Unterlage. Du kannst sie in Ruhe besorgen, hier geht nichts verloren.'
+          : tr('Deine Situation ist erfasst. Für die Berechnungen fehlen noch {n} Unterlagen. Du kannst sie in Ruhe besorgen, hier geht nichts verloren.', { n: missing.length })),
+    );
+    m.appendChild(el('h2', '', 'Deine Angaben'));
+    const dl = el('dl');
+    STATIONS.forEach((t, i) => {
+      const qs = visible().filter((q) => q.station === i);
+      const line = el('div', 'line');
+      const dd = el('dd');
+      dd.textContent = qs.map((q) => shown(q, a)).join(' · ');
+      const b = el('button', '', 'ändern');
+      b.addEventListener('click', () => edit(qs[0].key));
+      line.append(el('dt', '', t), dd, b);
+      dl.appendChild(line);
+    });
+    m.appendChild(dl);
+
+    m.appendChild(el('h2', '', 'Deine Unterlagen'));
+    const ul = el('ul', 'docs');
+    rows.forEach((r) => {
+      const li = el('li', r.ok ? '' : 'miss');
+      li.append(el('span', 's', r.ok ? '✓' : '○'), el('span', '', label(r)), el('span', 'h', r.ok ? 'Vorhanden' : `${tr('Fehlt noch.')} ${tr(r.d.hint)}`));
+      ul.appendChild(li);
+    });
+    m.appendChild(ul);
+
+    const topics = a.concerns.length ? CONCERNS.filter((c) => a.concerns.includes(c.id)) : CONCERNS;
+    m.appendChild(el('h2', '', a.concerns.length ? 'Was dich beschäftigt' : 'Mögliche Themen'));
+    const cards = el('div', 'cards');
+    topics.forEach((c) => {
+      const need = missing.filter((r) => c.needs.includes(r.d.id));
+      const card = el('div', 'card' + (need.length ? '' : ' ready'));
+      card.append(el('b', '', c.name), el('span', '', need.length ? `${tr('Dafür brauchen wir noch:')} ${need.map(label).join(', ')}` : 'Alle Unterlagen dafür sind da.'));
+      cards.appendChild(card);
+    });
+    m.appendChild(cards);
+    window.scrollTo(0, 0);
+  }
+
+  function show(view) {
+    editing = null;
+    S.view = view;
+    render({});
+    if (view === 'talk') window.scrollTo(0, document.body.scrollHeight);
+  }
+  document.querySelectorAll('#menu [data-view]').forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));
+  $('reset').addEventListener('click', () => { localStorage.removeItem(KEY); location.reload(); });
+  // Erster Aufruf: zurück im laufenden Gespräch, sonst neu oder fertig.
+  const act = S.started ? active() : null;
+  if (act) render({ pre: [tr(S.a.name ? 'Willkommen zurück, {name}. Wir waren bei «{s}».' : 'Willkommen zurück. Wir waren bei «{s}».', { name: S.a.name, s: tr(STATIONS[act.station]) })] });
+  else render({});
+})();
+</script>
+</body>
+</html>
