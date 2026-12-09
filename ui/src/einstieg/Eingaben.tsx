@@ -1,0 +1,266 @@
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useTranslation } from "react-i18next";
+import { groupTitle, optionName } from "./format";
+import {
+  type Answers,
+  type Groups,
+  type Question,
+  type Value,
+  groups,
+} from "./questions";
+
+// Input sanity, not pension law: the server holds the same bounds.
+const MIN_YEAR = 1930;
+const MAX_YEAR = 2010;
+
+interface Props {
+  q: Question;
+  answers: Answers;
+  // Never disabled while a save runs: a button that stays grey after a hiccup
+  // is a dead end. The caller drops what arrives during a save.
+  onAnswer: (v: Value) => void;
+}
+
+// Eingabe is the control that answers q.
+export function Eingabe(props: Props) {
+  switch (props.q.kind) {
+    case "date":
+      return <DateInput {...props} />;
+    case "text":
+    case "select":
+      return <LineInput {...props} />;
+    case "single":
+      return <Single {...props} />;
+    default:
+      return <Multi {...props} />;
+  }
+}
+
+// Focus without scrolling: where the question sits is the conversation's.
+function useFocus<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  useEffect(() => ref.current?.focus({ preventScroll: true }), []);
+  return ref;
+}
+
+function LineInput({ q, answers, onAnswer }: Props) {
+  const { t } = useTranslation();
+  const [value, setValue] = useState((answers[q.key] as string) ?? "");
+  const text = useFocus<HTMLInputElement>();
+  const select = useFocus<HTMLSelectElement>();
+  const send = () => {
+    if (value.trim()) onAnswer(value.trim());
+    else (text.current ?? select.current)?.focus();
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === "Enter") send();
+  };
+  const label = t(`q.${q.key}.placeholder`);
+  // Sorted by name in the language shown: "Genf" and "Genève" sit elsewhere.
+  const options = (q.options ?? [])
+    .map((code) => ({ code, name: optionName(t, q, code) }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return (
+    <div className="ctl">
+      <div className="row">
+        {q.kind === "select" ? (
+          <select
+            ref={select}
+            value={value}
+            aria-label={label}
+            onChange={(e) => setValue(e.target.value)}
+            onKeyDown={onKey}
+          >
+            <option value="">{label}</option>
+            {options.map((o) => (
+              <option key={o.code} value={o.code}>
+                {o.name}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <input
+            ref={text}
+            type="text"
+            value={value}
+            maxLength={80}
+            placeholder={label}
+            aria-label={label}
+            onChange={(e) => setValue(e.target.value)}
+            onKeyDown={onKey}
+          />
+        )}
+        <button className="go" onClick={send}>
+          {t("common.next")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// parseDate reads day, month and year as typed; null unless they name a real
+// day in the years the form takes.
+export function parseDate(d: string, m: string, y: string): string | null {
+  const [day, month, year] = [d, m, y].map((s) => parseInt(s, 10));
+  const dt = new Date(Date.UTC(year, month - 1, day));
+  const real =
+    dt.getUTCFullYear() === year &&
+    dt.getUTCMonth() === month - 1 &&
+    dt.getUTCDate() === day;
+  if (!real || year < MIN_YEAR || year > MAX_YEAR) return null;
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${year}-${two(month)}-${two(day)}`;
+}
+
+// Three plain fields instead of the browser's date picker: that one differs
+// per browser and is slow for a birth year.
+function DateInput({ q, answers, onAnswer }: Props) {
+  const { t } = useTranslation();
+  const before = (answers[q.key] as string | undefined)?.split("-").reverse();
+  const [parts, setParts] = useState<string[]>(before ?? ["", "", ""]);
+  const [invalid, setInvalid] = useState(false);
+  const fields = useRef<(HTMLInputElement | null)[]>([]);
+  useEffect(() => fields.current[0]?.focus({ preventScroll: true }), []);
+  const spec = [
+    { name: "day", holder: "dd", len: 2 },
+    { name: "month", holder: "mm", len: 2 },
+    { name: "year", holder: "yyyy", len: 4 },
+  ];
+  const send = () => {
+    const v = parseDate(parts[0], parts[1], parts[2]);
+    if (v) onAnswer(v);
+    else setInvalid(true);
+  };
+  return (
+    <div className="ctl">
+      <div className="row">
+        {spec.map((f, i) => (
+          <input
+            key={f.name}
+            ref={(el) => {
+              fields.current[i] = el;
+            }}
+            className={f.len === 4 ? "part year" : "part"}
+            type="text"
+            inputMode="numeric"
+            maxLength={f.len}
+            placeholder={t(`date.${f.holder}`)}
+            aria-label={t(`date.${f.name}`)}
+            value={parts[i]}
+            onChange={(e) => {
+              const v = e.target.value.replace(/\D/g, "");
+              setParts(parts.map((p, j) => (j === i ? v : p)));
+              setInvalid(false);
+              // A full field hands on to the next: a date is typed in one go.
+              if (v.length === f.len) fields.current[i + 1]?.focus();
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") send();
+              if (e.key === "Backspace" && !parts[i])
+                fields.current[i - 1]?.focus();
+            }}
+          />
+        ))}
+        <button className="go" onClick={send}>
+          {t("common.next")}
+        </button>
+      </div>
+      {invalid && (
+        <p className="small" role="alert">
+          {t("date.invalid")}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Single({ q, answers, onAnswer }: Props) {
+  const { t } = useTranslation();
+  const current = answers[q.key];
+  const chip = (code: string, quiet: boolean) => (
+    <button
+      key={code}
+      className={
+        "chip" + (quiet ? " quiet" : "") + (current === code ? " on" : "")
+      }
+      onClick={() => onAnswer(code)}
+    >
+      {optionName(t, q, code)}
+    </button>
+  );
+  return (
+    <div className="ctl">
+      <div className="chips">
+        {(q.options ?? []).map((code) => chip(code, false))}
+        {q.quiet && chip(q.quiet, true)}
+      </div>
+    </div>
+  );
+}
+
+// Several ticks, for a couple per person: a multi question is one group
+// without a title, a groups question one per person plus what they share.
+function Multi({ q, answers, onAnswer }: Props) {
+  const { t } = useTranslation();
+  const asked =
+    q.kind === "groups"
+      ? groups(q, answers)
+      : [{ id: "me" as const, options: q.options ?? [] }];
+  const [sets, setSets] = useState<Record<string, string[]>>(() => {
+    const before =
+      q.kind === "groups"
+        ? ((answers[q.key] as Groups | undefined) ?? { me: [] })
+        : { me: (answers[q.key] as string[] | undefined) ?? [] };
+    return Object.fromEntries(
+      asked.map((g) => [g.id, before[g.id] ?? []] as const),
+    );
+  });
+  const count = Object.values(sets).reduce((n, s) => n + s.length, 0);
+  const toggle = (group: string, code: string) =>
+    setSets((s) => ({
+      ...s,
+      [group]: s[group].includes(code)
+        ? s[group].filter((c) => c !== code)
+        : [...s[group], code],
+    }));
+  const send = () => {
+    // In the order offered, whatever order they were ticked in.
+    const picked = Object.fromEntries(
+      asked.map(
+        (g) => [g.id, g.options.filter((o) => sets[g.id].includes(o))] as const,
+      ),
+    );
+    onAnswer(q.kind === "groups" ? (picked as unknown as Groups) : picked.me);
+  };
+  return (
+    <div className="ctl">
+      <p className="small many">{t("common.many")}</p>
+      {asked.map((g) => {
+        const title = q.kind === "groups" ? groupTitle(t, answers, g.id) : "";
+        return (
+          <div key={g.id} role="group" aria-label={title || undefined}>
+            {title && <div className="grp">{title}</div>}
+            <div className="chips">
+              {g.options.map((code) => {
+                const on = sets[g.id].includes(code);
+                return (
+                  <button
+                    key={code}
+                    className={"chip tick" + (on ? " on" : "")}
+                    aria-pressed={on}
+                    onClick={() => toggle(g.id, code)}
+                  >
+                    {optionName(t, q, code)}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+      <button className="go multi-go" onClick={send}>
+        {count ? t("common.next") : t("common.noneNext")}
+      </button>
+    </div>
+  );
+}
