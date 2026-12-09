@@ -2,7 +2,9 @@ package app
 
 import (
 	"log/slog"
+	"net"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/trick77/ship/kit/httpx"
@@ -14,6 +16,8 @@ type Routes struct {
 	UI http.Handler
 	// API mounts the JSON routes under /api/.
 	API func(mux *http.ServeMux)
+	// Hosts are the names the server answers to besides the loopback ones (Config.Hosts).
+	Hosts []string
 	// Ready are the readiness checks.
 	Ready []httpx.Check
 }
@@ -40,7 +44,31 @@ func Build(rt Routes) http.Handler {
 		httpx.SecurityHeadersWith(httpx.SecurityOptions{HTMLOnly: true,
 			NoIndex: func(p string) bool { return strings.HasPrefix(p, "/api/") }}),
 		httpx.Recover(slog.Default()),
+		knownHost(rt.Hosts),
 	)
+}
+
+// knownHost refuses a request whose Host is neither a loopback name nor one of hosts. Without a sign-in the same-
+// origin rule is all that keeps another site's script from the profile, and DNS rebinding gets around it: a page on
+// a foreign name that then resolves to this machine is same-origin with it. Such a request still carries the foreign
+// name in Host.
+func knownHost(hosts []string) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			name := r.Host
+			if h, _, err := net.SplitHostPort(name); err == nil {
+				name = h
+			}
+			name = strings.ToLower(strings.Trim(name, "[]"))
+			ip := net.ParseIP(name)
+			local := name == "localhost" || (ip != nil && ip.IsLoopback())
+			if !local && !slices.ContainsFunc(hosts, func(h string) bool { return strings.EqualFold(h, name) }) {
+				httpx.WriteError(w, http.StatusMisdirectedRequest, "unknown host; set BACKEND_HOSTS")
+				return
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
 }
 
 // readOnly answers anything but GET and HEAD with 405.

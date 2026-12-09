@@ -77,19 +77,39 @@ func dsn(path string) string {
 
 // Profile returns the stored profile; ok is false when none was saved yet.
 func (s *Store) Profile(ctx context.Context) (row ProfileRow, ok bool, err error) {
-	err = s.DB.QueryRowContext(ctx, `SELECT doc, updated_at FROM profile WHERE id = 1`).Scan(&row.Doc, &row.UpdatedAt)
+	err = s.DB.QueryRowContext(ctx, `SELECT doc, revision, updated_at FROM profile WHERE id = 1`).
+		Scan(&row.Doc, &row.Revision, &row.UpdatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return ProfileRow{}, false, nil
 	}
 	return row, err == nil, err
 }
 
-// SaveProfile stores doc as the profile, replacing the one there.
-func (s *Store) SaveProfile(ctx context.Context, doc string, now time.Time) error {
-	_, err := s.DB.ExecContext(ctx, `INSERT INTO profile (id, doc, updated_at) VALUES (1, ?, ?)
-		ON CONFLICT (id) DO UPDATE SET doc = excluded.doc, updated_at = excluded.updated_at`,
-		doc, now.UTC().Format(time.RFC3339))
-	return err
+// SaveProfile stores doc as the profile if the one there is still at revision from (0: none stored), and returns the
+// new revision. ok is false when it is not: someone else saved in between, and nothing was written.
+func (s *Store) SaveProfile(ctx context.Context, doc string, from int64, now time.Time) (rev int64, ok bool, err error) {
+	// The transaction takes the write lock at BEGIN (_txlock=immediate): no other save gets between the check and
+	// the write.
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, false, err
+	}
+	defer func() { _ = tx.Rollback() }()
+	var stored int64
+	err = tx.QueryRowContext(ctx, `SELECT revision FROM profile WHERE id = 1`).Scan(&stored)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return 0, false, err
+	}
+	if stored != from {
+		return 0, false, nil
+	}
+	rev = stored + 1
+	if _, err = tx.ExecContext(ctx, `INSERT INTO profile (id, doc, revision, updated_at) VALUES (1, ?, ?, ?)
+		ON CONFLICT (id) DO UPDATE SET doc = excluded.doc, revision = excluded.revision,
+			updated_at = excluded.updated_at`, doc, rev, now.UTC().Format(time.RFC3339)); err != nil {
+		return 0, false, err
+	}
+	return rev, true, tx.Commit()
 }
 
 // DeleteProfile removes the profile; none there is not an error.

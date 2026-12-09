@@ -68,6 +68,7 @@ func serve(cfg app.Config) error {
 	srv := httpx.NewServer(cfg.Addr, app.Build(app.Routes{
 		UI:    ui,
 		API:   api.Register,
+		Hosts: cfg.Hosts,
 		Ready: []httpx.Check{{Name: "db", Run: st.Ping}},
 	}))
 	slog.Info("listening", "addr", cfg.Addr, "version", version.String())

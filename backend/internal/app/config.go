@@ -8,8 +8,11 @@ import (
 
 // Config is the runtime configuration, all of it BACKEND_* variables (.env.example).
 type Config struct {
-	// Addr is the listen address; the -healthcheck probe dials it too.
+	// Addr is the listen address; the -healthcheck probe dials it too. Loopback unless set: there is no sign-in, so
+	// a bare run must not answer the network. The image sets :8080, and compose.yaml publishes that on loopback.
 	Addr string
+	// Hosts are the names the server may be called by, besides the loopback ones (Build).
+	Hosts []string
 	// DataDir is the writable directory: the database.
 	DataDir string
 	// LogLevel is debug, info, warn or error.
@@ -20,7 +23,8 @@ type Config struct {
 func LoadConfig(lookup func(string) string) (Config, error) {
 	r := env.New(lookup)
 	cfg := Config{
-		Addr:     r.String("BACKEND_ADDR", ":8080"),
+		Addr:     r.String("BACKEND_ADDR", "127.0.0.1:8080"),
+		Hosts:    r.List("BACKEND_HOSTS", nil),
 		DataDir:  r.String("BACKEND_DATA_DIR", "data"),
 		LogLevel: r.String("BACKEND_LOG_LEVEL", "info"),
 	}

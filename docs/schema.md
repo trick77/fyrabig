@@ -8,12 +8,13 @@
 
 Go types:
 
-- `store.ProfileRow` (internal/store): ProfileRow is the household's profile as stored: the JSON document internal/profile validates before it is written, and when it was last saved (RFC 3339, UTC).
+- `store.ProfileRow` (internal/store): ProfileRow is the household's profile as stored: the JSON document internal/profile validates before it is written, how many times it was saved, and when last (RFC 3339, UTC).
 
 | Column | Type | Null | Default | PK |
 | --- | --- | --- | --- | --- |
 | `id` | INTEGER | no |  | 1 |
 | `doc` | TEXT | no |  |  |
+| `revision` | INTEGER | no |  |  |
 | `updated_at` | TEXT | no |  |  |
 
 Checks:
@@ -27,6 +28,7 @@ erDiagram
     profile {
         INTEGER id PK
         TEXT doc
+        INTEGER revision
         TEXT updated_at
     }
 ```
