@@ -28,6 +28,10 @@ func TestValidateAccepts(t *testing.T) {
 			Inventory: &Groups{Me: []string{"pk", "home", "savings"}},
 			Docs:      &Groups{Me: []string{"ahv_forecast", "tax_return"}},
 		}},
+		"unmarried, a tax return each": {Answers: Answers{
+			Household: "unmarried",
+			Docs:      &Groups{Me: []string{"tax_return"}, Partner: []string{"tax_return"}},
+		}},
 	} {
 		if err := p.Validate(); err != nil {
 			t.Errorf("%s: %v", name, err)
@@ -51,7 +55,7 @@ func TestValidateRejects(t *testing.T) {
 		"answers.when":           func(p *Profile) { p.Answers.When = "x" },
 		"answers.when2":          func(p *Profile) { p.Answers.When2 = "x" },
 		"answers.inventory.me":   func(p *Profile) { p.Answers.Inventory.Me = []string{"gold"} },
-		"answers.docs.partner":   func(p *Profile) { p.Answers.Docs.Partner = []string{"tax_return"} },
+		"answers.docs.partner":   func(p *Profile) { p.Answers.Docs.Partner = []string{"home"} },
 		"answers.docs.shared":    func(p *Profile) { p.Answers.Docs.Shared = []string{"pk_rules"} },
 		"answers.concerns":       func(p *Profile) { p.Answers.Concerns = &[]string{"form", "form"} },
 		"answers.inventory.me: ": func(p *Profile) { p.Answers.Inventory.Me = []string{"pk", "pk"} },

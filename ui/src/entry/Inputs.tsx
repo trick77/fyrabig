@@ -60,7 +60,8 @@ function LineInput({ q, answers, onAnswer }: Props) {
     else (text.current ?? select.current)?.focus();
   };
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === "Enter") send();
+    // Enter that confirms an input method's candidate is not the answer yet.
+    if (e.key === "Enter" && !e.nativeEvent.isComposing) send();
   };
   const label = t(`q.${q.key}.placeholder`);
   // Sorted by name in the language shown: "Genf" and "Genève" sit elsewhere.
@@ -162,7 +163,8 @@ function DateInput({ q, answers, onAnswer }: Props) {
               if (v.length === f.len) fields.current[i + 1]?.focus();
             }}
             onKeyDown={(e) => {
-              if (e.key === "Enter") send();
+              // Enter that confirms an input method's candidate is not the answer yet.
+              if (e.key === "Enter" && !e.nativeEvent.isComposing) send();
               if (e.key === "Backspace" && !parts[i])
                 fields.current[i - 1]?.focus();
             }}

@@ -72,7 +72,8 @@ func (a *API) put(w http.ResponseWriter, r *http.Request) {
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.DisallowUnknownFields()
 	var p Profile
-	if err := dec.Decode(&p); err != nil {
+	// null decodes into anything without an error, and would be stored as an empty profile.
+	if err := dec.Decode(&p); err != nil || !bytes.HasPrefix(bytes.TrimSpace(raw), []byte("{")) {
 		httpx.WriteError(w, http.StatusBadRequest, "malformed profile")
 		return
 	}
