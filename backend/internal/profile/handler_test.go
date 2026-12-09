@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -217,6 +218,30 @@ func TestPension(t *testing.T) {
 	}
 	if v := c.Me.Variants[1]; v.Pension != 15_000 || v.Capital != 250_000 || v.Lasts != 81 {
 		t.Errorf("mix = %+v", v)
+	}
+}
+
+func TestPensionOfACoupleOnly(t *testing.T) {
+	h, _ := rig(t)
+	figures := `"pension":{"share":50,"return":0,"me":{"age":65,"capital":500000,"pension":30000},
+		"partner":{"age":64,"capital":200000,"pension":11000}}`
+	for household, partner := range map[string]bool{"married": true, "unmarried": true, "single": false} {
+		w := call(h, http.MethodGet, "")
+		var p Profile
+		if err := json.Unmarshal(w.Body.Bytes(), &p); err != nil {
+			t.Fatal(err)
+		}
+		body := fmt.Sprintf(`{"revision":%d,"answers":{"household":%q},%s}`, p.Revision, household, figures)
+		if w := call(h, http.MethodPut, body); w.Code != http.StatusOK {
+			t.Fatalf("%s: put: status=%d body=%s", household, w.Code, w.Body)
+		}
+		var c Comparison
+		if err := json.Unmarshal(getPension(h).Body.Bytes(), &c); err != nil {
+			t.Fatal(err)
+		}
+		if (c.Partner != nil) != partner || (c.Household != nil) != partner || c.Me == nil {
+			t.Errorf("%s: got %+v, want partner compared: %v", household, c, partner)
+		}
 	}
 }
 
