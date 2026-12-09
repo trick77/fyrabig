@@ -38,8 +38,9 @@ export function fakeServer(start: Profile = EMPTY): FakeServer {
         return Response.json(server.profile);
       }
       case "DELETE":
-        server.profile = EMPTY;
-        return new Response(null, { status: 204 });
+        // The count goes on, as the server's does.
+        server.profile = { ...EMPTY, revision: server.profile.revision + 1 };
+        return Response.json(server.profile);
       default:
         return Response.json(server.profile);
     }
