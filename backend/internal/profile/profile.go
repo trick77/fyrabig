@@ -91,7 +91,7 @@ func (p *Profile) Normalize() {
 	}
 }
 
-// Validate reports the first field that holds something no question offers. It checks values, not the conversation's
+// Validate reports every field that holds something no question offers. It checks values, not the conversation's
 // flow: which questions apply to whom is the UI's.
 func (p *Profile) Validate() error {
 	a := p.Answers

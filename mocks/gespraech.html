@@ -181,7 +181,7 @@
 
 <script>
 (function () {
-  const KEY = 'fyrabig-mock-gespraech-2';
+  const KEY = 'mock-conversation-2';
   const CANTONS = ['Aargau', 'Appenzell Ausserrhoden', 'Appenzell Innerrhoden', 'Basel-Landschaft', 'Basel-Stadt', 'Bern', 'Freiburg', 'Genf', 'Glarus', 'Graubünden', 'Jura', 'Luzern', 'Neuenburg', 'Nidwalden', 'Obwalden', 'Schaffhausen', 'Schwyz', 'Solothurn', 'St. Gallen', 'Tessin', 'Thurgau', 'Uri', 'Waadt', 'Wallis', 'Zug', 'Zürich'];
   const DOCS = [
     { id: 'ausweis', name: 'Vorsorgeausweis der Pensionskasse', hint: 'Kommt jedes Jahr von deiner Pensionskasse, oft auch im Online-Portal.' },
@@ -207,7 +207,7 @@
   const DOCS_SHARED = DOCS.filter((d) => d.id === 'steuer');
   const WORK = ['Angestellt', 'Selbständig', 'Beides', 'Zurzeit nicht erwerbstätig'];
   const PENSUM = ['100 %', '80 bis 90 %', '50 bis 70 %', 'Weniger als 50 %'];
-  const WHEN = ['Vor dem ordentlichen Rentenalter', 'Zum ordentlichen Rentenalter', 'Später', 'Schrittweise, mit reduziertem Pensum'];
+  const WHEN = ['Vor dem Referenzalter', 'Zum Referenzalter', 'Später', 'Schrittweise, mit reduziertem Pensum'];
   const STATIONS = ['Name', 'Geburtsdatum', 'Haushalt', 'Wohnkanton', 'Arbeit', 'Zeitpunkt', 'Vorsorge', 'Unterlagen', 'Anliegen'];
 
   // Every text goes through tr(): it only fills placeholders here; the app translates at this point.

@@ -48,6 +48,26 @@ export const EMPTY: Profile = {
   answers: {},
 };
 
+// canonical is a value with its keys in order and the unset ones gone, so
+// that two copies of one document serialize alike.
+const canonical = (v: unknown): unknown => {
+  if (Array.isArray(v)) return v.map(canonical);
+  if (v === null || typeof v !== "object") return v;
+  const o = v as Record<string, unknown>;
+  return Object.fromEntries(
+    Object.keys(o)
+      .filter((k) => o[k] != null)
+      .sort()
+      .map((k) => [k, canonical(o[k])]),
+  );
+};
+
+// sameDocument tells whether two profiles hold the same, whatever their
+// revisions.
+export const sameDocument = (a: Profile, b: Profile): boolean =>
+  JSON.stringify(canonical({ ...a, revision: 0 })) ===
+  JSON.stringify(canonical({ ...b, revision: 0 }));
+
 export type Key = keyof Answers;
 export type Value = string | string[] | Groups;
 
