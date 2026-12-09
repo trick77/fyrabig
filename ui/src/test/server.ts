@@ -1,5 +1,6 @@
 import { setFetcher } from "../api";
 import { type Profile, EMPTY } from "../entry/questions";
+import type { Comparison } from "../pension/model";
 
 // A stand-in for the profile API: one document in memory, as the server
 // keeps one row, with the same revision check.
@@ -14,6 +15,13 @@ export interface FakeServer {
   hold: Promise<number | void> | null;
   // Store a PUT, then lose its response.
   lose: boolean;
+  // What GET /api/pension answers, stamped with the profile's revision;
+  // the fake works nothing out.
+  comparison: Omit<Comparison, "revision">;
+  // How often it was asked for.
+  compared: number;
+  // Fail that request alone, while saves go through.
+  failCompare: boolean;
 }
 
 export function fakeServer(start: Profile = EMPTY): FakeServer {
@@ -23,11 +31,22 @@ export function fakeServer(start: Profile = EMPTY): FakeServer {
     fail: 0,
     hold: null,
     lose: false,
+    comparison: {},
+    compared: 0,
+    failCompare: false,
   };
   const failed = (status: number) =>
     new Response(JSON.stringify({ error: "nope" }), { status });
-  setFetcher(async (_url, init) => {
+  setFetcher(async (url, init) => {
     if (server.fail) return failed(server.fail);
+    if (url === "/api/pension") {
+      server.compared++;
+      if (server.failCompare) return failed(500);
+      return Response.json({
+        revision: server.profile.revision,
+        ...server.comparison,
+      });
+    }
     switch (init?.method) {
       case "PUT": {
         const sent = JSON.parse(init.body as string) as Profile;

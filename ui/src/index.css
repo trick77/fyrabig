@@ -548,6 +548,133 @@ nav.menu button.soon {
 .card.ready span {
   color: var(--color-accent);
 }
+.card button {
+  display: block;
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Pension or capital; shares the overview's page frame. */
+.pension .hint {
+  font-size: 14px;
+  color: var(--color-muted);
+  max-width: 62ch;
+  margin: 14px 0 0;
+}
+.pension .hint button {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pension .people {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0 40px;
+}
+.pension .person {
+  border: 0;
+  padding: 0;
+  margin: 20px 0 0;
+  min-width: 0;
+}
+.pension legend,
+.pension h3 {
+  font: 500 19px/1.3 var(--font-serif);
+  padding: 0;
+  margin: 0 0 4px;
+}
+.pension h3 {
+  margin-top: 28px;
+}
+.pension .field {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-rule);
+}
+.pension .field label {
+  display: block;
+  font-size: 13px;
+  color: var(--color-muted);
+  margin-bottom: 4px;
+}
+.pension .field .in {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pension .field input:not([type="range"]) {
+  width: 100%;
+  max-width: 220px;
+  font: 500 18px var(--font-serif);
+  font-variant-numeric: tabular-nums;
+  padding: 6px 10px;
+  background: var(--color-raised);
+  border: 1px solid var(--color-rule);
+  border-radius: 3px;
+  color: var(--color-ink);
+}
+.pension .field input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+.pension .field input[aria-invalid="true"] {
+  border-color: var(--color-warn);
+}
+.pension .field input[type="range"] {
+  flex: 1;
+  max-width: 320px;
+  accent-color: var(--color-accent);
+}
+.pension .field output {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pension .err {
+  font-size: 13px;
+  color: var(--color-warn);
+  margin: 6px 0 0;
+}
+.pension .cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 32px;
+  border-top: 1px solid var(--color-ink);
+}
+.pension .way h4 {
+  font: 500 17px/1.3 var(--font-serif);
+  color: var(--color-accent);
+  margin: 14px 0 6px;
+}
+.pension .way dl {
+  margin: 0;
+}
+.pension .way dt {
+  font-size: 13px;
+  color: var(--color-muted);
+  margin-top: 10px;
+}
+.pension .way dd {
+  font: 500 20px/1.3 var(--font-serif);
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-rule);
+}
+.pension .pending {
+  opacity: 0.45;
+}
+.pension .notes {
+  margin: 14px 0 0;
+  padding-left: 20px;
+  list-style: disc;
+  max-width: 62ch;
+}
+.pension .notes li {
+  margin: 8px 0;
+}
 
 footer {
   border-top: 1px solid var(--color-rule);
@@ -663,6 +790,12 @@ footer button {
   }
   .overview dt {
     grid-column: 1 / -1;
+  }
+  .pension .cols {
+    grid-template-columns: 1fr;
+  }
+  .pension .way h4 {
+    margin-top: 22px;
   }
   .cards {
     grid-template-columns: 1fr;

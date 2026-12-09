@@ -14,16 +14,22 @@ import {
 } from "./entry/questions";
 import { LANGUAGES, type Language, isLanguage, setLanguage } from "./i18n";
 import { Overview } from "./overview/Overview";
+import { Pension, patched } from "./pension/Pension";
 
-type View = "overview" | "talk";
+type View = "overview" | "pension" | "talk";
 // What went wrong with the last save, as a key of the catalog's status texts.
 type Notice = "saveFailed" | "refused" | "conflict";
 
 // "/" is wherever the household stands: the overview once the conversation
 // is finished, the conversation until then.
 const TALK_PATH = "/conversation";
+const PATHS: Record<View, string> = {
+  overview: "/",
+  pension: "/pension",
+  talk: TALK_PATH,
+};
 const viewOf = (path: string): View =>
-  path === TALK_PATH ? "talk" : "overview";
+  path === TALK_PATH ? "talk" : path === PATHS.pension ? "pension" : "overview";
 
 export default function App() {
   const { t, i18n } = useTranslation();
@@ -143,12 +149,12 @@ export default function App() {
   };
 
   const go = (to: View, edit: Key | null = null) => {
-    const path = to === "talk" ? TALK_PATH : "/";
+    const path = PATHS[to];
     if (location.pathname !== path) history.pushState(null, "", path);
     setView(to);
     setEditing(edit);
     setNotice(null);
-    if (to === "overview") window.scrollTo(0, 0);
+    if (to !== "talk") window.scrollTo(0, 0);
   };
 
   // The language shown right now; not a render's copy, a queued save asks
@@ -214,8 +220,8 @@ export default function App() {
     window.scrollTo(0, 0);
   };
 
-  const shown: View =
-    view === "overview" && profile.completed ? "overview" : "talk";
+  // Until the conversation is finished there is nothing else to show.
+  const shown: View = profile.completed ? view : "talk";
   // An answer that no longer applies cannot be changed (questions.active).
   const edit =
     editing && visible(profile.answers).some((q) => q.key === editing)
@@ -236,7 +242,14 @@ export default function App() {
               {t("menu.overview")}
             </button>
             {/* Named so the household sees what is coming; nothing behind them yet. */}
-            {(["pensions", "taxes", "deadlines"] as const).map((m) => (
+            <button
+              className={shown === "pension" ? "on" : ""}
+              aria-current={shown === "pension" ? "page" : undefined}
+              onClick={() => go("pension")}
+            >
+              {t("menu.pensions")}
+            </button>
+            {(["taxes", "deadlines"] as const).map((m) => (
               <button key={m} className="soon" disabled>
                 {t(`menu.${m}`)}
               </button>
@@ -286,7 +299,19 @@ export default function App() {
         />
       )}
       {load === "ready" && shown === "overview" && (
-        <Overview answers={profile.answers} onEdit={(k) => go("talk", k)} />
+        <Overview
+          answers={profile.answers}
+          onEdit={(k) => go("talk", k)}
+          onPension={() => go("pension")}
+        />
+      )}
+      {load === "ready" && shown === "pension" && (
+        <Pension
+          profile={profile}
+          onChange={(change) =>
+            void save((p) => ({ ...p, pension: patched(p.pension, change) }))
+          }
+        />
       )}
 
       {load === "ready" && (

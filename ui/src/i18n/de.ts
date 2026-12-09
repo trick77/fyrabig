@@ -268,6 +268,57 @@ export const de = {
     topics: "Mögliche Themen",
     need: "Dafür brauchen wir noch:",
     ready: "Alle Unterlagen dafür sind da.",
+    compare: "Zum Vergleich",
+  },
+  pension: {
+    kicker: "Vorsorge",
+    title: "Rente oder Kapital?",
+    intro:
+      "Die Pensionskasse zahlt das Altersguthaben als Rente, als Kapital oder gemischt aus. Hier stehen die drei Wege nebeneinander, mit den Zahlen deines Vorsorgeausweises. Alle Beträge sind vor Steuern.",
+    figures: "Zahlen vom Vorsorgeausweis",
+    figuresHint:
+      "Der Ausweis nennt die voraussichtlichen Leistungen für ein bestimmtes Alter. Nimm die drei Zahlen, die zum selben Alter gehören.",
+    age: "Alter, für das die Zahlen gelten",
+    capital: "Voraussichtliches Altersguthaben, in Franken",
+    yearly: "Voraussichtliche Altersrente pro Jahr, in Franken",
+    rate: "Umwandlungssatz nach diesen Zahlen: {{rate}}",
+    invalid: {
+      age: "Ein Alter zwischen {{min}} und {{max}}.",
+      amount:
+        "Ein Betrag in ganzen Franken. Die Rente pro Jahr kann nicht höher sein als das Guthaben.",
+      ret: "Eine Rendite zwischen 0 und 10 Prozent.",
+    },
+    assumptions: "Deine Annahmen",
+    share: "Kapitalanteil beim gemischten Weg",
+    shareValue: "{{share}} % Kapital",
+    ret: "Rendite auf dem bezogenen Kapital, in Prozent pro Jahr",
+    retHint:
+      "Was du mit dem bezogenen Kapital nach Kosten pro Jahr zu verdienen annimmst. Mit 0 bleibt es, wie es ist.",
+    variants: "Die drei Wege",
+    empty:
+      "Sobald Alter, Guthaben und Rente erfasst sind, steht hier der Vergleich.",
+    failed: "Der Vergleich konnte nicht geladen werden.",
+    allPension: "Alles als Rente",
+    mix: "Gemischt, {{share}} % Kapital",
+    allCapital: "Alles als Kapital",
+    perYear: "Rente pro Jahr",
+    once: "Kapital einmalig",
+    lasts: "Kapital reicht bis und mit Alter",
+    forever: "unbegrenzt",
+    none: "–",
+    household: "Haushalt zusammen",
+    method:
+      "«Kapital reicht bis» heisst: Dem Kapital wird jedes Jahr so viel entnommen, wie dafür an Rente wegfällt, und der Rest wirft die angenommene Rendite ab. Teuerung und Steuern sind nicht berücksichtigt.",
+    notes: "Gut zu wissen",
+    // BVG Art. 37 Abs. 2 and 4, Art. 37a Abs. 1, consolidated version of
+    // 2025-01-01 (fedlex.admin.ch/eli/cc/1983/797_797_797/de), read 2026-12.
+    noteQuarter:
+      "Das Gesetz gibt dir das Recht, einen Viertel des Altersguthabens, das deine Altersleistung nach BVG bestimmt, als Kapital zu beziehen. Ob mehr möglich ist, steht im Reglement deiner Pensionskasse.",
+    noteDeadline:
+      "Das Reglement kann eine Frist vorsehen, bis wann der Kapitalbezug angemeldet sein muss.",
+    noteConsent:
+      "Wer verheiratet ist oder in eingetragener Partnerschaft lebt, braucht für die Auszahlung als Kapital die schriftliche Zustimmung des Partners.",
+    source: "Quelle: BVG Art. 37 und 37a, Stand 1. Januar 2025.",
   },
 };
 

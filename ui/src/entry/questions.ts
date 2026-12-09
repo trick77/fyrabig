@@ -3,6 +3,7 @@
 // household is. The server holds the same codes (backend/internal/profile).
 
 import type { Language } from "../i18n";
+import type { PensionInputs } from "../pension/model";
 
 export type GroupId = "me" | "partner" | "shared";
 
@@ -38,6 +39,8 @@ export interface Profile {
   started: boolean;
   completed: boolean;
   answers: Answers;
+  // The figures for pension or capital; unset until something is entered.
+  pension?: PensionInputs;
 }
 
 export const EMPTY: Profile = {

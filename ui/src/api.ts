@@ -1,4 +1,5 @@
 import type { Profile } from "./entry/questions";
+import type { Comparison } from "./pension/model";
 
 // Replaceable, so tests answer the API without a server.
 type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
@@ -30,8 +31,12 @@ export class ConflictError extends Error {
   }
 }
 
-async function send(method: string, body?: unknown): Promise<Response> {
-  const res = await fetcher("/api/profile", {
+async function send(
+  method: string,
+  body?: unknown,
+  path = "/api/profile",
+): Promise<Response> {
+  const res = await fetcher(path, {
     method,
     headers: body === undefined ? {} : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -61,4 +66,7 @@ export const api = {
   // Starts over; the answer is the empty profile, its revision counted on.
   reset: async (): Promise<Profile> =>
     (await (await send("DELETE")).json()) as Profile,
+  // Pension or capital, worked out by the server from the stored profile.
+  comparison: async (): Promise<Comparison> =>
+    (await (await send("GET", undefined, "/api/pension")).json()) as Comparison,
 };
