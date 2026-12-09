@@ -1,7 +1,7 @@
 // German is the source: its shape is the Catalog type the other languages
 // must satisfy. Swiss spelling (ss, never ß), generic masculine.
 export const de = {
-  title: "fyrabeplan",
+  title: "fyrabig",
   menu: {
     overview: "Dein Stand",
     pensions: "Vorsorge",
@@ -38,7 +38,7 @@ export const de = {
     shared: "Gemeinsam",
   },
   intro: {
-    lead: "Willkommen bei fyrabeplan, dem Werkzeug für deinen Übergang in die Pensionierung.",
+    lead: "Willkommen bei fyrabig, dem Werkzeug für deinen Übergang in die Pensionierung.",
     why: "Bevor es etwas zu rechnen gibt, muss ich deine Situation kennen: wer plant, wann du aufhören möchtest, welche Vorsorge du hast und welche Unterlagen schon da sind. Daraus ergibt sich, welche Fragen für dich wichtig sind und was dir noch fehlt.",
     time: "Es sind neun kurze Fragen, das dauert etwa zwei Minuten. Du kannst jederzeit aufhören: Deine Antworten sind gespeichert, und beim nächsten Mal machen wir genau an dieser Stelle weiter.",
     before:
