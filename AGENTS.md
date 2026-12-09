@@ -1,6 +1,6 @@
-# fyrabeplan
+# fyrabig
 
-Self-hosted planning tool for the transition into retirement in Switzerland. One installation = one household. Product name in the UI: fyrabeplan (fyrabeplan.ch); the repo keeps its older name.
+Self-hosted planning tool for the transition into retirement in Switzerland. One installation = one household. Product name in the UI: fyrabig, as the repo ("fyrabeplan" was tried and dropped).
 
 ## Domain
 

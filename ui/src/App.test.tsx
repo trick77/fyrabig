@@ -25,7 +25,7 @@ describe("first visit", () => {
   it("says what it is and what it needs before asking, without a menu", async () => {
     fakeServer();
     render(<App />);
-    expect(await screen.findByText(/Willkommen bei fyrabeplan/)).toBeVisible();
+    expect(await screen.findByText(/Willkommen bei fyrabig/)).toBeVisible();
     expect(screen.getByText("Für dieses Gespräch")).toBeVisible();
     expect(screen.getByText("Dein Wohnkanton")).toBeVisible();
     expect(screen.getByText("AHV-Rentenvorausberechnung")).toBeVisible();
@@ -348,9 +348,9 @@ describe("language", () => {
   it("is kept in the browser until there is a profile to store it with", async () => {
     const server = fakeServer();
     render(<App />);
-    await screen.findByText(/Willkommen bei fyrabeplan/);
+    await screen.findByText(/Willkommen bei fyrabig/);
     click("EN");
-    expect(await screen.findByText(/Welcome to fyrabeplan/)).toBeVisible();
+    expect(await screen.findByText(/Welcome to fyrabig/)).toBeVisible();
     click("Let’s go");
     await screen.findByText("What should I call you?");
     expect(server.profile.language).toBe("en");

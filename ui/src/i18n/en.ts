@@ -4,7 +4,7 @@ import type { Catalog } from "./de";
 // vested benefits account. AHV stays AHV: that is what people living here say,
 // not the federal English abbreviation OASI.
 export const en = {
-  title: "fyrabeplan",
+  title: "fyrabig",
   menu: {
     overview: "Your overview",
     pensions: "Pensions",
@@ -41,7 +41,7 @@ export const en = {
     shared: "Shared",
   },
   intro: {
-    lead: "Welcome to fyrabeplan, the tool for your transition into retirement.",
+    lead: "Welcome to fyrabig, the tool for your transition into retirement.",
     why: "Before there is anything to calculate, I need to know your situation: who is planning, when you would like to stop, which pension assets you have and which documents are already there. That shows which questions matter for you and what you are still missing.",
     time: "There are nine short questions, it takes about two minutes. You can stop at any time: your answers are saved, and next time we carry on at exactly this point.",
     before: "So that you do not get stuck halfway, here is what you need:",

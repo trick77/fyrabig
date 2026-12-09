@@ -3,7 +3,7 @@ import type { Catalog } from "./de";
 // Swiss French terms: caisse de pension, pilier 3a, extrait du compte
 // individuel, caisse de compensation.
 export const fr = {
-  title: "fyrabeplan",
+  title: "fyrabig",
   menu: {
     overview: "Ta situation",
     pensions: "Prévoyance",
@@ -40,7 +40,7 @@ export const fr = {
     shared: "En commun",
   },
   intro: {
-    lead: "Bienvenue sur fyrabeplan, l’outil pour ton passage à la retraite.",
+    lead: "Bienvenue sur fyrabig, l’outil pour ton passage à la retraite.",
     why: "Avant de calculer quoi que ce soit, je dois connaître ta situation : qui planifie, quand tu aimerais arrêter, quelle prévoyance tu as et quels documents sont déjà là. On en déduit quelles questions comptent pour toi et ce qui te manque encore.",
     time: "Ce sont neuf questions courtes, il faut environ deux minutes. Tu peux arrêter à tout moment : tes réponses sont enregistrées, et la prochaine fois nous reprenons exactement à cet endroit.",
     before:

@@ -3,7 +3,7 @@ import type { Catalog } from "./de";
 // Swiss Italian terms: cassa pensione, pilastro 3a, estratto del conto
 // individuale, cassa di compensazione.
 export const it = {
-  title: "fyrabeplan",
+  title: "fyrabig",
   menu: {
     overview: "La tua situazione",
     pensions: "Previdenza",
@@ -40,7 +40,7 @@ export const it = {
     shared: "In comune",
   },
   intro: {
-    lead: "Benvenuto su fyrabeplan, lo strumento per il tuo passaggio al pensionamento.",
+    lead: "Benvenuto su fyrabig, lo strumento per il tuo passaggio al pensionamento.",
     why: "Prima di calcolare qualcosa devo conoscere la tua situazione: chi pianifica, quando vorresti smettere, quale previdenza hai e quali documenti ci sono già. Da qui risulta quali domande contano per te e che cosa ti manca ancora.",
     time: "Sono nove domande brevi, ci vogliono circa due minuti. Puoi interrompere in qualsiasi momento: le tue risposte sono salvate, e la prossima volta riprendiamo esattamente da questo punto.",
     before:
