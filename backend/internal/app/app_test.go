@@ -15,12 +15,14 @@ func TestLoadConfig(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Addr != ":8080" || cfg.DataDir != "data" || cfg.LogLevel != "info" {
+	// Loopback: a bare run has no sign-in and must not answer the network.
+	if cfg.Addr != "127.0.0.1:8080" || cfg.DataDir != "data" || cfg.LogLevel != "info" || len(cfg.Hosts) != 0 {
 		t.Errorf("defaults: %+v", cfg)
 	}
-	cfg, err = LoadConfig(vars(map[string]string{"BACKEND_ADDR": "127.0.0.1:9000", "BACKEND_DATA_DIR": "/data",
-		"BACKEND_LOG_LEVEL": "debug"}))
-	if err != nil || cfg.Addr != "127.0.0.1:9000" || cfg.DataDir != "/data" || cfg.LogLevel != "debug" {
+	cfg, err = LoadConfig(vars(map[string]string{"BACKEND_ADDR": ":9000", "BACKEND_DATA_DIR": "/data",
+		"BACKEND_LOG_LEVEL": "debug", "BACKEND_HOSTS": "nas.example.com, plan.example.com"}))
+	if err != nil || cfg.Addr != ":9000" || cfg.DataDir != "/data" || cfg.LogLevel != "debug" ||
+		len(cfg.Hosts) != 2 || cfg.Hosts[1] != "plan.example.com" {
 		t.Errorf("set: %+v err=%v", cfg, err)
 	}
 	if _, err := LoadConfig(vars(map[string]string{"BACKEND_LOG_LEVEL": "loud"})); err == nil ||
@@ -45,7 +47,9 @@ func do(h http.Handler, method, path string, hdr map[string]string) *httptest.Re
 
 func TestBuild(t *testing.T) {
 	h := Build(Routes{
-		UI: echo("ui"),
+		// httptest's requests are for example.com.
+		Hosts: []string{"example.com"},
+		UI:    echo("ui"),
 		API: func(mux *http.ServeMux) {
 			mux.Handle("GET /api/profile", echo("read"))
 			mux.Handle("PUT /api/profile", echo("written"))
@@ -81,8 +85,37 @@ func TestBuild(t *testing.T) {
 }
 
 func TestBuildWithoutHandlers(t *testing.T) {
-	h := Build(Routes{})
+	h := Build(Routes{Hosts: []string{"example.com"}})
 	if w := do(h, "GET", "/", nil); w.Code != http.StatusNotFound {
 		t.Errorf("status=%d, want 404", w.Code)
+	}
+}
+
+// A page on a foreign name that resolves to this machine is same-origin with it; only the Host header tells.
+func TestBuildRefusesUnknownHosts(t *testing.T) {
+	h := Build(Routes{UI: echo("ui"), Hosts: []string{"NAS.example.com"},
+		API: func(mux *http.ServeMux) { mux.Handle("GET /api/profile", echo("read")) }})
+	for host, want := range map[string]int{
+		"localhost":            http.StatusOK,
+		"localhost:8080":       http.StatusOK,
+		"127.0.0.1:8080":       http.StatusOK,
+		"127.0.0.5":            http.StatusOK,
+		"[::1]:8080":           http.StatusOK,
+		"nas.example.com:8080": http.StatusOK,
+		"Nas.Example.com":      http.StatusOK,
+		"evil.example:8080":    http.StatusMisdirectedRequest,
+		"192.168.1.20:8080":    http.StatusMisdirectedRequest,
+		"localhost.evil.test":  http.StatusMisdirectedRequest,
+		"":                     http.StatusMisdirectedRequest,
+	} {
+		for _, path := range []string{"/", "/api/profile"} {
+			r := httptest.NewRequest("GET", path, nil)
+			r.Host = host
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, r)
+			if w.Code != want {
+				t.Errorf("Host %q %s: status=%d, want %d", host, path, w.Code, want)
+			}
+		}
 	}
 }

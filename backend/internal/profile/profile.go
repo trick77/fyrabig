@@ -13,6 +13,10 @@ import (
 
 // Profile is the one document an installation stores.
 type Profile struct {
+	// Revision counts the saves, 0 for a profile never saved. A save carries the revision it was made from and is
+	// refused when the stored one has moved on: two browsers must not overwrite each other's answers unseen. It is
+	// the store's column, not part of the document.
+	Revision int64 `json:"revision"`
 	// Language is the UI language the household chose; empty until it did (the UI then follows the browser).
 	Language string `json:"language"`
 	// Started is set once the conversation's opening was confirmed, Completed once every question was answered:
@@ -92,6 +96,7 @@ func (p *Profile) Normalize() {
 func (p *Profile) Validate() error {
 	a := p.Answers
 	checks := []error{
+		revision(p.Revision),
 		oneOf("language", p.Language, languages),
 		name("answers.name", a.Name),
 		birth("answers.birth", a.Birth),
@@ -112,6 +117,13 @@ func (p *Profile) Validate() error {
 		checks = append(checks, subset("answers.concerns", *a.Concerns, concerns))
 	}
 	return errors.Join(checks...)
+}
+
+func revision(v int64) error {
+	if v < 0 {
+		return errors.New("revision: below zero")
+	}
+	return nil
 }
 
 func oneOf(field, v string, allowed []string) error {

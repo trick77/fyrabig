@@ -19,7 +19,7 @@ const maxBody = 64 << 10
 // Store is what the handlers need of the database (store.Store).
 type Store interface {
 	Profile(ctx context.Context) (store.ProfileRow, bool, error)
-	SaveProfile(ctx context.Context, doc string, now time.Time) error
+	SaveProfile(ctx context.Context, doc string, from int64, now time.Time) (rev int64, ok bool, err error)
 	DeleteProfile(ctx context.Context) error
 }
 
@@ -39,22 +39,29 @@ func (a *API) Register(mux *http.ServeMux) {
 
 // get answers the stored profile, or an empty one when nothing was saved yet: a fresh installation is not an error.
 func (a *API) get(w http.ResponseWriter, r *http.Request) {
-	row, ok, err := a.Store.Profile(r.Context())
+	p, err := a.load(r.Context())
 	if err != nil {
 		httpx.ServerError(w, r, err, "could not read the profile")
 		return
 	}
-	var p Profile
-	if ok {
-		if err := json.Unmarshal([]byte(row.Doc), &p); err != nil {
-			httpx.ServerError(w, r, err, "could not read the profile")
-			return
-		}
-	}
 	httpx.WriteJSON(w, http.StatusOK, p)
 }
 
-// put replaces the profile with the request's and answers it as stored.
+func (a *API) load(ctx context.Context) (Profile, error) {
+	var p Profile
+	row, ok, err := a.Store.Profile(ctx)
+	if err != nil || !ok {
+		return p, err
+	}
+	if err := json.Unmarshal([]byte(row.Doc), &p); err != nil {
+		return p, err
+	}
+	p.Revision = row.Revision
+	return p, nil
+}
+
+// put replaces the profile with the request's and answers it as stored. The request names the revision it was made
+// from; when the stored one has moved on, the answer is 409 with the stored profile, for the client to show.
 func (a *API) put(w http.ResponseWriter, r *http.Request) {
 	var raw json.RawMessage
 	if !httpx.DecodeJSON(w, r, &raw, maxBody) {
@@ -74,18 +81,33 @@ func (a *API) put(w http.ResponseWriter, r *http.Request) {
 		httpx.WriteError(w, http.StatusBadRequest, strings.ReplaceAll(err.Error(), "\n", "; "))
 		return
 	}
+	from := p.Revision
+	// The revision is the row's own column; the document does not repeat it.
+	p.Revision = 0
 	doc, err := json.Marshal(p)
-	if err == nil {
-		now := time.Now
-		if a.Now != nil {
-			now = a.Now
-		}
-		err = a.Store.SaveProfile(r.Context(), string(doc), now())
-	}
 	if err != nil {
 		httpx.ServerError(w, r, err, "could not save the profile")
 		return
 	}
+	now := time.Now
+	if a.Now != nil {
+		now = a.Now
+	}
+	rev, ok, err := a.Store.SaveProfile(r.Context(), string(doc), from, now())
+	if err != nil {
+		httpx.ServerError(w, r, err, "could not save the profile")
+		return
+	}
+	if !ok {
+		stored, err := a.load(r.Context())
+		if err != nil {
+			httpx.ServerError(w, r, err, "could not read the profile")
+			return
+		}
+		httpx.WriteJSON(w, http.StatusConflict, stored)
+		return
+	}
+	p.Revision = rev
 	httpx.WriteJSON(w, http.StatusOK, p)
 }
 

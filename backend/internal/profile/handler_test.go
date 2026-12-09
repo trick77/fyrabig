@@ -39,7 +39,7 @@ func TestGetEmpty(t *testing.T) {
 	if w.Code != http.StatusOK {
 		t.Fatalf("status=%d", w.Code)
 	}
-	if got := strings.TrimSpace(w.Body.String()); got != `{"language":"","started":false,"completed":false,"answers":{}}` {
+	if got := strings.TrimSpace(w.Body.String()); got != `{"revision":0,"language":"","started":false,"completed":false,"answers":{}}` {
 		t.Fatalf("body=%s, want the empty profile", got)
 	}
 }
@@ -53,8 +53,11 @@ func TestPutThenGet(t *testing.T) {
 		t.Fatalf("put: status=%d body=%s", w.Code, w.Body)
 	}
 	row, ok, err := st.Profile(t.Context())
-	if err != nil || !ok || row.UpdatedAt != "2026-12-09T08:00:00Z" {
+	if err != nil || !ok || row.UpdatedAt != "2026-12-09T08:00:00Z" || row.Revision != 1 {
 		t.Fatalf("stored: %+v ok=%v err=%v", row, ok, err)
+	}
+	if !strings.Contains(w.Body.String(), `"revision":1`) || strings.Contains(row.Doc, "revision\":1") {
+		t.Fatalf("answer=%s doc=%s, want the new revision answered and kept out of the document", w.Body, row.Doc)
 	}
 	w = call(h, http.MethodGet, "")
 	var p Profile
@@ -122,8 +125,54 @@ func (b broken) Profile(context.Context) (store.ProfileRow, bool, error) {
 	}
 	return store.ProfileRow{}, false, errors.New("disk gone")
 }
-func (broken) SaveProfile(context.Context, string, time.Time) error { return errors.New("disk gone") }
-func (broken) DeleteProfile(context.Context) error                  { return errors.New("disk gone") }
+func (broken) SaveProfile(context.Context, string, int64, time.Time) (int64, bool, error) {
+	return 0, false, errors.New("disk gone")
+}
+func (broken) DeleteProfile(context.Context) error { return errors.New("disk gone") }
+
+// moved refuses every save as made from an older copy, and cannot say what is stored either.
+type moved struct{ broken }
+
+func (moved) SaveProfile(context.Context, string, int64, time.Time) (int64, bool, error) {
+	return 0, false, nil
+}
+
+func TestConflictWithUnreadableStoreIs500(t *testing.T) {
+	mux := http.NewServeMux()
+	(&API{Store: moved{}}).Register(mux)
+	if w := call(mux, http.MethodPut, `{"language":"de"}`); w.Code != http.StatusInternalServerError {
+		t.Errorf("status=%d, want 500", w.Code)
+	}
+}
+
+func TestPutFromAnOlderCopyIsRefused(t *testing.T) {
+	h, _ := rig(t)
+	if w := call(h, http.MethodPut, `{"revision":0,"started":true,"answers":{"name":"Jan"}}`); w.Code != http.StatusOK {
+		t.Fatalf("first save: status=%d %s", w.Code, w.Body)
+	}
+	if w := call(h, http.MethodPut, `{"revision":1,"started":true,"answers":{"name":"Jan","canton":"BE"}}`); w.Code != http.StatusOK ||
+		!strings.Contains(w.Body.String(), `"revision":2`) {
+		t.Fatalf("second save: status=%d %s", w.Code, w.Body)
+	}
+	// The other browser still holds revision 1 and only wants to switch the language.
+	w := call(h, http.MethodPut, `{"revision":1,"language":"fr","started":true,"answers":{"name":"Jan"}}`)
+	if w.Code != http.StatusConflict {
+		t.Fatalf("stale save: status=%d %s, want 409", w.Code, w.Body)
+	}
+	var stored Profile
+	if err := json.Unmarshal(w.Body.Bytes(), &stored); err != nil {
+		t.Fatal(err)
+	}
+	if stored.Revision != 2 || stored.Answers.Canton != "BE" || stored.Language != "" {
+		t.Errorf("409 carries %+v, want the stored profile", stored)
+	}
+	if w := call(h, http.MethodGet, ""); !strings.Contains(w.Body.String(), `"canton":"BE"`) {
+		t.Errorf("after the refusal: %s, want the newer answers kept", w.Body)
+	}
+	if w := call(h, http.MethodPut, `{"revision":-1}`); w.Code != http.StatusBadRequest {
+		t.Errorf("negative revision: status=%d, want 400", w.Code)
+	}
+}
 
 func TestStoreFailureIs500(t *testing.T) {
 	for name, b := range map[string]broken{"failing": {}, "corrupt": {doc: "not json"}} {
