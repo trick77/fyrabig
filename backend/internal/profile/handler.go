@@ -10,6 +10,7 @@ import (
 
 	"github.com/trick77/ship/kit/httpx"
 
+	"github.com/trick77/fyrabig/backend/internal/pension"
 	"github.com/trick77/fyrabig/backend/internal/store"
 )
 
@@ -35,6 +36,28 @@ func (a *API) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/profile", a.get)
 	mux.HandleFunc("PUT /api/profile", a.put)
 	mux.HandleFunc("DELETE /api/profile", a.delete)
+	mux.HandleFunc("GET /api/pension", a.pension)
+}
+
+// Comparison is the pension comparison of the stored profile, with the revision it was worked out from: the client
+// can tell an answer that is older than what it shows.
+type Comparison struct {
+	Revision int64 `json:"revision"`
+	pension.Result
+}
+
+// pension answers pension or capital for the figures the profile holds; empty as long as there are none.
+func (a *API) pension(w http.ResponseWriter, r *http.Request) {
+	p, err := a.load(r.Context())
+	if err != nil {
+		httpx.ServerError(w, r, err, "could not read the profile")
+		return
+	}
+	c := Comparison{Revision: p.Revision}
+	if p.Pension != nil {
+		c.Result = pension.Compare(*p.Pension)
+	}
+	httpx.WriteJSON(w, http.StatusOK, c)
 }
 
 // get answers the stored profile, or an empty one when nothing was saved yet: a fresh installation is not an error.

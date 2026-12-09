@@ -9,6 +9,8 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"github.com/trick77/fyrabig/backend/internal/pension"
 )
 
 // Profile is the one document an installation stores.
@@ -24,6 +26,9 @@ type Profile struct {
 	Started   bool    `json:"started"`
 	Completed bool    `json:"completed"`
 	Answers   Answers `json:"answers"`
+	// Pension is what the household entered from its pension fund statements, and what it assumes; nil until it
+	// entered something.
+	Pension *pension.Inputs `json:"pension,omitempty"`
 }
 
 // Answers holds one field per question; a zero field is a question not answered yet. The "2" fields are the
@@ -79,6 +84,14 @@ const (
 	maxName      = 80
 	minBirthYear = 1930
 	maxBirthYear = 2010
+	// A statement projects for an age around retirement; amounts beyond these are typing errors.
+	minPensionAge = 50
+	maxPensionAge = 75
+	maxCapital    = 100_000_000
+	// The mix is neither of the other two variants, and no one plans on more than 10 % a year.
+	minShare  = 1
+	maxShare  = 99
+	maxReturn = 1000
 )
 
 // Normalize trims the free text and fills the lists a client may leave out, so the stored document has one shape.
@@ -117,7 +130,41 @@ func (p *Profile) Validate() error {
 	if a.Concerns != nil {
 		checks = append(checks, subset("answers.concerns", *a.Concerns, concerns))
 	}
+	if in := p.Pension; in != nil {
+		checks = append(checks,
+			statement("pension.me", in.Me),
+			statement("pension.partner", in.Partner),
+			within("pension.share", int64(in.Share), minShare, maxShare),
+			within("pension.return", int64(in.Return), 0, maxReturn),
+		)
+	}
 	return errors.Join(checks...)
+}
+
+// statement checks one person's figures; a zero is a field not entered yet.
+func statement(field string, s *pension.Person) error {
+	if s == nil {
+		return nil
+	}
+	errs := []error{
+		within(field+".capital", s.Capital, 0, maxCapital),
+		within(field+".pension", s.Pension, 0, maxCapital),
+	}
+	if s.Age != 0 {
+		errs = append(errs, within(field+".age", int64(s.Age), minPensionAge, maxPensionAge))
+	}
+	// A year's pension above the savings it is paid from is two fields mixed up.
+	if s.Capital > 0 && s.Pension > s.Capital {
+		errs = append(errs, fmt.Errorf("%s.pension: above the capital", field))
+	}
+	return errors.Join(errs...)
+}
+
+func within(field string, v, lo, hi int64) error {
+	if v < lo || v > hi {
+		return fmt.Errorf("%s: outside %d to %d", field, lo, hi)
+	}
+	return nil
 }
 
 func revision(v int64) error {
