@@ -29,7 +29,11 @@ interface Props {
   // Stores the figures with the profile; the comparison follows the save.
   // A change to what is stored when its turn comes, not to what this render
   // shows: two fields left one after the other must not undo each other.
-  onChange: (change: Patch) => void;
+  // False when it was not stored.
+  onChange: (change: Patch) => Promise<boolean>;
+  // The server holds a newer profile than the one shown here. Must keep its
+  // identity between renders.
+  onNewer: () => void;
 }
 
 type Patch = Partial<Omit<PensionInputs, "me" | "partner">> & {
@@ -53,7 +57,7 @@ type Who = "me" | "partner";
 
 // Pension is pension or capital: the figures of the pension fund statement
 // per person, what the household assumes, and the three ways side by side.
-export function Pension({ profile, onChange }: Props) {
+export function Pension({ profile, onChange, onNewer }: Props) {
   const { t } = useTranslation();
   const a = profile.answers;
   const inputs = profile.pension ?? DEFAULTS;
@@ -61,8 +65,13 @@ export function Pension({ profile, onChange }: Props) {
   const name = (who: Who) => (who === "me" ? a.name : a.partnerName) ?? "";
 
   const [comparison, setComparison] = useState<Comparison | null>(null);
-  const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  // Worked out anew for every stored state, and on "try again"; a failure
+  // belongs to the load it happened in.
+  const revision = profile.revision;
+  const load = `${revision}-${attempt}`;
+  const [failedLoad, setFailedLoad] = useState("");
+  const failed = failedLoad === load;
   useEffect(() => {
     let gone = false;
     api
@@ -70,21 +79,22 @@ export function Pension({ profile, onChange }: Props) {
       .then((c) => {
         if (gone) return;
         setComparison(c);
-        setFailed(false);
+        // Another browser saved: its figures are not the ones shown here.
+        if (c.revision > revision) onNewer();
       })
       .catch(() => {
-        if (!gone) setFailed(true);
+        if (!gone) setFailedLoad(load);
       });
     return () => {
       gone = true;
     };
-    // Worked out anew for every stored state, and on "try again".
-  }, [profile.revision, attempt]);
+  }, [revision, load, onNewer]);
   // The comparison of an older state stays, dimmed, while the new one is on
   // its way: the page does not jump with every figure. Once that failed, it
   // says nothing about the figures shown and goes.
-  const pending = comparison?.revision !== profile.revision;
-  const current = pending && failed ? null : comparison;
+  const stale = comparison?.revision !== revision;
+  const current = stale && failed ? null : comparison;
+  const pending = stale && !failed;
 
   const setStatement = (who: Who, s: Partial<Statement>) =>
     onChange({ [who]: s });
@@ -164,25 +174,46 @@ interface FieldProps {
   // parse answers the value to store, or null when the text is none.
   parse: (text: string) => number | null;
   invalid: string;
-  onCommit: (n: number) => void;
+  // False when the value was not stored.
+  onCommit: (n: number) => Promise<boolean>;
   suffix?: string;
+  // Another figure the check depends on: when it changes, a refusal made
+  // against the old one no longer stands.
+  against?: number;
 }
 
 // Field is one number, stored when the field is left or Enter is pressed.
-function Field({ label, shown, parse, invalid, onCommit, suffix }: FieldProps) {
+function Field(props: FieldProps) {
+  const { label, shown, parse, invalid, onCommit, suffix, against } = props;
   const id = useId();
   const [text, setText] = useState(shown);
   const [seen, setSeen] = useState(shown);
   const [bad, setBad] = useState(false);
   // Typed in since it was last stored: what is being typed stays.
   const [dirty, setDirty] = useState(false);
-  // The stored value changed under the field (saved, or another browser's
-  // copy): show it, unless someone is typing here right now.
-  if (shown !== seen) {
+  // Saves of this field still on their way, and whether one just came back.
+  const [pending, setPending] = useState(0);
+  const [settled, setSettled] = useState(false);
+  const [checked, setChecked] = useState(against);
+  // The field follows the stored value (a save came back, stored or not, or
+  // another browser's copy arrived), but not while someone types in it and
+  // not while a save of its own is out: an earlier one coming back must not
+  // put its figure over the later one. A save that failed thus leaves the
+  // field showing what is stored, not a figure that only looks entered.
+  if (shown !== seen || settled) {
     setSeen(shown);
-    if (!dirty) {
+    setSettled(false);
+    if (!dirty && pending === 0) {
       setText(shown);
       setBad(false);
+    }
+  }
+  if (against !== checked) {
+    setChecked(against);
+    if (bad) {
+      setBad(false);
+      setDirty(false);
+      setText(shown);
     }
   }
   const commit = () => {
@@ -190,8 +221,16 @@ function Field({ label, shown, parse, invalid, onCommit, suffix }: FieldProps) {
     setBad(n === null);
     if (n === null) return;
     setDirty(false);
-    if (parse(shown) !== n) onCommit(n);
-    else setText(shown);
+    // Nothing to store, unless a save is out that this one has to follow.
+    if (parse(shown) === n && pending === 0) {
+      setText(shown);
+      return;
+    }
+    setPending((k) => k + 1);
+    void onCommit(n).then(() => {
+      setPending((k) => k - 1);
+      setSettled(true);
+    });
   };
   return (
     <div className="field">
@@ -228,14 +267,15 @@ interface StatementProps {
   title: string;
   value: Statement;
   rate?: number;
-  onChange: (s: Partial<Statement>) => void;
+  onChange: (s: Partial<Statement>) => Promise<boolean>;
 }
 
 function StatementForm({ title, value, rate, onChange }: StatementProps) {
   const { t, i18n } = useTranslation();
   const loc = locale(i18n.language);
-  // A yearly pension above the savings is two fields mixed up; the server
-  // refuses it too.
+  // A yearly pension above the savings is two fields mixed up. Judged
+  // against what is stored; the server judges the save itself, and a figure
+  // it refuses goes back to the stored one.
   const pensionOf = (text: string) => {
     const n = parseWhole(text, MAX_AMOUNT);
     return n !== null && value.capital && n > value.capital ? null : n;
@@ -258,6 +298,7 @@ function StatementForm({ title, value, rate, onChange }: StatementProps) {
         label={t("pension.capital")}
         shown={whole(loc, value.capital)}
         parse={capitalOf}
+        against={value.pension}
         invalid={t("pension.invalid.amount")}
         onCommit={(capital) => onChange({ capital })}
       />
@@ -265,6 +306,7 @@ function StatementForm({ title, value, rate, onChange }: StatementProps) {
         label={t("pension.yearly")}
         shown={whole(loc, value.pension)}
         parse={pensionOf}
+        against={value.capital}
         invalid={t("pension.invalid.amount")}
         onCommit={(pension) => onChange({ pension })}
       />
@@ -282,7 +324,7 @@ function Assumptions({
   onChange,
 }: {
   inputs: PensionInputs;
-  onChange: (change: Patch) => void;
+  onChange: (change: Patch) => Promise<boolean>;
 }) {
   const { t, i18n } = useTranslation();
   const loc = locale(i18n.language);
@@ -291,15 +333,23 @@ function Assumptions({
   const [share, setShare] = useState(inputs.share);
   const [seen, setSeen] = useState(inputs.share);
   const [moved, setMoved] = useState(false);
-  if (inputs.share !== seen) {
+  const [pending, setPending] = useState(0);
+  const [settled, setSettled] = useState(false);
+  // As a Field: an earlier position coming back from the server must not
+  // pull the slider with it, and one that was not stored goes back.
+  if (inputs.share !== seen || settled) {
     setSeen(inputs.share);
-    // Moved on since: an earlier position coming back from the server must
-    // not pull the slider with it.
-    if (!moved) setShare(inputs.share);
+    setSettled(false);
+    if (!moved && pending === 0) setShare(inputs.share);
   }
   const commit = () => {
     setMoved(false);
-    if (share !== inputs.share) onChange({ share });
+    if (share === inputs.share && pending === 0) return;
+    setPending((k) => k + 1);
+    void onChange({ share }).then(() => {
+      setPending((k) => k - 1);
+      setSettled(true);
+    });
   };
   return (
     <div className="person">

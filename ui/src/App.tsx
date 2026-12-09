@@ -9,6 +9,7 @@ import {
   EMPTY,
   active,
   answer,
+  paired,
   sameDocument,
   visible,
 } from "./entry/questions";
@@ -59,6 +60,26 @@ export default function App() {
     latest.current = p;
     setProfile(p);
   };
+
+  // refresh takes over what the server holds when a page learns it is newer
+  // than what is shown: another browser saved. In the saves' queue, so one
+  // of our own that is still on its way is not mistaken for that.
+  const refresh = useCallback(() => {
+    queue.current = queue.current.then(async () => {
+      try {
+        const p = await api.profile();
+        if (p.revision === latest.current.revision) return;
+        generation.current++;
+        latest.current = p;
+        setProfile(p);
+        if (isLanguage(p.language)) setLanguage(p.language);
+        setEditing(null);
+        setNotice("conflict");
+      } catch {
+        // The next save says so, or brings the newer copy itself.
+      }
+    });
+  }, []);
 
   const fetchProfile = useCallback(async () => {
     setLoad("loading");
@@ -170,7 +191,13 @@ export default function App() {
       // Worked out anew each time: a changed answer can open questions
       // again (a partner added), and then there is no overview to show.
       const completed = !active(answers, null);
-      return { ...p, language: current(), answers, completed };
+      // A partner's figures go with the partner, like the answers about
+      // them: a later partner is someone else.
+      const pension =
+        p.pension && !paired(answers)
+          ? { ...p.pension, partner: undefined }
+          : p.pension;
+      return { ...p, language: current(), answers, completed, pension };
     });
     if (stored) {
       setEditing(null);
@@ -241,7 +268,6 @@ export default function App() {
             >
               {t("menu.overview")}
             </button>
-            {/* Named so the household sees what is coming; nothing behind them yet. */}
             <button
               className={shown === "pension" ? "on" : ""}
               aria-current={shown === "pension" ? "page" : undefined}
@@ -249,6 +275,7 @@ export default function App() {
             >
               {t("menu.pensions")}
             </button>
+            {/* Named so the household sees what is coming; nothing behind them yet. */}
             {(["taxes", "deadlines"] as const).map((m) => (
               <button key={m} className="soon" disabled>
                 {t(`menu.${m}`)}
@@ -309,8 +336,16 @@ export default function App() {
         <Pension
           profile={profile}
           onChange={(change) =>
-            void save((p) => ({ ...p, pension: patched(p.pension, change) }))
+            save((p) => {
+              const pension = patched(p.pension, change);
+              // Enter, then leaving the field: the second one has nothing
+              // left to store.
+              return JSON.stringify(pension) === JSON.stringify(p.pension)
+                ? null
+                : { ...p, pension };
+            })
           }
+          onNewer={refresh}
         />
       )}
 
