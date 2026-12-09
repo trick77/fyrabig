@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>fyrabig – Mock B Sachlich</title>
+<style>
+  :root {
+    --surface: #ffffff;
+    --ink: #0b0b0b;
+    --muted: #6f6f6f;
+    --rule: #0b0b0b;
+    --hair: #d6d6d6;
+    --grid: #e6e6e6;
+    --signal: #d52b1e;
+    --field: #f3f3f3;
+    --s1: #d52b1e;
+    --s2: #1f5fbf;
+    --s3: #0e8a6a;
+    --sans: "Helvetica Neue", Helvetica, "Inter", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface); color: var(--ink); font: 15px/1.45 var(--sans); }
+  .shell { display: grid; grid-template-columns: 200px 1fr; min-height: 100vh; }
+  aside { border-right: 2px solid var(--rule); padding: 28px 22px; }
+  .mark { font-weight: 700; font-size: 22px; letter-spacing: -0.03em; }
+  .mark::after { content: ""; display: inline-block; width: 9px; height: 9px; background: var(--signal); margin-left: 4px; }
+  aside ol { list-style: none; padding: 0; margin: 56px 0 0; }
+  aside li { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--hair); color: var(--muted); font-size: 14px; }
+  aside li b { font-weight: 400; font-variant-numeric: tabular-nums; }
+  aside li.on { color: var(--ink); font-weight: 700; border-top: 2px solid var(--rule); }
+  aside li.on b { color: var(--signal); font-weight: 700; }
+  main { padding: 28px 40px 72px; max-width: 1080px; }
+  .top { display: flex; justify-content: space-between; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  h1 { font-size: clamp(40px, 6.5vw, 76px); line-height: 0.96; letter-spacing: -0.045em; font-weight: 700; margin: 44px 0 40px; }
+  .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--rule); }
+  .kpi { padding: 12px 16px 26px 0; }
+  .kpi + .kpi { padding-left: 16px; border-left: 1px solid var(--hair); }
+  .kpi .n { font-size: clamp(38px, 5vw, 60px); font-weight: 700; letter-spacing: -0.045em; line-height: 1.05; font-variant-numeric: tabular-nums; margin-top: 10px; }
+  .kpi .n.sig { color: var(--signal); }
+  .kpi p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: 260px 1fr; gap: 40px; border-top: 2px solid var(--rule); padding-top: 14px; }
+  .grid > * { min-width: 0; }
+  .field { margin: 14px 0 0; }
+  .field .in { display: flex; align-items: center; background: var(--field); border-bottom: 2px solid var(--ink); margin-top: 5px; }
+  .field input { flex: 1; min-width: 0; border: 0; background: transparent; font: 700 18px var(--sans); padding: 9px 10px; font-variant-numeric: tabular-nums; outline: none; color: var(--ink); }
+  .field .in:focus-within { border-bottom-color: var(--signal); }
+  .field .unit { padding-right: 10px; font-size: 12px; color: var(--muted); }
+  .legend { display: flex; gap: 18px; font-size: 12px; margin: 12px 0 4px; }
+  .legend i, .tip i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; }
+  .tip { position: absolute; background: var(--ink); color: #fff; padding: 8px 10px; font-size: 12px; min-width: 160px; pointer-events: none; }
+  .tip b { display: block; margin-bottom: 4px; }
+  .tip span { display: flex; align-items: center; }
+  .tip em { margin-left: auto; padding-left: 12px; font-style: normal; font-variant-numeric: tabular-nums; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-top: 26px; font-size: 14px; }
+  th, td { text-align: right; padding: 7px 0 7px 16px; border-bottom: 1px solid var(--hair); white-space: nowrap; }
+  thead th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 400; border-bottom: 2px solid var(--rule); }
+  th:first-child { text-align: left; padding-left: 0; font-weight: 700; }
+  .note { margin-top: 36px; border-top: 2px solid var(--rule); padding-top: 10px; font-size: 12px; color: var(--muted); max-width: 70ch; }
+  @media (max-width: 860px) {
+    .shell { grid-template-columns: 1fr; }
+    aside { border-right: 0; border-bottom: 2px solid var(--rule); padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; }
+    aside ol { margin: 0; }
+    aside li { display: none; border: 0; padding: 0; }
+    aside li.on { display: flex; border: 0; }
+    main { padding: 18px 18px 56px; }
+    .kpis, .grid { grid-template-columns: 1fr; }
+    .kpi + .kpi { padding-left: 0; border-left: 0; border-top: 1px solid var(--hair); }
+    h1 { margin: 28px 0 26px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <div class="mark">fyrabig</div>
+    <ol>
+      <li><b>01</b>Unterlagen</li>
+      <li class="on"><b>02</b>Varianten</li>
+      <li><b>03</b>Steuern</li>
+      <li><b>04</b>Fristen</li>
+    </ol>
+  </aside>
+  <main>
+    <div class="top"><span>2. Säule&ensp;·&ensp;Bezugsform</span><span>Stand 2026</span></div>
+    <h1>Rente oder<br />Kapital.</h1>
+
+    <div class="kpis">
+      <div class="kpi"><div class="label">PK-Rente pro Monat</div><div class="n" data-k="pension-m"></div><p>CHF, lebenslang</p></div>
+      <div class="kpi"><div class="label">Kapital reicht bis Alter</div><div class="n sig" data-k="breakeven"></div><p>bei gleicher Auszahlung wie die Rente</p></div>
+      <div class="kpi"><div class="label">Rente und AHV pro Monat</div><div class="n" data-k="total-m"></div><p>CHF, brutto</p></div>
+    </div>
+
+    <div class="grid">
+      <section>
+        <div class="label">Angaben</div>
+        <div class="field"><label class="label">Alterskapital mit 65</label><div class="in"><input data-in="kapital" value="620'000" inputmode="numeric" /><span class="unit">CHF</span></div></div>
+        <div class="field"><label class="label">Umwandlungssatz</label><div class="in"><input data-in="uws" value="5,2" inputmode="decimal" /><span class="unit">%</span></div></div>
+        <div class="field"><label class="label">AHV-Rente pro Jahr</label><div class="in"><input data-in="ahv" value="28'800" inputmode="numeric" /><span class="unit">CHF</span></div></div>
+        <div class="field"><label class="label">Kapitalanteil Mischform</label><div class="in"><input data-in="anteil" value="40" inputmode="numeric" /><span class="unit">%</span></div></div>
+        <div class="field"><label class="label">Rendite auf Kapital</label><div class="in"><input data-in="rendite" value="2,0" inputmode="decimal" /><span class="unit">% p. a.</span></div></div>
+      </section>
+      <section>
+        <div class="label">Einkommen aus der Pensionskasse pro Jahr, CHF</div>
+        <div class="legend"><span><i style="background:var(--s1)"></i>Rente</span><span><i style="background:var(--s2)"></i>Kapital</span><span><i style="background:var(--s3)"></i>Mischform</span></div>
+        <div data-chart></div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Alter</th><th>Rente</th><th>Kapital</th><th>Mischform</th><th>Restkapital</th></tr></thead>
+            <tbody data-table></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <p class="note">Brutto, vor Steuern. Unverbindliche Rechnung auf Basis deiner Angaben. Massgeblich sind dein PK-Ausweis und die AHV-Vorausberechnung.</p>
+  </main>
+</div>
+<script src="mock.js"></script>
+</body>
+</html>
