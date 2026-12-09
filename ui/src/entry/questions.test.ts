@@ -9,6 +9,7 @@ import {
   groups,
   offered,
   question,
+  sameDocument,
   stationStates,
   ticked,
   visible,
@@ -98,6 +99,18 @@ describe("answer", () => {
     expect(active(next, null)?.key).toBe("partnerName");
   });
 
+  it("asks the documents again when a couple's tax return becomes two", () => {
+    const next = answer(couple, "household", "unmarried");
+    expect(next.inventory).toEqual(couple.inventory);
+    expect(next.docs).toBeUndefined();
+    expect(groups(question("docs"), next).map((g) => g.id)).toEqual([
+      "me",
+      "partner",
+    ]);
+    expect(groups(question("docs"), next)[1].options).toContain("tax_return");
+    expect(groups(question("inventory"), next)).toHaveLength(3);
+  });
+
   it("keeps them between two kinds of couple", () => {
     const next = answer(couple, "household", "registered");
     expect(next.inventory).toEqual(couple.inventory);
@@ -110,6 +123,21 @@ describe("answer", () => {
     expect(next.pensum2).toBeUndefined();
     expect(next.when2).toBeUndefined();
     expect(next.when).toBe("regular");
+  });
+});
+
+describe("sameDocument", () => {
+  it("looks past the revision, key order and lists the server leaves out", () => {
+    const stored = {
+      ...COUPLE,
+      revision: 8,
+      answers: {
+        ...couple,
+        docs: { shared: ["tax_return"], me: ["pk_statement"] },
+      },
+    };
+    expect(sameDocument(COUPLE, stored)).toBe(true);
+    expect(sameDocument(COUPLE, { ...stored, language: "fr" })).toBe(false);
   });
 });
 

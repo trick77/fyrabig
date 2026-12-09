@@ -10,6 +10,7 @@ import {
   DOCS,
   active,
   answered,
+  joint,
   paired,
   visible,
 } from "./questions";
@@ -92,7 +93,7 @@ export function Entry(props: Props) {
           </p>,
           <Input
             // Mounted anew when who is asked changes: its ticks are per group.
-            key={`${q.key}-in-${paired(a)}`}
+            key={`${q.key}-in-${paired(a)}-${joint(a)}`}
             q={q}
             answers={a}
             onAnswer={(v) => props.onAnswer(q.key, v)}

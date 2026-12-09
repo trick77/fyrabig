@@ -88,6 +88,7 @@ func TestPutRefuses(t *testing.T) {
 		"not json":       {`{`, http.StatusBadRequest},
 		"empty":          {``, http.StatusBadRequest},
 		"unknown field":  {`{"language":"de","answers":{"salary":120000}}`, http.StatusBadRequest},
+		"null":           {`null`, http.StatusBadRequest},
 		"wrong type":     {`{"answers":{"concerns":"form"}}`, http.StatusBadRequest},
 		"unknown value":  {`{"answers":{"canton":"XX"}}`, http.StatusBadRequest},
 		"too large body": {`{"answers":{"name":"` + strings.Repeat("a", maxBody) + `"}}`, http.StatusRequestEntityTooLarge},

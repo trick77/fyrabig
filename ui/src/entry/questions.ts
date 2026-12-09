@@ -54,9 +54,11 @@ const canonical = (v: unknown): unknown => {
   if (Array.isArray(v)) return v.map(canonical);
   if (v === null || typeof v !== "object") return v;
   const o = v as Record<string, unknown>;
+  // An empty list counts as unset: the server leaves a group's out.
+  const unset = (x: unknown) => x == null || (Array.isArray(x) && !x.length);
   return Object.fromEntries(
     Object.keys(o)
-      .filter((k) => o[k] != null)
+      .filter((k) => !unset(o[k]))
       .sort()
       .map((k) => [k, canonical(o[k])]),
   );
@@ -120,7 +122,8 @@ export const CANTONS = [
   "ZH",
 ];
 // Pension assets and their documents always belong to one person; home,
-// savings and the tax return to the household.
+// savings and the tax return to the household (groups: not the tax return
+// of an unmarried couple).
 export const INVENTORY_PERSON = ["pk", "fz", "3a", "life"];
 export const INVENTORY_SHARED = ["home", "savings"];
 export const DOCS_PERSON = [
@@ -160,6 +163,11 @@ export interface Question {
 
 export const paired = (a: Answers): boolean =>
   !!a.household && a.household !== "single";
+// joint is a couple the law treats as one household: taxed together, one
+// tax return. An unmarried couple is two people asked together, each with
+// their own.
+export const joint = (a: Answers): boolean =>
+  a.household === "married" || a.household === "registered";
 export const working = (work: string | undefined): boolean =>
   !!work && work !== "none";
 
@@ -278,13 +286,20 @@ export function groups(q: Question, a: Answers): Group[] {
     q.key === "docs"
       ? [DOCS_PERSON, DOCS_SHARED]
       : [INVENTORY_PERSON, INVENTORY_SHARED];
-  return paired(a)
-    ? [
-        { id: "me", options: person },
-        { id: "partner", options: person },
-        { id: "shared", options: shared },
-      ]
-    : [{ id: "me", options: [...person, ...shared] }];
+  if (!paired(a)) return [{ id: "me", options: [...person, ...shared] }];
+  // The tax return is the one thing here that is shared by law, not by
+  // arrangement: without joint taxation there are two.
+  if (q.key === "docs" && !joint(a)) {
+    return [
+      { id: "me", options: [...person, ...shared] },
+      { id: "partner", options: [...person, ...shared] },
+    ];
+  }
+  return [
+    { id: "me", options: person },
+    { id: "partner", options: person },
+    { id: "shared", options: shared },
+  ];
 }
 
 const PARTNER_KEYS: Key[] = [
@@ -303,6 +318,9 @@ export function answer(a: Answers, key: Key, value: Value): Answers {
   // again rather than guessed over.
   if (paired(next) !== paired(a)) {
     delete next.inventory;
+    delete next.docs;
+  } else if (joint(next) !== joint(a)) {
+    // One tax return or two.
     delete next.docs;
   }
   if (!paired(next)) for (const k of PARTNER_KEYS) delete next[k];

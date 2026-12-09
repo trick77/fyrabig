@@ -45,6 +45,9 @@ export default function App() {
   // browser's copy, a start over). A save clicked before that was meant for
   // the profile shown then and is dropped, not applied to the new one.
   const generation = useRef(0);
+  // Until the profile is here, a chosen language has nowhere to go but here.
+  const loaded = useRef(false);
+  const picked = useRef<Language | null>(null);
 
   const adopt = (p: Profile) => {
     latest.current = p;
@@ -54,8 +57,17 @@ export default function App() {
   const fetchProfile = useCallback(async () => {
     setLoad("loading");
     try {
-      const p = await api.profile();
-      if (isLanguage(p.language)) setLanguage(p.language);
+      let p = await api.profile();
+      // A language chosen while this was on its way, or after it failed,
+      // is the newer wish: it goes into the profile, not the other way round.
+      const pick = picked.current;
+      if (!pick) {
+        if (isLanguage(p.language)) setLanguage(p.language);
+      } else if (p.started && p.language !== pick) {
+        p = await api.save({ ...p, language: pick });
+      }
+      picked.current = null;
+      loaded.current = true;
       latest.current = p;
       setProfile(p);
       setResumed(p.started && !!active(p.answers, null));
@@ -157,6 +169,10 @@ export default function App() {
 
   const chooseLanguage = (l: Language) => {
     setLanguage(l);
+    if (!loaded.current) {
+      picked.current = l;
+      return;
+    }
     // Before the start there is nothing to store it with; the browser
     // remembers it until then. Decided when the save's turn comes: the start
     // itself may still be on its way.

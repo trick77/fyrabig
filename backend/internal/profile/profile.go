@@ -49,7 +49,8 @@ type Answers struct {
 }
 
 // Groups is a multiple choice asked per person. Pension assets and their documents belong to one person; home,
-// savings and the tax return to the household. Someone planning alone answers all of it under Me.
+// savings and the tax return to the household. Someone planning alone answers all of it under Me; an unmarried couple
+// has a tax return each, under Me and Partner.
 type Groups struct {
 	Me      []string `json:"me"`
 	Partner []string `json:"partner,omitempty"`
@@ -163,7 +164,8 @@ func groups(field string, g *Groups, person, shared []string) error {
 	}
 	return errors.Join(
 		subset(field+".me", g.Me, slices.Concat(person, shared)),
-		subset(field+".partner", g.Partner, person),
+		// The household's own under a person too: an unmarried couple files two tax returns.
+		subset(field+".partner", g.Partner, slices.Concat(person, shared)),
 		subset(field+".shared", g.Shared, shared),
 	)
 }

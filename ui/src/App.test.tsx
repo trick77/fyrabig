@@ -138,7 +138,7 @@ describe("first visit", () => {
 
 describe("coming back", () => {
   it("picks up where the conversation was left and says so", async () => {
-    fakeServer({
+    const server = fakeServer({
       revision: 1,
       language: "de",
       started: true,
@@ -154,8 +154,14 @@ describe("coming back", () => {
     expect(screen.getByText("Wie heisst dein Partner?")).toBeVisible();
     expect(screen.getByText("Frage 3 von 9")).toBeVisible();
     type("Vorname", "Maria");
+    // Enter that only confirms an input method's candidate sends nothing.
+    fireEvent.keyDown(screen.getByLabelText("Vorname"), {
+      key: "Enter",
+      isComposing: true,
+    });
     fireEvent.keyDown(screen.getByLabelText("Vorname"), { key: "Enter" });
     await screen.findByText("Und wann ist Maria geboren?");
+    expect(server.saved).toHaveLength(1);
     // Said once, not after every answer.
     expect(screen.queryByText(/Willkommen zurück/)).toBeNull();
   });
@@ -327,10 +333,11 @@ describe("language", () => {
     await screen.findByText(/Willkommen bei fyrabeplan/);
     click("EN");
     expect(await screen.findByText(/Welcome to fyrabeplan/)).toBeVisible();
-    expect(server.saved).toHaveLength(0);
     click("Let’s go");
     await screen.findByText("What should I call you?");
     expect(server.profile.language).toBe("en");
+    // The start is the only save: the choice before it sent none.
+    expect(server.saved).toHaveLength(1);
   });
 
   it("is stored when chosen while the start is still on its way", async () => {
@@ -363,6 +370,22 @@ describe("when the server fails", () => {
     expect(
       await screen.findByRole("heading", { name: "Das wissen wir, Jan." }),
     ).toBeVisible();
+  });
+
+  it("keeps a language chosen before the profile could be loaded", async () => {
+    const server = fakeServer(COUPLE);
+    server.fail = 500;
+    render(<App />);
+    await screen.findByRole("alert");
+    click("FR");
+    server.fail = 0;
+    click("Réessayer");
+    expect(
+      await screen.findByRole("heading", {
+        name: "Voici ce que nous savons, Jan.",
+      }),
+    ).toBeVisible();
+    expect(server.profile.language).toBe("fr");
   });
 
   it("keeps the question open when an answer cannot be saved", async () => {
