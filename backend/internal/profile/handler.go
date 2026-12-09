@@ -55,7 +55,13 @@ func (a *API) pension(w http.ResponseWriter, r *http.Request) {
 	}
 	c := Comparison{Revision: p.Revision}
 	if p.Pension != nil {
-		c.Result = pension.Compare(*p.Pension)
+		in := *p.Pension
+		// Figures entered for a partner stay in the document when the household becomes one person; they are not
+		// part of that household's comparison.
+		if h := p.Answers.Household; h == "" || h == "single" {
+			in.Partner = nil
+		}
+		c.Result = pension.Compare(in)
 	}
 	httpx.WriteJSON(w, http.StatusOK, c)
 }
