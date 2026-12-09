@@ -105,7 +105,7 @@ export const en = {
       text: "When were you born? Your deadlines will follow from that later.",
     },
     household: {
-      text: "Are you planning on your own or as a couple? For couples, AHV, taxes and the other person’s protection are linked.",
+      text: "Are you planning on your own or as a couple? Depending on marital status, AHV, taxes and the other person’s protection are linked.",
     },
     partnerName: {
       text: "What is your partner’s name?",
@@ -124,8 +124,14 @@ export const en = {
     pensum2: { text: "At what workload?" },
     when: {
       text: "When would you like to stop working, {{name}}? A rough idea is enough, you can change it at any time.",
+      textIdle:
+        "When would you like to draw your AHV pension, {{name}}? A rough idea is enough, you can change it at any time.",
     },
-    when2: { text: "And {{partner}}?" },
+    when2: {
+      text: "And {{partner}}?",
+      textIdle: "And {{partner}}: when should the AHV pension start?",
+      textWork: "And {{partner}}: when should work end?",
+    },
     inventory: {
       text: "Which pension assets and which wealth do you have? Just tick, amounts come later.",
       textPair:

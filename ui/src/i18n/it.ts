@@ -105,7 +105,7 @@ export const it = {
       text: "Quando sei nato? Da qui risulteranno più tardi i tuoi termini.",
     },
     household: {
-      text: "Pianifichi da solo o in due? Per le coppie AVS, imposte e tutela dell’altro sono legate.",
+      text: "Pianifichi da solo o in due? A seconda dello stato civile, AVS, imposte e tutela dell’altro sono legate.",
     },
     partnerName: {
       text: "Come si chiama il tuo partner?",
@@ -124,8 +124,14 @@ export const it = {
     pensum2: { text: "Con quale grado d’occupazione?" },
     when: {
       text: "Quando vorresti smettere di lavorare, {{name}}? Basta un’idea approssimativa, puoi cambiarla in qualsiasi momento.",
+      textIdle:
+        "Quando vorresti percepire la tua rendita AVS, {{name}}? Basta un’idea approssimativa, puoi cambiarla in qualsiasi momento.",
     },
-    when2: { text: "E {{partner}}?" },
+    when2: {
+      text: "E {{partner}}?",
+      textIdle: "E {{partner}}: quando deve iniziare la rendita AVS?",
+      textWork: "E {{partner}}: quando deve finire l’attività lucrativa?",
+    },
     inventory: {
       text: "Quale previdenza e quale patrimonio hai? Basta spuntare, gli importi verranno più tardi.",
       textPair:

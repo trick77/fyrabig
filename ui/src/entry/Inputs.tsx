@@ -8,6 +8,7 @@ import {
   type Question,
   type Value,
   groups,
+  options,
 } from "./questions";
 
 // Input sanity, not pension law: the server holds the same bounds.
@@ -200,7 +201,7 @@ function Single({ q, answers, onAnswer }: Props) {
   return (
     <div className="ctl">
       <div className="chips">
-        {(q.options ?? []).map((code) => chip(code, false))}
+        {options(q, answers).map((code) => chip(code, false))}
         {q.quiet && chip(q.quiet, true)}
       </div>
     </div>

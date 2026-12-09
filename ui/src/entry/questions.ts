@@ -236,7 +236,7 @@ export const QUESTIONS: Question[] = [
     options: WHENS,
     optionSet: "when",
     quiet: WHEN_UNKNOWN,
-    cond: (a) => paired(a) && working(a.work2),
+    cond: paired,
   },
   {
     key: "inventory",
@@ -256,6 +256,18 @@ export const QUESTIONS: Question[] = [
 
 export const question = (key: Key): Question =>
   QUESTIONS.find((q) => q.key === key)!;
+
+// idle tells whether a timing question goes to someone without paid work.
+// It is asked all the same, about the AHV pension instead of the job: that
+// one can be drawn earlier or later without one.
+export const idle = (q: Question, a: Answers): boolean =>
+  (q.key === "when" && !working(a.work)) ||
+  (q.key === "when2" && !working(a.work2));
+
+// options is what a question offers this household: without a job there is
+// no workload to reduce step by step.
+export const options = (q: Question, a: Answers): string[] =>
+  (q.options ?? []).filter((o) => !(o === "gradual" && idle(q, a)));
 
 export const visible = (a: Answers): Question[] =>
   QUESTIONS.filter((q) => !q.cond || q.cond(a));
@@ -325,10 +337,11 @@ export function answer(a: Answers, key: Key, value: Value): Answers {
   }
   if (!paired(next)) for (const k of PARTNER_KEYS) delete next[k];
   if (!working(next.work)) delete next.pensum;
-  if (!working(next.work2)) {
-    delete next.pensum2;
-    delete next.when2;
-  }
+  if (!working(next.work2)) delete next.pensum2;
+  // With or without a job the timing question is another one (idle), so its
+  // answer does not carry over.
+  if (working(next.work) !== working(a.work)) delete next.when;
+  if (working(next.work2) !== working(a.work2)) delete next.when2;
   return next;
 }
 

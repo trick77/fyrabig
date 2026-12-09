@@ -60,9 +60,11 @@ describe("first visit", () => {
     await screen.findByText(/Wie arbeitest du heute/);
     click("Zurzeit nicht erwerbstätig");
 
-    // No workload for someone not working.
-    await screen.findByText(/Wann möchtest du aufhören zu arbeiten, Eva/);
+    // No workload for someone not working, and the pension asked for
+    // instead of the job.
+    await screen.findByText(/Wann möchtest du deine AHV-Rente beziehen, Eva/);
     expect(screen.queryByText("Mit welchem Pensum?")).toBeNull();
+    expect(screen.queryByText(/mit reduziertem Pensum/)).toBeNull();
     click("Weiss ich noch nicht");
 
     await screen.findByText(/Welche Vorsorge und welches Vermögen hast du/);
@@ -266,6 +268,7 @@ describe("changing an answer", () => {
         partnerName: "Tom",
         partnerBirth: "1966-01-02",
         work2: "none",
+        when2: "unknown",
       },
     };
     next();

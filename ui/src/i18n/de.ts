@@ -103,7 +103,7 @@ export const de = {
       text: "Wann bist du geboren? Daraus ergeben sich später deine Fristen.",
     },
     household: {
-      text: "Planst du für dich allein oder zu zweit? Bei Paaren hängen AHV, Steuern und die Absicherung des anderen zusammen.",
+      text: "Planst du für dich allein oder zu zweit? Je nach Zivilstand hängen AHV, Steuern und die Absicherung des anderen zusammen.",
     },
     partnerName: { text: "Wie heisst dein Partner?", placeholder: "Vorname" },
     partnerBirth: { text: "Und wann ist {{partner}} geboren?" },
@@ -119,8 +119,14 @@ export const de = {
     pensum2: { text: "Mit welchem Pensum?" },
     when: {
       text: "Wann möchtest du aufhören zu arbeiten, {{name}}? Eine grobe Vorstellung genügt, du kannst sie jederzeit ändern.",
+      textIdle:
+        "Wann möchtest du deine AHV-Rente beziehen, {{name}}? Eine grobe Vorstellung genügt, du kannst sie jederzeit ändern.",
     },
-    when2: { text: "Und {{partner}}?" },
+    when2: {
+      text: "Und {{partner}}?",
+      textIdle: "Und {{partner}}: Wann soll die AHV-Rente beginnen?",
+      textWork: "Und {{partner}}: Wann soll die Erwerbsarbeit enden?",
+    },
     inventory: {
       text: "Welche Vorsorge und welches Vermögen hast du? Nur ankreuzen, Beträge kommen später.",
       textPair:
