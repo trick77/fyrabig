@@ -274,5 +274,54 @@ export const it = {
     topics: "Temi possibili",
     need: "Ci serve ancora:",
     ready: "Tutti i documenti necessari ci sono.",
+    compare: "Al confronto",
+  },
+  pension: {
+    kicker: "Previdenza",
+    title: "Rendita o capitale?",
+    intro:
+      "La cassa pensioni versa l’avere di vecchiaia come rendita, come capitale o in forma mista. Qui trovi le tre vie una accanto all’altra, con le cifre del tuo certificato di previdenza. Tutti gli importi sono al lordo delle imposte.",
+    figures: "Cifre del certificato di previdenza",
+    figuresHint:
+      "Il certificato indica le prestazioni presumibili per una determinata età. Prendi le tre cifre che si riferiscono alla stessa età.",
+    age: "Età a cui si riferiscono le cifre",
+    capital: "Avere di vecchiaia presumibile, in franchi",
+    yearly: "Rendita di vecchiaia presumibile all’anno, in franchi",
+    rate: "Aliquota di conversione secondo queste cifre: {{rate}}",
+    invalid: {
+      age: "Un’età tra {{min}} e {{max}}.",
+      amount:
+        "Un importo in franchi interi. La rendita annua non può superare l’avere.",
+      ret: "Un rendimento tra 0 e 10 per cento.",
+    },
+    assumptions: "Le tue ipotesi",
+    share: "Quota di capitale nella via mista",
+    shareValue: "{{share}} % di capitale",
+    ret: "Rendimento del capitale prelevato, in per cento all’anno",
+    retHint:
+      "Quanto supponi di guadagnare all’anno con il capitale prelevato, dedotti i costi. Con 0 resta com’è.",
+    variants: "Le tre vie",
+    empty:
+      "Appena età, avere e rendita sono inseriti, qui appare il confronto.",
+    failed: "Non è stato possibile caricare il confronto.",
+    allPension: "Tutto come rendita",
+    mix: "Misto, {{share}} % di capitale",
+    allCapital: "Tutto come capitale",
+    perYear: "Rendita all’anno",
+    once: "Capitale, una volta",
+    lasts: "Il capitale basta fino all’età di (compresa)",
+    forever: "senza limite",
+    none: "–",
+    household: "Economia domestica in totale",
+    method:
+      "«Il capitale basta fino a» significa: ogni anno si preleva dal capitale quanto si rinuncia in rendita per averlo, e il resto frutta il rendimento ipotizzato. Rincaro e imposte non sono considerati.",
+    notes: "Buono a sapersi",
+    noteQuarter:
+      "La legge ti dà il diritto di ritirare come capitale un quarto dell’avere di vecchiaia che determina la tua prestazione di vecchiaia secondo la LPP. Il regolamento della tua cassa pensioni dice se è possibile di più.",
+    noteDeadline:
+      "Il regolamento può prevedere un termine entro cui il prelievo in capitale va annunciato.",
+    noteConsent:
+      "Chi è coniugato o vive in unione domestica registrata ha bisogno del consenso scritto del coniuge o del partner per il versamento in capitale.",
+    source: "Fonte: LPP art. 37 e 37a, stato 1° gennaio 2025.",
   },
 } satisfies Catalog;

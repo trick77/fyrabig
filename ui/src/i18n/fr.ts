@@ -279,5 +279,54 @@ export const fr = {
     topics: "Sujets possibles",
     need: "Il nous faut encore :",
     ready: "Tous les documents nécessaires sont là.",
+    compare: "Vers la comparaison",
+  },
+  pension: {
+    kicker: "Prévoyance",
+    title: "Rente ou capital ?",
+    intro:
+      "La caisse de pension verse l’avoir de vieillesse sous forme de rente, de capital ou des deux. Voici les trois voies côte à côte, avec les chiffres de ton certificat de prévoyance. Tous les montants sont avant impôts.",
+    figures: "Chiffres du certificat de prévoyance",
+    figuresHint:
+      "Le certificat indique les prestations prévisibles pour un âge donné. Prends les trois chiffres qui se rapportent au même âge.",
+    age: "Âge auquel se rapportent les chiffres",
+    capital: "Avoir de vieillesse prévisible, en francs",
+    yearly: "Rente de vieillesse prévisible par an, en francs",
+    rate: "Taux de conversion d’après ces chiffres : {{rate}}",
+    invalid: {
+      age: "Un âge entre {{min}} et {{max}}.",
+      amount:
+        "Un montant en francs entiers. La rente annuelle ne peut pas dépasser l’avoir.",
+      ret: "Un rendement entre 0 et 10 pour cent.",
+    },
+    assumptions: "Tes hypothèses",
+    share: "Part de capital dans la voie mixte",
+    shareValue: "{{share}} % de capital",
+    ret: "Rendement du capital retiré, en pour cent par an",
+    retHint:
+      "Ce que tu supposes gagner par an avec le capital retiré, après frais. Avec 0, il reste tel quel.",
+    variants: "Les trois voies",
+    empty:
+      "Dès que l’âge, l’avoir et la rente sont saisis, la comparaison s’affiche ici.",
+    failed: "La comparaison n’a pas pu être chargée.",
+    allPension: "Tout en rente",
+    mix: "Mixte, {{share}} % de capital",
+    allCapital: "Tout en capital",
+    perYear: "Rente par an",
+    once: "Capital, une fois",
+    lasts: "Le capital suffit jusqu’à l’âge de (inclus)",
+    forever: "sans limite",
+    none: "–",
+    household: "Ménage au total",
+    method:
+      "« Le capital suffit jusqu’à » signifie : chaque année, on retire du capital autant que la rente à laquelle on renonce pour lui, et le reste rapporte le rendement supposé. Le renchérissement et les impôts ne sont pas pris en compte.",
+    notes: "Bon à savoir",
+    noteQuarter:
+      "La loi te donne le droit de retirer sous forme de capital un quart de l’avoir de vieillesse qui détermine ta prestation de vieillesse selon la LPP. Le règlement de ta caisse de pension dit si davantage est possible.",
+    noteDeadline:
+      "Le règlement peut prévoir un délai dans lequel le retrait en capital doit être annoncé.",
+    noteConsent:
+      "Pour une personne mariée ou liée par un partenariat enregistré, le versement en capital exige le consentement écrit du conjoint ou du partenaire.",
+    source: "Source : LPP art. 37 et 37a, état au 1er janvier 2025.",
   },
 } satisfies Catalog;

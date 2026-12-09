@@ -273,5 +273,54 @@ export const en = {
     topics: "Possible topics",
     need: "For this we still need:",
     ready: "All documents for this are there.",
+    compare: "To the comparison",
+  },
+  pension: {
+    kicker: "Pensions",
+    title: "Pension or capital?",
+    intro:
+      "The pension fund pays out the retirement savings as a pension, as capital or as a mix. Here are the three ways side by side, with the figures from your pension fund statement. All amounts are before taxes.",
+    figures: "Figures from the pension fund statement",
+    figuresHint:
+      "The statement gives the projected benefits for a certain age. Take the three figures that belong to the same age.",
+    age: "Age the figures apply to",
+    capital: "Projected retirement savings, in francs",
+    yearly: "Projected retirement pension per year, in francs",
+    rate: "Conversion rate according to these figures: {{rate}}",
+    invalid: {
+      age: "An age between {{min}} and {{max}}.",
+      amount:
+        "An amount in whole francs. The yearly pension cannot be higher than the savings.",
+      ret: "A return between 0 and 10 percent.",
+    },
+    assumptions: "Your assumptions",
+    share: "Share of capital in the mixed way",
+    shareValue: "{{share}} % capital",
+    ret: "Return on the capital drawn, in percent per year",
+    retHint:
+      "What you assume to earn per year on the capital drawn, after costs. With 0 it stays as it is.",
+    variants: "The three ways",
+    empty:
+      "As soon as age, savings and pension are entered, the comparison appears here.",
+    failed: "The comparison could not be loaded.",
+    allPension: "All as a pension",
+    mix: "Mixed, {{share}} % capital",
+    allCapital: "All as capital",
+    perYear: "Pension per year",
+    once: "Capital, once",
+    lasts: "Capital lasts up to and including age",
+    forever: "without limit",
+    none: "–",
+    household: "Household in total",
+    method:
+      "“Capital lasts up to” means: each year as much is taken out of the capital as is given up in pension for it, and the rest earns the assumed return. Inflation and taxes are not taken into account.",
+    notes: "Good to know",
+    noteQuarter:
+      "The law gives you the right to draw a quarter of the retirement savings that determine your retirement benefit under the BVG as capital. Your pension fund’s regulations say whether more is possible.",
+    noteDeadline:
+      "The regulations may set a deadline by which drawing capital has to be announced.",
+    noteConsent:
+      "Someone married or in a registered partnership needs the written consent of the spouse or partner for a payout as capital.",
+    source: "Source: BVG art. 37 and 37a, as of 1 January 2025.",
   },
 } satisfies Catalog;

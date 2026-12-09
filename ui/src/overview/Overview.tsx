@@ -13,11 +13,13 @@ import {
 interface Props {
   answers: Answers;
   onEdit: (key: Key) => void;
+  // Opens pension or capital, the one topic with a page so far.
+  onPension: () => void;
 }
 
 // Overview is what the conversation left: the answers, the documents at hand and
 // missing, and what each topic still waits for.
-export function Overview({ answers: a, onEdit }: Props) {
+export function Overview({ answers: a, onEdit, onPension }: Props) {
   const { t } = useTranslation();
   const rows = docRows(a);
   const missing = rows.filter((r) => !r.ok);
@@ -88,6 +90,9 @@ export function Overview({ answers: a, onEdit }: Props) {
                   ? `${t("overview.need")} ${need.map(label).join(", ")}`
                   : t("overview.ready")}
               </span>
+              {c.id === "form" && (
+                <button onClick={onPension}>{t("overview.compare")}</button>
+              )}
             </div>
           );
         })}
