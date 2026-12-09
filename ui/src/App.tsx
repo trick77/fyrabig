@@ -9,6 +9,7 @@ import {
   EMPTY,
   active,
   answer,
+  sameDocument,
   visible,
 } from "./entry/questions";
 import { LANGUAGES, type Language, isLanguage, setLanguage } from "./i18n";
@@ -40,6 +41,10 @@ export default function App() {
   // Saves run one after the other, each on the result of the one before:
   // none is dropped, none overwrites another.
   const queue = useRef<Promise<unknown>>(Promise.resolve());
+  // Counts the times the profile was replaced under the page (another
+  // browser's copy, a start over). A save clicked before that was meant for
+  // the profile shown then and is dropped, not applied to the new one.
+  const generation = useRef(0);
 
   const adopt = (p: Profile) => {
     latest.current = p;
@@ -78,20 +83,32 @@ export default function App() {
   }, []);
 
   // save applies change to the latest profile and stores the result; false
-  // when it was not stored, with the reason on screen. A change that returns
+  // when it was not stored: with the reason on screen, or dropped because the
+  // profile it was clicked on is gone. A change that returns
   // null has nothing to store. change runs when its turn comes, not when it
   // was clicked: it must read what it depends on (the language) then.
   const save = (change: (p: Profile) => Profile | null): Promise<boolean> => {
+    // Cleared by the click, not when the save's turn comes: that would wipe
+    // the notice of the save before it in the queue.
+    setNotice(null);
+    const from = generation.current;
     const run = async (): Promise<boolean> => {
-      setNotice(null);
+      if (from !== generation.current) return false;
+      let next: Profile | null = null;
       try {
-        const next = change(latest.current);
+        next = change(latest.current);
         if (next) adopt(await api.save(next));
         return true;
       } catch (err) {
         if (err instanceof ConflictError) {
+          if (next && sameDocument(next, err.stored)) {
+            // Our own save, stored before its response got lost.
+            adopt(err.stored);
+            return true;
+          }
           // Another browser was faster: show what is stored now rather than
           // write an older copy over it.
+          generation.current++;
           adopt(err.stored);
           if (isLanguage(err.stored.language)) setLanguage(err.stored.language);
           setEditing(null);
@@ -154,11 +171,17 @@ export default function App() {
     // Behind any save still on its way: that one must not bring the profile
     // back. The queue itself never rejects, or the saves after it would not
     // run.
-    const done = queue.current.then(() => api.reset());
+    const done = queue.current.then(async () => {
+      const empty = await api.reset();
+      // Within the queue's turn: an answer clicked while this was on its way
+      // must not land in the emptied profile.
+      generation.current++;
+      // The empty profile at the revision the next save has to name.
+      adopt(empty);
+    });
     queue.current = done.catch(() => undefined);
     try {
-      // The empty profile at the revision the next save has to name.
-      adopt(await done);
+      await done;
     } catch {
       setNotice("saveFailed");
       return;

@@ -87,7 +87,7 @@ describe("short", () => {
     expect(short(t, "work", { work: "none" })).toBe(
       "Zurzeit nicht erwerbstätig",
     );
-    expect(short(t, "when", couple)).toBe("Zum ordentlichen Rentenalter");
+    expect(short(t, "when", couple)).toBe("Zum Referenzalter");
     expect(short(t, "inventory", couple)).toBe("4 angekreuzt");
     expect(short(t, "docs", couple)).toBe("2 von 11 vorhanden");
     expect(short(t, "concerns", couple)).toBe("1 Thema");

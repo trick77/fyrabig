@@ -339,7 +339,8 @@ describe("language", () => {
     server.hold = new Promise<void>((r) => (release = r));
     render(<App />);
     fireEvent.click(await screen.findByRole("button", { name: "Los geht’s" }));
-    await waitFor(() => expect(server.saved).toHaveLength(1));
+    await waitFor(() => expect(server.saved.length).toBeGreaterThanOrEqual(1));
+    expect(server.saved).toHaveLength(1);
     click("FR");
     server.hold = null;
     release();
@@ -474,7 +475,8 @@ describe("two actions in a row", () => {
     });
     next();
     // The answer is still on its way when the language is switched.
-    await waitFor(() => expect(server.saved).toHaveLength(1));
+    await waitFor(() => expect(server.saved.length).toBeGreaterThanOrEqual(1));
+    expect(server.saved).toHaveLength(1);
     click("FR");
     server.hold = null;
     release();
@@ -482,6 +484,70 @@ describe("two actions in a row", () => {
     expect(server.profile.answers.canton).toBe("GR");
     expect(server.profile.revision).toBe(9);
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("keeps the first one's failure on screen when the second is stored", async () => {
+    const server = fakeServer(COUPLE);
+    let release = (_status: number) => {};
+    server.hold = new Promise<number>((r) => (release = r));
+    render(<App />);
+    await screen.findByRole("heading", { name: "Das wissen wir, Jan." });
+    click("FR");
+    await waitFor(() => expect(server.saved.length).toBeGreaterThanOrEqual(1));
+    click("IT");
+    server.hold = null;
+    release(500);
+    await waitFor(() => expect(server.profile.language).toBe("it"));
+    expect(screen.getByRole("alert")).toBeVisible();
+  });
+
+  it("drops the second when the first met another browser's copy", async () => {
+    const server = fakeServer(COUPLE);
+    let release = () => {};
+    server.hold = new Promise<void>((r) => (release = r));
+    history.replaceState(null, "", "/conversation");
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: "Haushalt" }));
+    await screen.findByText("Antwort ändern");
+    // Meanwhile, on the other tablet.
+    server.profile = {
+      ...COUPLE,
+      revision: 8,
+      answers: { ...COUPLE.answers, canton: "GR" },
+    };
+    click("Allein");
+    await waitFor(() => expect(server.saved.length).toBeGreaterThanOrEqual(1));
+    // Clicked on a copy that is about to be replaced.
+    click("Allein");
+    server.hold = null;
+    release();
+    expect(await screen.findByRole("alert")).toBeVisible();
+    // A save that does go through, behind the dropped one in the queue.
+    click("FR");
+    await waitFor(() => expect(server.profile.language).toBe("fr"));
+    expect(server.saved).toHaveLength(2);
+    expect(server.profile.answers.household).toBe("married");
+    expect(server.profile.answers.partnerName).toBe("Maria");
+  });
+});
+
+describe("a save whose response was lost", () => {
+  it("is not taken for another browser's when tried again", async () => {
+    const server = fakeServer(COUPLE);
+    render(<App />);
+    await screen.findByRole("heading", { name: "Das wissen wir, Jan." });
+    server.lose = true;
+    click("FR");
+    expect(await screen.findByRole("alert")).toBeVisible();
+    expect(server.profile.language).toBe("fr");
+    server.lose = false;
+    click("FR");
+    await waitFor(() => expect(server.saved.length).toBeGreaterThanOrEqual(2));
+    // Stored only from the revision the retry took over.
+    click("IT");
+    await waitFor(() => expect(server.profile.language).toBe("it"));
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(server.saved).toHaveLength(3);
   });
 });
 
@@ -538,6 +604,29 @@ describe("starting over", () => {
     await screen.findByText("Wie soll ich dich ansprechen?");
     expect(server.profile.revision).toBe(9);
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+});
+
+describe("an answer given while everything is being deleted", () => {
+  it("does not land in the empty profile", async () => {
+    const server = fakeServer(COUPLE);
+    let release = () => {};
+    history.replaceState(null, "", "/conversation");
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: "Haushalt" }));
+    await screen.findByText("Antwort ändern");
+    server.hold = new Promise<void>((r) => (release = r));
+    click("Neu beginnen");
+    click("Ja, alles löschen");
+    click("Allein");
+    server.hold = null;
+    release();
+    await screen.findByRole("button", { name: "Los geht’s" });
+    // A save that does go through, behind the dropped one in the queue.
+    click("Los geht’s");
+    await screen.findByText("Wie soll ich dich ansprechen?");
+    expect(server.saved).toHaveLength(1);
+    expect(server.profile.answers).toEqual({});
   });
 });
 

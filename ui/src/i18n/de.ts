@@ -167,8 +167,8 @@ export const de = {
       "under-50": "Weniger als 50 %",
     },
     when: {
-      early: "Vor dem ordentlichen Rentenalter",
-      regular: "Zum ordentlichen Rentenalter",
+      early: "Vor dem Referenzalter",
+      regular: "Zum Referenzalter",
       later: "Später",
       gradual: "Schrittweise, mit reduziertem Pensum",
       unknown: "Weiss ich noch nicht",
