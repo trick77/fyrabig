@@ -59,7 +59,8 @@ func knownHost(hosts []string) func(http.Handler) http.Handler {
 			if h, _, err := net.SplitHostPort(name); err == nil {
 				name = h
 			}
-			name = strings.ToLower(strings.Trim(name, "[]"))
+			// "localhost." is localhost: a browser sends the fully qualified form as typed.
+			name = strings.TrimSuffix(strings.ToLower(strings.Trim(name, "[]")), ".")
 			ip := net.ParseIP(name)
 			local := name == "localhost" || (ip != nil && ip.IsLoopback())
 			if !local && !slices.ContainsFunc(hosts, func(h string) bool { return strings.EqualFold(h, name) }) {

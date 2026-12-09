@@ -56,7 +56,7 @@ type Groups struct {
 	Shared  []string `json:"shared,omitempty"`
 }
 
-// The codes each choice takes. The UI holds the same lists (ui/src/einstieg/questions.ts).
+// The codes each choice takes. The UI holds the same lists (ui/src/entry/questions.ts).
 var (
 	languages  = []string{"de", "fr", "it", "en"}
 	households = []string{"single", "married", "registered", "unmarried"}

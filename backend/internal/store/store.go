@@ -75,7 +75,8 @@ func dsn(path string) string {
 	return sqlitex.DSN(path, "_pragma=temp_store(memory)", "_txlock=immediate")
 }
 
-// Profile returns the stored profile; ok is false when none was saved yet.
+// Profile returns the stored profile; ok is false when none was saved yet. One started over is stored: EmptyDoc at
+// the revision that followed.
 func (s *Store) Profile(ctx context.Context) (row ProfileRow, ok bool, err error) {
 	err = s.DB.QueryRowContext(ctx, `SELECT doc, revision, updated_at FROM profile WHERE id = 1`).
 		Scan(&row.Doc, &row.Revision, &row.UpdatedAt)
@@ -112,8 +113,17 @@ func (s *Store) SaveProfile(ctx context.Context, doc string, from int64, now tim
 	return rev, true, tx.Commit()
 }
 
-// DeleteProfile removes the profile; none there is not an error.
-func (s *Store) DeleteProfile(ctx context.Context) error {
-	_, err := s.DB.ExecContext(ctx, `DELETE FROM profile WHERE id = 1`)
-	return err
+// EmptyDoc is the document of a profile started over.
+const EmptyDoc = `{}`
+
+// DeleteProfile empties the profile and returns its new revision, 0 when none was stored. The row stays and its
+// revision goes on counting: starting again at 0 would climb back to a number a browser with a copy from before
+// still holds, and its save would then pass for current.
+func (s *Store) DeleteProfile(ctx context.Context, now time.Time) (rev int64, err error) {
+	err = s.DB.QueryRowContext(ctx, `UPDATE profile SET doc = ?, revision = revision + 1, updated_at = ?
+		WHERE id = 1 RETURNING revision`, EmptyDoc, now.UTC().Format(time.RFC3339)).Scan(&rev)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, nil
+	}
+	return rev, err
 }

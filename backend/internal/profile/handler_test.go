@@ -108,11 +108,27 @@ func TestPutRefuses(t *testing.T) {
 func TestDelete(t *testing.T) {
 	h, _ := rig(t)
 	call(h, http.MethodPut, `{"language":"de","started":true,"answers":{"name":"Jan"}}`)
-	if w := call(h, http.MethodDelete, ""); w.Code != http.StatusNoContent {
-		t.Fatalf("delete: status=%d", w.Code)
+	const empty = `{"revision":2,"language":"","started":false,"completed":false,"answers":{}}`
+	w := call(h, http.MethodDelete, "")
+	if w.Code != http.StatusOK || strings.TrimSpace(w.Body.String()) != empty {
+		t.Fatalf("delete: status=%d body=%s, want the empty profile at the next revision", w.Code, w.Body)
 	}
-	if w := call(h, http.MethodGet, ""); !strings.Contains(w.Body.String(), `"started":false`) {
-		t.Fatalf("after delete: %s, want the empty profile", w.Body)
+	if w := call(h, http.MethodGet, ""); strings.TrimSpace(w.Body.String()) != empty {
+		t.Fatalf("after delete: %s, want the same", w.Body)
+	}
+	// The browser that started over goes on from there; one with a copy from before is refused.
+	if w := call(h, http.MethodPut, `{"revision":2,"started":true}`); w.Code != http.StatusOK {
+		t.Errorf("save after delete: status=%d %s", w.Code, w.Body)
+	}
+	if w := call(h, http.MethodPut, `{"revision":1,"started":true,"answers":{"name":"Jan"}}`); w.Code != http.StatusConflict {
+		t.Errorf("stale save after delete: status=%d, want 409", w.Code)
+	}
+}
+
+func TestDeleteNothing(t *testing.T) {
+	h, _ := rig(t)
+	if w := call(h, http.MethodDelete, ""); w.Code != http.StatusOK || !strings.Contains(w.Body.String(), `"revision":0`) {
+		t.Fatalf("status=%d body=%s, want the empty profile at revision 0", w.Code, w.Body)
 	}
 }
 
@@ -128,7 +144,9 @@ func (b broken) Profile(context.Context) (store.ProfileRow, bool, error) {
 func (broken) SaveProfile(context.Context, string, int64, time.Time) (int64, bool, error) {
 	return 0, false, errors.New("disk gone")
 }
-func (broken) DeleteProfile(context.Context) error { return errors.New("disk gone") }
+func (broken) DeleteProfile(context.Context, time.Time) (int64, error) {
+	return 0, errors.New("disk gone")
+}
 
 // moved refuses every save as made from an older copy, and cannot say what is stored either.
 type moved struct{ broken }

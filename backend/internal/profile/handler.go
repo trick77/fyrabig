@@ -20,7 +20,7 @@ const maxBody = 64 << 10
 type Store interface {
 	Profile(ctx context.Context) (store.ProfileRow, bool, error)
 	SaveProfile(ctx context.Context, doc string, from int64, now time.Time) (rev int64, ok bool, err error)
-	DeleteProfile(ctx context.Context) error
+	DeleteProfile(ctx context.Context, now time.Time) (rev int64, err error)
 }
 
 // API serves the profile.
@@ -89,11 +89,7 @@ func (a *API) put(w http.ResponseWriter, r *http.Request) {
 		httpx.ServerError(w, r, err, "could not save the profile")
 		return
 	}
-	now := time.Now
-	if a.Now != nil {
-		now = a.Now
-	}
-	rev, ok, err := a.Store.SaveProfile(r.Context(), string(doc), from, now())
+	rev, ok, err := a.Store.SaveProfile(r.Context(), string(doc), from, a.now())
 	if err != nil {
 		httpx.ServerError(w, r, err, "could not save the profile")
 		return
@@ -111,11 +107,20 @@ func (a *API) put(w http.ResponseWriter, r *http.Request) {
 	httpx.WriteJSON(w, http.StatusOK, p)
 }
 
-// delete starts over: the profile is gone, the next get answers an empty one.
+// delete starts over and answers the empty profile, at the revision the next save has to name: the count goes on
+// (store.DeleteProfile).
 func (a *API) delete(w http.ResponseWriter, r *http.Request) {
-	if err := a.Store.DeleteProfile(r.Context()); err != nil {
+	rev, err := a.Store.DeleteProfile(r.Context(), a.now())
+	if err != nil {
 		httpx.ServerError(w, r, err, "could not delete the profile")
 		return
 	}
-	w.WriteHeader(http.StatusNoContent)
+	httpx.WriteJSON(w, http.StatusOK, Profile{Revision: rev})
+}
+
+func (a *API) now() time.Time {
+	if a.Now != nil {
+		return a.Now()
+	}
+	return time.Now()
 }
