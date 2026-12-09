@@ -22,6 +22,9 @@ COPY --from=backend /out/server /app/server
 USER 65532:65532
 # Mounted by compose.yaml: /data (BACKEND_DATA_DIR), the only place the server writes.
 ENV BACKEND_DATA_DIR=/data
+# The server's own default is loopback; inside a container that would be the container's, out of the port mapping's
+# reach. Which host interface it is published on is the mapping's choice (compose.yaml: loopback).
+ENV BACKEND_ADDR=:8080
 EXPOSE 8080
 # Exec form: distroless has no shell.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 CMD ["/app/server", "-healthcheck"]

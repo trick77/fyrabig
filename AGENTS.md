@@ -23,7 +23,8 @@ Self-hosted planning tool for the transition into retirement in Switzerland. One
 - Stored names (database file, env vars, tables, localStorage keys) never carry the product's name.
 - Whatever `ship/kit` provides comes from kit. stdlib `net/http`, pure-Go SQLite, `CGO_ENABLED=0`.
 - Migrations: never edit an applied one, next number, DDL only. Schema: `docs/schema.md`, generated (`SCHEMADOC_UPDATE=1 go test ./... -run TestSchemaDoc` in `backend/`).
-- No sign-in yet: the server must not be reachable from outside the machine until `kit/auth` is in.
+- No sign-in yet: the server must not be reachable from outside the machine until `kit/auth` is in. Until then loopback is the default listen address, and a request under a name outside `BACKEND_HOSTS` is refused: without a sign-in, DNS rebinding would hand the profile to any web page.
+- A save carries the revision it was made from and gets 409 when another browser saved in between: a couple uses two devices, and the UI sends the whole document each time.
 - `mocks/` holds the approved design mocks, for reference only.
 - Gate: `make check`. Dev: `go run ./cmd/server` in `backend/`, `npm run dev` in `ui/`.
 - Commit subjects + PR titles: Go style `area: what` (`backend: …`, `ui: …`, `deploy: …`, `repo: …`), gated by ship; release notes list them by area.

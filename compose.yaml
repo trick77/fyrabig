@@ -1,4 +1,8 @@
-# The released image on one machine, for the household that runs it.
+# One machine, for the household that runs it. From a checkout, built here:
+#
+#   docker compose up -d --build
+#
+# Once there is a release, the published image instead:
 #
 #   docker compose pull && docker compose up -d --remove-orphans
 #
@@ -7,6 +11,9 @@
 services:
   app:
     image: ghcr.io/trick77/fyrabig:latest
+    build:
+      context: .
+      dockerfile: Containerfile
     restart: unless-stopped
     # distroless nonroot's own uid, never 1000 (the host's first user). Host ./data must belong to it:
     # sudo chown -R 65532:65532 data
@@ -16,7 +23,8 @@ services:
     security_opt:
       - no-new-privileges:true
     environment:
-      BACKEND_ADDR: ${BACKEND_ADDR:-:8080}
+      # Names besides localhost the server may be called by (.env.example).
+      BACKEND_HOSTS: ${BACKEND_HOSTS:-}
       BACKEND_LOG_LEVEL: ${BACKEND_LOG_LEVEL:-info}
     healthcheck:
       # Exec form: distroless has no shell.

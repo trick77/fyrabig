@@ -38,7 +38,7 @@
   /* Room below the conversation, inside the grid row so the sticky progress column keeps its place. */
   .talk.going #thread { padding-bottom: 62vh; }
 
-  /* Fortschritt */
+  /* Progress */
   .prog { position: sticky; top: 28px; }
   .prog-head { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 0; cursor: default; }
   .prog-label { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
@@ -60,7 +60,7 @@
   .prog li.now .t::after { content: " ←"; font-weight: 400; }
   .chev { display: none; }
 
-  /* Gespräch */
+  /* Conversation */
   .bot { font: 400 20px/1.5 var(--serif); margin: 0 0 14px; max-width: 34em; }
   .bot, .ctl, .check { scroll-margin-bottom: 96px; }
   .bot.lead { font-size: clamp(26px, 3.6vw, 34px); line-height: 1.2; letter-spacing: -0.015em; margin-bottom: 22px; }
@@ -103,7 +103,7 @@
   .check .later li::before { color: var(--faint); }
   .check p { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
 
-  /* Dein Stand */
+  /* Overview */
   .stand { padding: 56px 0 120px; max-width: 860px; animation: appear 0.5s ease both; }
   .kicker { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
   .stand h1 { font: 500 clamp(34px, 5vw, 50px)/1.08 var(--serif); letter-spacing: -0.02em; margin: 0 0 14px; }
@@ -199,7 +199,7 @@
     { id: 'partner', name: 'Ist mein Partner abgesichert?', needs: ['reglement'] },
     { id: 'fristen', name: 'Welche Fristen muss ich einhalten?', needs: ['reglement'] },
   ];
-  // Vorsorge und ihre Unterlagen gehören immer einer Person; Wohneigentum, Erspartes und die Steuererklärung dem Haushalt.
+  // Pension assets and their documents always belong to one person; home, savings and the tax return to the household.
   const opt = (n) => ({ id: n, name: n });
   const INV_PERSON = ['Pensionskasse', 'Freizügigkeitskonto', 'Säule 3a', 'Lebensversicherung'].map(opt);
   const INV_SHARED = ['Wohneigentum', 'Erspartes und Wertschriften'].map(opt);
@@ -210,7 +210,7 @@
   const WHEN = ['Vor dem ordentlichen Rentenalter', 'Zum ordentlichen Rentenalter', 'Später', 'Schrittweise, mit reduziertem Pensum'];
   const STATIONS = ['Name', 'Geburtsdatum', 'Haushalt', 'Wohnkanton', 'Arbeit', 'Zeitpunkt', 'Vorsorge', 'Unterlagen', 'Anliegen'];
 
-  // Texte laufen alle durch tr(): heute nur Platzhalter einsetzen, später der Ort für die Übersetzungen (F/I/E).
+  // Every text goes through tr(): it only fills placeholders here; the app translates at this point.
   const tr = (s, vars) => {
     let out = s;
     for (const k in vars || {}) out = out.split(`{${k}}`).join(vars[k]);
@@ -255,7 +255,7 @@
     QDOCS,
     { key: 'concerns', station: 8, kind: 'multi', options: CONCERNS, text: () => tr('Zum Schluss: Was beschäftigt dich am meisten? Damit beginnen wir.'), fmt: (v) => (v.length ? list(v, CONCERNS).join(', ') : tr('Nichts Bestimmtes')) },
   ];
-  // Antworten aus einer festen Auswahl werden in der gewählten Sprache gezeigt, freie Eingaben (Namen, Kanton) nicht.
+  // Answers from a fixed choice are shown in the chosen language, free text (names) as typed.
   const shown = (q, a) => (q.fmt ? q.fmt(a[q.key], a) : q.kind === 'single' ? tr(a[q.key]) : a[q.key]);
 
   const SHORT = [
@@ -289,11 +289,11 @@
 
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // --- Antworten ---
+  // --- Answers ---
   function answer(q, v) {
     const was = paired(S.a);
     S.a[q.key] = v;
-    // Allein oder zu zweit ändert, wer gefragt wird: Vorsorge und Unterlagen werden dann neu gestellt.
+    // Alone or as a couple changes who is asked: assets and documents are then asked again.
     if (paired(S.a) !== was) { delete S.a.inventory; delete S.a.docs; }
     if (!paired(S.a)) ['partnerName', 'partnerBirth', 'work2', 'pensum2', 'when2'].forEach((k) => delete S.a[k]);
     if (!working(S.a.work)) delete S.a.pensum;
@@ -386,7 +386,7 @@
       }
       box.appendChild(chips);
     } else {
-      // Mehrfachauswahl, bei Paaren je Person: 'multi' hat eine Gruppe ohne Titel, 'groups' eine pro Person plus «Gemeinsam».
+      // Several ticks, for a couple per person: 'multi' has one group without a title, 'groups' one per person plus the shared one.
       const groups = q.kind === 'groups' ? q.groups(S.a) : [{ id: 'all', title: '', options: q.options }];
       const before = q.kind === 'groups' ? cur || {} : { all: cur || [] };
       const sets = {};
@@ -422,7 +422,7 @@
     return box;
   }
 
-  // --- Fortschritt ---
+  // --- Progress ---
   function progress() {
     const p = $('prog');
     const act = active();
@@ -473,7 +473,7 @@
     render({});
   }
 
-  // --- Gespräch ---
+  // --- Conversation ---
   function render(opt) {
     if (done()) S.completed = true;
     save();
@@ -577,12 +577,12 @@
     if (last.focusTarget) last.focusTarget.focus({ preventScroll: true });
   }
 
-  // --- Dein Stand ---
+  // --- Overview ---
   function stand() {
     const a = S.a;
     const m = $('stand');
     m.innerHTML = '';
-    // Eine Zeile pro Unterlage und Person.
+    // One row per document and person.
     const rows = QDOCS.groups(a).flatMap((g) => g.options.map((d) => ({ d, who: g.id === 'shared' ? '' : g.title, ok: (a.docs[g.id] || []).includes(d.id) })));
     const label = (r) => (r.who ? `${tr(r.d.name)} (${r.who})` : tr(r.d.name));
     const missing = rows.filter((r) => !r.ok);
@@ -639,7 +639,7 @@
   }
   document.querySelectorAll('#menu [data-view]').forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));
   $('reset').addEventListener('click', () => { localStorage.removeItem(KEY); location.reload(); });
-  // Erster Aufruf: zurück im laufenden Gespräch, sonst neu oder fertig.
+  // First load: back in a running conversation, else new or finished.
   const act = S.started ? active() : null;
   if (act) render({ pre: [tr(S.a.name ? 'Willkommen zurück, {name}. Wir waren bei «{s}».' : 'Willkommen zurück. Wir waren bei «{s}».', { name: S.a.name, s: tr(STATIONS[act.station]) })] });
   else render({});
