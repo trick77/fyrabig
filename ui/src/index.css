@@ -1,0 +1,657 @@
+@import "tailwindcss";
+
+/* "Papier": light, serif for what is said, a single green accent. Its own
+   token set on purpose, not the dark one the sibling apps share. The chart
+   colours were validated as a categorical set for colour-vision deficiency
+   against --color-surface; do not re-pick them by eye. */
+@theme {
+  --color-surface: #fbf8f1;
+  --color-raised: #ffffff;
+  --color-ink: #1d2a26;
+  --color-ink-soft: #3c4a45;
+  --color-muted: #6b7570;
+  --color-faint: #a3aaa4;
+  --color-rule: #d9d3c4;
+  --color-accent: #1f5c4a;
+  --color-accent-strong: #17493b;
+  --color-accent-soft: #e4ede7;
+  --color-warn: #b7791f;
+  --color-s1: #17805f;
+  --color-s2: #b7791f;
+  --color-s3: #4a6cc8;
+
+  --font-serif:
+    "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia,
+    serif;
+  --font-sans: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+}
+
+html {
+  scroll-padding-top: 90px;
+}
+body {
+  margin: 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: 16px/1.55 var(--font-sans);
+}
+button {
+  cursor: pointer;
+}
+.page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+header.top {
+  display: flex;
+  align-items: baseline;
+  gap: 28px;
+  padding: 26px 0 18px;
+  border-bottom: 1px solid var(--color-rule);
+}
+.mark {
+  font: 600 26px/1 var(--font-serif);
+  letter-spacing: -0.01em;
+  color: var(--color-accent);
+  margin-right: auto;
+}
+nav.menu {
+  display: flex;
+  gap: 24px;
+  animation: appear 0.7s ease both;
+}
+nav.menu button {
+  padding: 0 0 19px;
+  margin-bottom: -19px;
+  font-size: 14px;
+  color: var(--color-muted);
+  border-bottom: 2px solid transparent;
+}
+nav.menu button.on {
+  color: var(--color-ink);
+  border-bottom-color: var(--color-accent);
+}
+nav.menu button.soon {
+  color: var(--color-faint);
+  cursor: default;
+}
+.lang {
+  display: flex;
+  gap: 10px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.lang button {
+  color: var(--color-muted);
+  border-bottom: 1px solid transparent;
+}
+.lang button:hover {
+  color: var(--color-ink);
+}
+.lang button.on {
+  color: var(--color-ink);
+  font-weight: 600;
+  border-bottom-color: var(--color-ink);
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.status {
+  padding: 72px 0 160px;
+  font: 400 20px/1.5 var(--font-serif);
+}
+.status .go {
+  margin-top: 18px;
+}
+
+.talk {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 620px);
+  gap: 72px;
+  padding: 48px 0 140px;
+  align-items: start;
+}
+/* Room below the conversation, inside the grid row so the sticky progress
+   column keeps its place. */
+.talk.going .thread {
+  padding-bottom: 62vh;
+}
+
+/* Progress */
+.prog {
+  position: sticky;
+  top: 28px;
+}
+.prog-head {
+  display: block;
+  width: 100%;
+  text-align: left;
+  cursor: default;
+}
+.prog-label {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+.prog-count {
+  font: 500 19px/1.3 var(--font-serif);
+  margin-top: 6px;
+}
+.prog-rest {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+.segs {
+  display: flex;
+  gap: 3px;
+  margin: 14px 0 6px;
+}
+.segs i {
+  flex: 1;
+  height: 3px;
+  background: var(--color-rule);
+}
+.segs i.done {
+  background: var(--color-accent);
+}
+.segs i.now {
+  background: var(--color-accent);
+  opacity: 0.45;
+}
+.prog ol {
+  margin: 14px 0 0;
+  border-top: 1px solid var(--color-ink);
+}
+.prog li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  align-items: baseline;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--color-rule);
+  font-size: 14px;
+  color: var(--color-faint);
+}
+.prog li .n {
+  font: 500 14px var(--font-serif);
+  font-variant-numeric: tabular-nums;
+}
+.prog li .t {
+  text-align: left;
+}
+.prog li .v {
+  grid-column: 2;
+  font-size: 13px;
+  color: var(--color-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.prog li.done {
+  color: var(--color-ink);
+}
+.prog li.done .n {
+  color: var(--color-accent);
+}
+/* The whole row changes the answer, not only its title. */
+.prog li.done button.t::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.prog li.done:hover .t {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prog li.now {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+.prog li.now .t::after {
+  content: " ←";
+  font-weight: 400;
+}
+.chev {
+  display: none;
+}
+
+/* Conversation */
+.bot {
+  font: 400 20px/1.5 var(--font-serif);
+  margin: 0 0 14px;
+  max-width: 34em;
+}
+.bot,
+.ctl,
+.check {
+  scroll-margin-bottom: 96px;
+}
+.bot.lead {
+  font-size: clamp(26px, 3.6vw, 34px);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  margin-bottom: 22px;
+}
+.bot.q {
+  margin-top: 34px;
+}
+.me {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 4px 0 14px 26px;
+  padding: 2px 0 2px 16px;
+  border-left: 2px solid var(--color-accent);
+  color: var(--color-accent);
+  font-weight: 600;
+  font-size: 18px;
+}
+.me button {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.me button:hover {
+  color: var(--color-ink);
+}
+.dim {
+  opacity: 0.38;
+}
+
+.ctl {
+  margin: 6px 0 0 26px;
+  padding-left: 16px;
+  border-left: 2px solid var(--color-rule);
+  animation: appear 0.35s ease both;
+}
+.ctl .row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.ctl input[type="text"],
+.ctl select {
+  border: 0;
+  border-bottom: 1px solid var(--color-ink);
+  background: transparent;
+  font: 500 20px/1.6 var(--font-serif);
+  padding: 0 2px;
+  min-width: 240px;
+  outline: none;
+  border-radius: 0;
+}
+.ctl input::placeholder {
+  color: var(--color-faint);
+}
+.ctl .row input.part[type="text"] {
+  min-width: 0;
+  width: 2.6em;
+  text-align: center;
+}
+.ctl .row input.part.year[type="text"] {
+  width: 4em;
+}
+.ctl input:focus,
+.ctl select:focus {
+  border-bottom: 2px solid var(--color-accent);
+  margin-bottom: -1px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  border: 1px solid var(--color-ink);
+  border-radius: 2px;
+  padding: 9px 15px;
+  font-size: 15px;
+  text-align: left;
+}
+.chip:hover {
+  background: var(--color-accent-soft);
+}
+.chip.on {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #fff;
+}
+/* A box in front: these are ticked, several at once, not chosen one of. */
+.chip.tick::before {
+  content: "";
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border: 1px solid currentColor;
+  margin-right: 9px;
+  vertical-align: -1px;
+}
+.chip.tick.on::before {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+.grp {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin: 16px 0 8px;
+}
+.ctl .many {
+  margin: 0 0 10px;
+}
+.chip.quiet {
+  border-color: var(--color-rule);
+  color: var(--color-muted);
+}
+.go {
+  background: var(--color-accent);
+  color: #fff;
+  border: 1px solid var(--color-accent);
+  border-radius: 2px;
+  padding: 9px 20px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.go:hover {
+  background: var(--color-accent-strong);
+}
+.ctl .multi-go {
+  margin-top: 14px;
+}
+.small {
+  font-size: 13px;
+  color: var(--color-muted);
+  margin: 10px 0 0;
+}
+.small.failed {
+  color: var(--color-warn);
+  margin-left: 44px;
+  max-width: 40em;
+}
+
+/* What is needed, said before the first question. Dashes, not boxes: nothing
+   here is to be ticked. */
+.check {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--color-ink);
+  border-bottom: 1px solid var(--color-rule);
+  margin: 30px 0 26px;
+}
+.check > div {
+  padding: 18px 22px 20px 0;
+}
+.check > div + div {
+  border-left: 1px solid var(--color-rule);
+  padding-left: 22px;
+}
+.check h3 {
+  font: 500 18px/1.3 var(--font-serif);
+  margin: 0 0 2px;
+}
+.check .sub {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin-bottom: 8px;
+}
+.check ul {
+  margin: 12px 0 0;
+  font-size: 15px;
+}
+.check li {
+  padding: 5px 0 5px 22px;
+  position: relative;
+}
+.check li::before {
+  content: "–";
+  position: absolute;
+  left: 2px;
+  top: 5px;
+  color: var(--color-accent);
+}
+.check .later li {
+  color: var(--color-muted);
+}
+.check .later li::before {
+  color: var(--color-faint);
+}
+.check p {
+  font-size: 13px;
+  color: var(--color-muted);
+  margin: 12px 0 0;
+}
+
+/* Overview */
+.stand {
+  padding: 56px 0 120px;
+  max-width: 860px;
+  animation: appear 0.5s ease both;
+}
+.kicker {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin: 0 0 10px;
+}
+.stand h1 {
+  font: 500 clamp(34px, 5vw, 50px) / 1.08 var(--font-serif);
+  letter-spacing: -0.02em;
+  margin: 0 0 14px;
+}
+.stand .intro {
+  font: 400 19px/1.6 var(--font-serif);
+  color: var(--color-ink-soft);
+  max-width: 56ch;
+  margin: 0 0 44px;
+}
+.stand h2 {
+  font: 500 22px/1.2 var(--font-serif);
+  margin: 48px 0 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-ink);
+}
+.stand .line {
+  display: grid;
+  grid-template-columns: 170px 1fr auto;
+  gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--color-rule);
+  align-items: baseline;
+}
+.stand dt {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+.stand dd {
+  font-size: 16px;
+}
+.stand .line button {
+  font-size: 13px;
+  color: var(--color-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.docs li {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-rule);
+}
+.docs .s {
+  font: 500 16px var(--font-serif);
+  color: var(--color-accent);
+}
+.docs li.miss .s {
+  color: var(--color-warn);
+}
+.docs .h {
+  grid-column: 2;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 40px;
+}
+.card {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--color-rule);
+}
+.card b {
+  font: 500 18px var(--font-serif);
+  display: block;
+}
+.card span {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+.card.ready span {
+  color: var(--color-accent);
+}
+
+footer {
+  border-top: 1px solid var(--color-rule);
+  padding: 16px 0 40px;
+  font-size: 12px;
+  color: var(--color-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+footer button {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 860px) {
+  .page {
+    padding: 0 18px;
+  }
+  header.top {
+    padding: 18px 0 14px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  nav.menu {
+    order: 3;
+    width: 100%;
+    gap: 18px;
+    overflow-x: auto;
+    padding-top: 6px;
+  }
+  nav.menu button {
+    padding-bottom: 8px;
+    margin-bottom: 0;
+    white-space: nowrap;
+  }
+  .talk {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0 0 110px;
+  }
+  /* The column becomes a bar that stays on top and unfolds on a tap. */
+  .prog {
+    top: 0;
+    z-index: 5;
+    background: var(--color-surface);
+    margin: 0 -18px 28px;
+    padding: 12px 18px 10px;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .prog-head {
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+  }
+  .prog-label {
+    display: none;
+  }
+  .prog-count {
+    font-size: 15px;
+    margin: 0;
+  }
+  .prog-rest {
+    grid-column: 1;
+    font-size: 12px;
+  }
+  .chev {
+    display: block;
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    align-self: center;
+    color: var(--color-muted);
+    font-size: 13px;
+  }
+  .segs {
+    grid-column: 1 / -1;
+    margin: 9px 0 0;
+  }
+  .prog ol {
+    display: none;
+    margin-top: 10px;
+  }
+  .prog.open ol {
+    display: block;
+  }
+  .bot {
+    font-size: 18px;
+  }
+  .me,
+  .ctl {
+    margin-left: 8px;
+  }
+  .small.failed {
+    margin-left: 26px;
+  }
+  .ctl input[type="text"],
+  .ctl select {
+    min-width: 0;
+    width: 100%;
+  }
+  .check {
+    grid-template-columns: 1fr;
+  }
+  .check > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--color-rule);
+    padding-left: 0;
+  }
+  .stand {
+    padding-top: 36px;
+  }
+  .stand .line {
+    grid-template-columns: 1fr auto;
+  }
+  .stand dt {
+    grid-column: 1 / -1;
+  }
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}
