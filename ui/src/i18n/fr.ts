@@ -256,6 +256,7 @@ export const fr = {
     single: "seul",
     paired: "à deux",
     pairedWith: "à deux, avec {{partner}}",
+    pension: "{{answer}} (rente AVS)",
     ticked: "{{n}} cochés",
     docs: "{{n}} sur {{total}} disponibles",
     topics_one: "{{count}} sujet",

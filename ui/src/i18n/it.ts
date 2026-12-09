@@ -251,6 +251,7 @@ export const it = {
     single: "da solo",
     paired: "in due",
     pairedWith: "in due, con {{partner}}",
+    pension: "{{answer}} (rendita AVS)",
     ticked: "{{n}} spuntati",
     docs: "{{n}} di {{total}} disponibili",
     topics_one: "{{count}} tema",

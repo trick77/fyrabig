@@ -186,6 +186,21 @@ describe("coming back", () => {
     expect(screen.getByText(/fehlen noch 9 Unterlagen/)).toBeVisible();
   });
 
+  it("asks what a finished conversation was not asked back then", async () => {
+    const { when2: _, ...answers } = COUPLE.answers;
+    const server = fakeServer({
+      ...COUPLE,
+      answers: { ...answers, work2: "none", pensum2: undefined },
+    });
+    render(<App />);
+    await screen.findByText("Und Maria: Wann soll die AHV-Rente beginnen?");
+    expect(screen.queryByRole("navigation")).toBeNull();
+    click("Später");
+    await screen.findByText(/Das war die letzte Frage/);
+    expect(server.profile.completed).toBe(true);
+    expect(server.profile.answers.when2).toBe("later");
+  });
+
   it("takes the language the household chose", async () => {
     fakeServer({ ...COUPLE, language: "it" });
     render(<App />);
