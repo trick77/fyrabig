@@ -31,6 +31,9 @@ export interface Answers {
 }
 
 export interface Profile {
+  // How often the server has saved it, 0 for none yet. A save sends it back;
+  // the server refuses one made from an older copy.
+  revision: number;
   language: Language | "";
   started: boolean;
   completed: boolean;
@@ -38,6 +41,7 @@ export interface Profile {
 }
 
 export const EMPTY: Profile = {
+  revision: 0,
   language: "",
   started: false,
   completed: false,
@@ -235,8 +239,11 @@ export const answered = (a: Answers, q: Question): boolean => a[q.key] != null;
 // active is the question to show a control for: the one being changed, else
 // the first without an answer; none once all are answered.
 export function active(a: Answers, editing: Key | null): Question | undefined {
-  if (editing) return question(editing);
-  return visible(a).find((q) => !answered(a, q));
+  const shown = visible(a);
+  // A question that no longer applies (its condition went with another
+  // answer) cannot be changed.
+  const edited = editing && shown.find((q) => q.key === editing);
+  return edited || shown.find((q) => !answered(a, q));
 }
 
 export interface Group {

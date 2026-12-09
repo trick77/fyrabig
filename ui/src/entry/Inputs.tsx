@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { locale } from "../i18n";
 import { groupTitle, optionName } from "./format";
 import {
   type Answers,
@@ -21,8 +22,8 @@ interface Props {
   onAnswer: (v: Value) => void;
 }
 
-// Eingabe is the control that answers q.
-export function Eingabe(props: Props) {
+// Input is the control that answers q.
+export function Input(props: Props) {
   switch (props.q.kind) {
     case "date":
       return <DateInput {...props} />;
@@ -43,13 +44,19 @@ function useFocus<T extends HTMLElement>() {
   return ref;
 }
 
+// clean is a name as stored: pasted tabs and line breaks become spaces (the
+// server refuses control characters), runs of space one, none at the ends.
+export const clean = (s: string): string =>
+  // eslint-disable-next-line no-control-regex -- control characters are the point
+  s.replace(/[\u0000-\u001f\u007f\s]+/g, " ").trim();
+
 function LineInput({ q, answers, onAnswer }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [value, setValue] = useState((answers[q.key] as string) ?? "");
   const text = useFocus<HTMLInputElement>();
   const select = useFocus<HTMLSelectElement>();
   const send = () => {
-    if (value.trim()) onAnswer(value.trim());
+    if (clean(value)) onAnswer(clean(value));
     else (text.current ?? select.current)?.focus();
   };
   const onKey = (e: KeyboardEvent) => {
@@ -59,7 +66,7 @@ function LineInput({ q, answers, onAnswer }: Props) {
   // Sorted by name in the language shown: "Genf" and "Genève" sit elsewhere.
   const options = (q.options ?? [])
     .map((code) => ({ code, name: optionName(t, q, code) }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => a.name.localeCompare(b.name, locale(i18n.language)));
   return (
     <div className="ctl">
       <div className="row">

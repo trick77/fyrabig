@@ -1,8 +1,8 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Eingabe } from "./Eingaben";
-import { Fortschritt } from "./Fortschritt";
 import { questionText, shown } from "./format";
+import { Input } from "./Inputs";
+import { Progress } from "./Progress";
 import {
   type Key,
   type Profile,
@@ -19,7 +19,6 @@ interface Props {
   editing: Key | null;
   // Back in a conversation left earlier: say so, and where it stood.
   resumed: boolean;
-  saveFailed: boolean;
   onStart: () => void;
   onAnswer: (key: Key, value: Value) => void;
   onEdit: (key: Key) => void;
@@ -30,10 +29,10 @@ interface Props {
 // instead of drifting to the bottom edge as the conversation grows.
 const ANCHOR = 0.28;
 
-// Einstieg is the entry conversation: what it is for and what it needs, then
+// Entry is the entry conversation: what it is for and what it needs, then
 // one question at a time, earlier answers above and open to change.
-export function Einstieg(props: Props) {
-  const { profile, editing, resumed, saveFailed } = props;
+export function Entry(props: Props) {
+  const { profile, editing, resumed } = props;
   const { t } = useTranslation();
   const a = profile.answers;
   const act = profile.started ? active(a, editing) : undefined;
@@ -90,25 +89,23 @@ export function Einstieg(props: Props) {
           >
             {questionText(t, q, a)}
           </p>,
-          <Eingabe
+          <Input
             key={`${q.key}-in`}
             q={q}
             answers={a}
             onAnswer={(v) => props.onAnswer(q.key, v)}
           />,
         );
-        if (saveFailed) {
-          lines.push(
-            <p key="save-failed" className="small failed" role="alert">
-              {t("status.saveFailed")}
-            </p>,
-          );
-        }
         if (!editing) break;
         dim = true;
         continue;
       }
-      if (!answered(a, q)) break;
+      if (!answered(a, q)) {
+        // While an answer is changed, a question still open elsewhere (a
+        // partner just added) must not hide the one being changed below it.
+        if (editing) continue;
+        break;
+      }
       lines.push(
         <p key={`${q.key}-q`} className={"bot q" + cls}>
           {questionText(t, q, a)}
@@ -151,7 +148,7 @@ export function Einstieg(props: Props) {
 
   return (
     <main className={"talk" + (profile.started ? " going" : "")}>
-      <Fortschritt
+      <Progress
         answers={a}
         started={profile.started}
         editing={editing}
@@ -188,18 +185,11 @@ export function Einstieg(props: Props) {
         {profile.started ? (
           lines
         ) : (
-          <>
-            <div className="ctl">
-              <button className="go" onClick={props.onStart}>
-                {t("intro.start")}
-              </button>
-            </div>
-            {saveFailed && (
-              <p className="small failed" role="alert">
-                {t("status.saveFailed")}
-              </p>
-            )}
-          </>
+          <div className="ctl">
+            <button className="go" onClick={props.onStart}>
+              {t("intro.start")}
+            </button>
+          </div>
         )}
       </section>
     </main>

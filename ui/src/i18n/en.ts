@@ -6,10 +6,10 @@ import type { Catalog } from "./de";
 export const en = {
   title: "fyrabeplan",
   menu: {
-    stand: "Your overview",
-    vorsorge: "Pensions",
-    steuern: "Taxes",
-    fristen: "Deadlines",
+    overview: "Your overview",
+    pensions: "Pensions",
+    taxes: "Taxes",
+    deadlines: "Deadlines",
     talk: "Conversation",
     label: "Main menu",
     language: "Language",
@@ -26,6 +26,11 @@ export const en = {
     loadFailed: "Your details could not be loaded.",
     saveFailed:
       "That could not be saved. Your earlier answers are still there, please try again.",
+    refused:
+      "This entry was not accepted. Please check it; if it is right, reload the page.",
+    conflict:
+      "Your details were changed somewhere else in the meantime. You now see the current state; your last entry was not saved.",
+    dismiss: "Close message",
     retry: "Try again",
   },
   common: {
@@ -244,7 +249,7 @@ export const en = {
     topics_one: "{{count}} topic",
     topics_other: "{{count}} topics",
   },
-  stand: {
+  overview: {
     kicker: "Your overview",
     title: "This is what we know, {{name}}.",
     complete:

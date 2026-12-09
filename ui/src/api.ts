@@ -1,4 +1,4 @@
-import type { Profile } from "./einstieg/questions";
+import type { Profile } from "./entry/questions";
 
 // Replaceable, so tests answer the API without a server.
 type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
@@ -13,6 +13,21 @@ export class ApiError extends Error {
     super(message);
     this.status = status;
   }
+  // The server looked at the request and said no: sending it again changes
+  // nothing. Anything else (no answer, a 5xx) may pass on a second try.
+  get refused(): boolean {
+    return this.status >= 400 && this.status < 500;
+  }
+}
+
+// ConflictError is a save made from an older copy: another browser saved in
+// between. It carries what the server holds now.
+export class ConflictError extends Error {
+  stored: Profile;
+  constructor(stored: Profile) {
+    super("profile changed elsewhere");
+    this.stored = stored;
+  }
 }
 
 async function send(method: string, body?: unknown): Promise<Response> {
@@ -21,6 +36,8 @@ async function send(method: string, body?: unknown): Promise<Response> {
     headers: body === undefined ? {} : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  if (res.status === 409)
+    throw new ConflictError((await res.json()) as Profile);
   if (!res.ok) {
     let message = res.statusText;
     try {
@@ -37,7 +54,8 @@ export const api = {
   // An installation without a profile answers an empty one, never a 404.
   profile: async (): Promise<Profile> =>
     (await (await send("GET")).json()) as Profile,
-  // The whole document each time; the answer is what the server stored.
+  // The whole document each time, with the revision it was made from; the
+  // answer is what the server stored, at its new revision.
   save: async (p: Profile): Promise<Profile> =>
     (await (await send("PUT", p)).json()) as Profile,
   reset: async (): Promise<void> => {

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { parseDate } from "../einstieg/Eingaben";
+import { clean, parseDate } from "../entry/Inputs";
 import { de } from "./de";
 import { en } from "./en";
 import { fr } from "./fr";
@@ -73,6 +73,15 @@ describe("catalogs", () => {
 
   it("writes German the Swiss way", () => {
     for (const [path, text] of source) expect(text, path).not.toContain("ß");
+  });
+});
+
+describe("clean", () => {
+  it("turns what a paste brings along into plain spaces", () => {
+    expect(clean("  Eva ")).toBe("Eva");
+    expect(clean("Jan\tMeier")).toBe("Jan Meier");
+    expect(clean("Jan\r\n Meier\u0000")).toBe("Jan Meier");
+    expect(clean(" \t ")).toBe("");
   });
 });
 

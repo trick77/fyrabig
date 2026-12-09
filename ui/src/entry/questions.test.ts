@@ -60,6 +60,11 @@ describe("active", () => {
     expect(active(couple, "canton")?.key).toBe("canton");
   });
 
+  it("does not change an answer that no longer applies", () => {
+    const alone = answer(couple, "household", "single");
+    expect(active(alone, "pensum2")?.key).toBe("inventory");
+  });
+
   it("takes an empty list for an answer", () => {
     expect(active({ ...couple, concerns: [] }, null)).toBeUndefined();
   });

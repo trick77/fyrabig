@@ -3,10 +3,10 @@
 export const de = {
   title: "fyrabeplan",
   menu: {
-    stand: "Dein Stand",
-    vorsorge: "Vorsorge",
-    steuern: "Steuern",
-    fristen: "Fristen",
+    overview: "Dein Stand",
+    pensions: "Vorsorge",
+    taxes: "Steuern",
+    deadlines: "Fristen",
     talk: "Gespräch",
     label: "Hauptmenü",
     language: "Sprache",
@@ -23,6 +23,11 @@ export const de = {
     loadFailed: "Deine Angaben konnten nicht geladen werden.",
     saveFailed:
       "Das konnte nicht gespeichert werden. Deine bisherigen Antworten sind noch da, bitte versuche es noch einmal.",
+    refused:
+      "Diese Eingabe wurde nicht angenommen. Bitte prüfe sie; wenn sie stimmt, lade die Seite neu.",
+    conflict:
+      "Deine Angaben wurden inzwischen an einem anderen Ort geändert. Du siehst jetzt den aktuellen Stand; deine letzte Eingabe wurde nicht gespeichert.",
+    dismiss: "Meldung schliessen",
     retry: "Noch einmal versuchen",
   },
   common: {
@@ -239,7 +244,7 @@ export const de = {
     topics_one: "{{count}} Thema",
     topics_other: "{{count}} Themen",
   },
-  stand: {
+  overview: {
     kicker: "Dein Stand",
     title: "Das wissen wir, {{name}}.",
     complete:
