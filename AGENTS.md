@@ -5,6 +5,7 @@ Self-hosted planning tool for the transition into retirement in Switzerland. One
 ## Domain
 
 - **The idea thread this started from is not a source, and neither is memory.** Every figure and rule of pension or tax law in code needs its primary source (fedlex.admin.ch, AHV/IV leaflets, BSV, ESTV) and the year it holds for, next to it. Known wrong in the idea notes: "25 % of the mandatory part must be drawn as a pension" (BVG Art. 37 says the reverse), "3-year lock after opening a 3a account" (the 3 years concern pension fund buy-ins), "the IK statement gives the pension forecast" (that is the separate forecast, Rentenvorausberechnung).
+- For people with a pension fund. Someone without one is not the audience: pension fund documents are listed for everyone, on purpose.
 - Deterministic calculation; a model may explain, never compute. Variants side by side, no recommendation.
 - Married couples and registered partners are planned as one household (joint taxation, AHV cap for couples, survivor cover). Pension assets and their documents belong to one person; home, savings and the tax return to the household.
 - The municipality matters for the tax on a lump-sum withdrawal; it is asked in the tax step, not in the entry conversation: it needs the official directory of municipalities, a postcode does not name one.
