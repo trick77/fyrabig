@@ -44,14 +44,23 @@ func TestProfileRoundTrip(t *testing.T) {
 	if row.Doc != `{"language":"fr"}` || row.Revision != 2 || row.UpdatedAt != "2026-12-09T09:00:00Z" {
 		t.Fatalf("got %+v, want the second document at revision 2 and the time in UTC", row)
 	}
-	if err := st.DeleteProfile(ctx); err != nil {
-		t.Fatal(err)
+	rev, err := st.DeleteProfile(ctx, time.Now())
+	if err != nil || rev != 3 {
+		t.Fatalf("delete: rev=%d err=%v, want the count to go on at 3", rev, err)
 	}
-	if _, ok, err := st.Profile(ctx); err != nil || ok {
-		t.Fatalf("after delete: ok=%v err=%v, want no profile", ok, err)
+	row, ok, err = st.Profile(ctx)
+	if err != nil || !ok || row.Doc != EmptyDoc || row.Revision != 3 {
+		t.Fatalf("after delete: %+v ok=%v err=%v, want the empty document at revision 3", row, ok, err)
 	}
-	if err := st.DeleteProfile(ctx); err != nil {
-		t.Fatalf("deleting nothing: %v", err)
+}
+
+func TestDeleteNothing(t *testing.T) {
+	st := open(t)
+	if rev, err := st.DeleteProfile(t.Context(), time.Now()); err != nil || rev != 0 {
+		t.Fatalf("rev=%d err=%v, want 0 and no error", rev, err)
+	}
+	if _, ok, err := st.Profile(t.Context()); err != nil || ok {
+		t.Fatalf("ok=%v err=%v, want still no profile", ok, err)
 	}
 }
 
@@ -68,12 +77,15 @@ func TestSaveRefusesAnOlderCopy(t *testing.T) {
 	if err != nil || row.Doc != `{"n":2}` || row.Revision != 2 {
 		t.Fatalf("got %+v err=%v, want the second save untouched", row, err)
 	}
-	// After starting over the count starts over too: an old copy stays refused.
-	if err := st.DeleteProfile(t.Context()); err != nil {
+	// Starting over does not start the count over: two saves later the row would be back at revision 2, and the
+	// copy from before, still holding 2, would pass for current.
+	if _, err := st.DeleteProfile(t.Context(), time.Now()); err != nil {
 		t.Fatal(err)
 	}
+	save(t, st, `{"n":"new"}`, 3, 4, true)
+	save(t, st, `{"n":"new"}`, 4, 5, true)
 	save(t, st, `{"n":"stale"}`, 2, 0, false)
-	save(t, st, `{"n":3}`, 0, 1, true)
+	save(t, st, `{"n":"stale"}`, 0, 0, false)
 }
 
 func TestOpenKeepsData(t *testing.T) {
