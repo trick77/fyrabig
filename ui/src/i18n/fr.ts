@@ -410,7 +410,9 @@ export const fr = {
     noteTransition:
       "Le supplément de rente pour les femmes nées de 1961 à 1969 s’ajoute à la rente et n’est pas plafonné. Il n’est pas compris dans les chiffres présentés ici.",
     noteRates:
-      "Les taux de réduction et d’augmentation sont ceux en vigueur aujourd’hui. Le Conseil fédéral les réexamine au moins tous les dix ans.",
+      "Les taux de réduction et d’augmentation sont ceux en vigueur aujourd’hui. Le Conseil fédéral les réexamine au moins tous les dix ans et peut les fixer à nouveau : pour qui ne touche sa rente que dans quelques années, d’autres taux peuvent s’appliquer.",
+    aboveMaximum:
+      "C’est plus que la rente de vieillesse la plus élevée, {{max}} par mois (état {{year}}). Il s’agit de la rente d’une seule personne, sans supplément d’ajournement.",
     source:
       "Sources : LAVS art. 21, 34, 34ter, 35, 39, 40 et 40a, RAVS art. 55ter et 56bis, mémentos 3.01 et 3.04 de l’AVS/AI. Montants : état {{year}}.",
   },

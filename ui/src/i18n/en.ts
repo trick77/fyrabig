@@ -404,7 +404,9 @@ export const en = {
     noteTransition:
       "The pension supplement for women born from 1961 to 1969 comes on top of the pension and is not subject to the ceiling. It is not included in the figures here.",
     noteRates:
-      "The reduction and supplement rates are those in force today. The Federal Council reviews them at least every ten years.",
+      "The reduction and supplement rates are those in force today. The Federal Council reviews them at least every ten years and can set them anew: for someone who only draws in some years’ time, other rates may apply.",
+    aboveMaximum:
+      "That is more than the highest retirement pension, {{max}} per month (as of {{year}}). Meant is one person’s pension, without a supplement for deferring.",
     source:
       "Sources: AHVG art. 21, 34, 34ter, 35, 39, 40 and 40a, AHVV art. 55ter and 56bis, AHV/IV leaflets 3.01 and 3.04. Amounts as of {{year}}.",
   },

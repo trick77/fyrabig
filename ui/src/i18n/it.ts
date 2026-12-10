@@ -405,7 +405,9 @@ export const it = {
     noteTransition:
       "Il supplemento di rendita per le donne nate dal 1961 al 1969 si aggiunge alla rendita e non è soggetto alla limitazione. Non è compreso nelle cifre indicate qui.",
     noteRates:
-      "Le aliquote di riduzione e di aumento sono quelle oggi in vigore. Il Consiglio federale le riesamina almeno ogni dieci anni.",
+      "Le aliquote di riduzione e di aumento sono quelle oggi in vigore. Il Consiglio federale le riesamina almeno ogni dieci anni e può fissarle di nuovo: per chi percepisce la rendita solo fra alcuni anni possono valere altre aliquote.",
+    aboveMaximum:
+      "È più della rendita di vecchiaia massima, {{max}} al mese (stato {{year}}). Si intende la rendita di una sola persona, senza supplemento per il rinvio.",
     source:
       "Fonti: LAVS art. 21, 34, 34ter, 35, 39, 40 e 40a, OAVS art. 55ter e 56bis, promemoria 3.01 e 3.04 dell’AVS/AI. Importi: stato {{year}}.",
   },

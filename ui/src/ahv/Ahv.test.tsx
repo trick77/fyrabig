@@ -150,6 +150,23 @@ describe("AHV earlier or later", () => {
     expect(server.forecasted).toBe(4);
   });
 
+  it("says when a pension is above what one person can have", async () => {
+    await open({
+      ...COUPLE,
+      ahv: {
+        me: { pension: 3780, early: 24, late: 60 },
+        partner: { pension: 2520, early: 24, late: 60 },
+      },
+    });
+    const jan = within(screen.getByRole("group", { name: "Jan" }));
+    expect(
+      await jan.findByText(/über der höchsten Altersrente von CHF 2.520/),
+    ).toBeVisible();
+    // The highest one itself is fine.
+    const maria = within(screen.getByRole("group", { name: "Maria" }));
+    expect(maria.queryByText(/über der höchsten Altersrente/)).toBeNull();
+  });
+
   it("refuses months outside the span the law allows", async () => {
     const server = await open();
     const jan = within(screen.getByRole("group", { name: "Jan" }));

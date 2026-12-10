@@ -409,7 +409,9 @@ export const de = {
     noteTransition:
       "Der Rentenzuschlag für Frauen der Jahrgänge 1961 bis 1969 kommt zur Rente dazu und wird nicht plafoniert. Er ist in den Zahlen hier nicht enthalten.",
     noteRates:
-      "Kürzungs- und Zuschlagssätze sind die heute gültigen. Der Bundesrat überprüft sie mindestens alle zehn Jahre.",
+      "Kürzungs- und Zuschlagssätze sind die heute gültigen. Der Bundesrat überprüft sie mindestens alle zehn Jahre und kann sie neu festlegen: Wer erst in einigen Jahren bezieht, für den können andere Sätze gelten.",
+    aboveMaximum:
+      "Das liegt über der höchsten Altersrente von {{max}} pro Monat (Stand {{year}}). Gemeint ist die Rente einer Person, ohne Zuschlag für einen Aufschub.",
     source:
       "Quellen: AHVG Art. 21, 34, 34ter, 35, 39, 40 und 40a, AHVV Art. 55ter und 56bis, Merkblätter 3.01 und 3.04 der AHV/IV. Beträge Stand {{year}}.",
   },
