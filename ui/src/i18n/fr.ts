@@ -432,8 +432,11 @@ export const fr = {
     fixed:
       "Percevoir plus tôt ou plus tard n’est pas calculé pour cette année de naissance, voir la page AVS.",
     span: "de {{from}} à {{until}}",
-    past: "passé",
-    since: "possible depuis",
+    state: {
+      over: "passé",
+      since: "possible depuis lors",
+      reached: "atteint",
+    },
     open: "Sans date",
     unknown:
       "Il faut pour cela la date de naissance et le sexe indiqués dans l’entretien.",
@@ -446,7 +449,7 @@ export const fr = {
       },
       ahv_register: {
         title: "Demander la rente AVS",
-        text: "Dépose la demande (formulaire 318.370) auprès de la caisse de compensation environ trois à quatre mois avant le début de la rente. Il lui faut du temps pour réunir les documents et calculer la rente.",
+        text: "Dépose la demande (formulaire 318.370) auprès de la caisse de compensation : environ trois à quatre mois avant d’atteindre l’âge de référence, en cas d’anticipation avant le début de rente souhaité. Il lui faut du temps pour réunir les documents et calculer la rente.",
         source: "Mémento 3.01 ch. 8, mémento 3.04 ch. 6",
       },
       ahv_apply: {
@@ -460,8 +463,8 @@ export const fr = {
         source: "LAVS art. 39 et 40",
       },
       ahv_contributions: {
-        title: "Cotisations AVS jusqu’à la fin de ce mois",
-        text: "Même avec une rente anticipée, tu restes tenu de cotiser. Qui ne travaille plus paie le cas échéant des cotisations comme personne sans activité lucrative, jusqu’à la fin du mois où il atteint l’âge de référence.",
+        title: "Cotisations AVS sans activité jusqu’à la fin de ce mois",
+        text: "Qui cesse de travailler avant l’âge de référence paie le cas échéant des cotisations comme personne sans activité lucrative, jusqu’à la fin du mois où il atteint l’âge de référence. Cela vaut aussi avec une rente anticipée.",
         source: "LAVS art. 3, mémento 3.04 ch. 8",
       },
       ahv_reference: {

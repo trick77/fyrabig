@@ -427,8 +427,11 @@ export const it = {
     fixed:
       "Per questo anno di nascita la riscossione prima o dopo non è calcolata, vedi la pagina AVS.",
     span: "da {{from}} a {{until}}",
-    past: "passato",
-    since: "possibile da allora",
+    state: {
+      over: "passato",
+      since: "possibile da allora",
+      reached: "raggiunto",
+    },
     open: "Senza data",
     unknown:
       "Per questo servono la data di nascita e il sesso indicati nel colloquio.",
@@ -441,7 +444,7 @@ export const it = {
       },
       ahv_register: {
         title: "Richiedere la rendita AVS",
-        text: "Presenta la richiesta (modulo 318.370) alla cassa di compensazione circa tre o quattro mesi prima dell’inizio della rendita. Le serve tempo per procurarsi i documenti e calcolare la rendita.",
+        text: "Presenta la richiesta (modulo 318.370) alla cassa di compensazione: circa tre o quattro mesi prima di raggiungere l’età di riferimento, in caso di anticipazione prima dell’inizio desiderato della rendita. Le serve tempo per procurarsi i documenti e calcolare la rendita.",
         source: "Promemoria 3.01 n. 8, promemoria 3.04 n. 6",
       },
       ahv_apply: {
@@ -455,8 +458,8 @@ export const it = {
         source: "LAVS art. 39 e 40",
       },
       ahv_contributions: {
-        title: "Contributi AVS fino alla fine di questo mese",
-        text: "Anche con la rendita anticipata resti soggetto all’obbligo contributivo. Chi non lavora più paga eventualmente i contributi come persona senza attività lucrativa, fino alla fine del mese in cui raggiunge l’età di riferimento.",
+        title: "Contributi AVS senza attività fino alla fine di questo mese",
+        text: "Chi smette di lavorare prima dell’età di riferimento paga eventualmente i contributi come persona senza attività lucrativa, fino alla fine del mese in cui raggiunge l’età di riferimento. Vale anche con la rendita anticipata.",
         source: "LAVS art. 3, promemoria 3.04 n. 8",
       },
       ahv_reference: {

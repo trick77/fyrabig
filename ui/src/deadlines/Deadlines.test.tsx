@@ -20,25 +20,26 @@ const BOTH: Answer = {
     draw: "early",
     flexible: true,
     dates: [
-      { code: "fund_earliest", month: "2026-03", past: true },
+      { code: "fund_earliest", month: "2026-03", state: "since" },
       {
         code: "ahv_register",
-        month: "2031-09",
-        until: "2031-10",
-        past: false,
+        month: "2026-09",
+        until: "2026-10",
+        state: "over",
       },
-      { code: "ahv_apply", month: "2031-12", past: false },
-      { code: "ahv_start", month: "2032-01", past: false },
-      { code: "ahv_reference", month: "2033-04", past: false },
-      // A code a newer server lists and this page has no text for.
-      { code: "later_invention", month: "2034-01", past: false },
+      { code: "ahv_apply", month: "2031-12" },
+      { code: "ahv_start", month: "2032-01" },
+      // A state a newer server names and this page has no label for.
+      { code: "ahv_reference", month: "2033-04", state: "later_invention" },
+      // And a code it has no text for.
+      { code: "later_invention", month: "2034-01" },
     ],
     open: ["ahv_forecast", "fund_capital", "fund_consent", "later_invention"],
   },
   partner: {
     draw: "reference",
     flexible: false,
-    dates: [{ code: "ahv_reference", month: "2025-10", past: true }],
+    dates: [{ code: "ahv_reference", month: "2025-10", state: "reached" }],
     open: [],
   },
 };
@@ -64,13 +65,17 @@ describe("deadlines", () => {
     // Five dated ones and three without a date: the unknown code is left out.
     expect(rows).toHaveLength(8);
     expect(rows[0]).toHaveTextContent("März 2026");
-    // What opened in a month that is over is not missed.
+    // What opened in a month that is over is not missed, and not dimmed.
     expect(rows[0]).toHaveTextContent("seither möglich");
-    expect(rows[0]).not.toHaveTextContent("vorbei");
+    expect(rows[0]).not.toHaveClass("past");
     expect(rows[0]).toHaveTextContent(item("fund_earliest").title);
-    expect(rows[1]).toHaveTextContent("September 2031 bis Oktober 2031");
-    expect(rows[1]).not.toHaveTextContent("vorbei");
+    expect(rows[1]).toHaveTextContent("September 2026 bis Oktober 2026");
+    expect(rows[1]).toHaveTextContent("vorbei");
+    expect(rows[1]).toHaveClass("past");
     expect(rows[2]).toHaveTextContent("Dezember 2031");
+    expect(rows[2].querySelector("em")).toBeNull();
+    expect(rows[4].querySelector("em")).toBeNull();
+    expect(rows[4]).not.toHaveClass("past");
     expect(rows[2]).toHaveTextContent(item("ahv_apply").text);
     expect(rows[2]).toHaveTextContent(item("ahv_apply").source);
     expect(
@@ -85,7 +90,9 @@ describe("deadlines", () => {
     expect(within(maria).getAllByRole("listitem")).toHaveLength(1);
     const row = within(maria).getByRole("listitem");
     expect(row).toHaveTextContent("Oktober 2025");
-    expect(row).toHaveTextContent("vorbei");
+    // Her pension runs: reached, not missed.
+    expect(row).toHaveTextContent("erreicht");
+    expect(row).not.toHaveTextContent("vorbei");
     // Nothing to choose for her, and nothing without a date.
     expect(within(maria).queryByRole("button")).toBeNull();
     expect(within(maria).queryByText("Ohne Datum")).toBeNull();
