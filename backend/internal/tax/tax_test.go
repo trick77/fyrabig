@@ -189,6 +189,23 @@ func TestCompareWhatIsNotOnRecord(t *testing.T) {
 			t.Errorf("%s: %+v, want %+v", name, res.Plan, c.want)
 		}
 	}
+	// The church tax is in once everyone taxed has a confession, "none" being one; a partner without a pot of his
+	// own is taxed only where the couple is taxed as one.
+	for name, c := range map[string]struct {
+		in   Inputs
+		h    Household
+		want bool
+	}{
+		"chosen":           {Inputs{Municipality: zurichCity, Confession: None, Assets: assets}, Household{Canton: "ZH"}, true},
+		"not chosen":       {Inputs{Municipality: zurichCity, Assets: assets}, Household{Canton: "ZH"}, false},
+		"no municipality":  {Inputs{Confession: Reformed, Assets: assets}, Household{Canton: "ZH"}, false},
+		"partner's open":   {Inputs{Municipality: zurichCity, Confession: Reformed, Assets: assets}, Household{Canton: "ZH", Couple: true, Joint: true}, false},
+		"partner not paid": {Inputs{Municipality: zurichCity, Confession: Reformed, Assets: assets}, Household{Canton: "ZH", Couple: true}, true},
+	} {
+		if res := Compare(c.in, c.h); res.Church != c.want {
+			t.Errorf("%s: church %v, want %v", name, res.Church, c.want)
+		}
+	}
 	// Nothing entered: no variants, and still what is on record.
 	res := Compare(Inputs{}, Household{Canton: "BE"})
 	if res.Plan != nil || res.Together != nil || res.Cantonal || res.Editions != (Editions{Federal: 2027}) {

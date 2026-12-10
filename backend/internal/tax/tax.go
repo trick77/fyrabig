@@ -113,6 +113,9 @@ type Result struct {
 	// set when the municipality's and the churches' multipliers went in too.
 	Cantonal  bool `json:"cantonal"`
 	Municipal bool `json:"municipal"`
+	// Church is set when the church tax is in for everyone taxed: the multipliers, and a confession chosen for each.
+	// Without one that person's share of it is missing.
+	Church bool `json:"church"`
 	// Varies is set for a municipality whose parts levy differently (Multipliers.Varies).
 	Varies   bool     `json:"varies,omitempty"`
 	Editions Editions `json:"editions"`
@@ -199,6 +202,12 @@ func Compare(in Inputs, h Household) Result {
 	}
 	if len(units) == 0 {
 		return res
+	}
+	res.Church = res.Municipal
+	for _, u := range units {
+		if slices.Contains(u.confessions, "") {
+			res.Church = false
+		}
 	}
 	res.Editions.Federal = edition(federalTariffs, last)
 	if cantonal {

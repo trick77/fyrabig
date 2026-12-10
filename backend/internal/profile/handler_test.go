@@ -379,7 +379,7 @@ func get(h http.Handler, path string) *httptest.ResponseRecorder {
 func TestTaxes(t *testing.T) {
 	h, _ := rig(t)
 	// Nothing entered: no variants, and what the result would be worked out with.
-	if got := strings.TrimSpace(get(h, "/api/taxes").Body.String()); got != `{"revision":0,"cantonal":false,"municipal":false,"editions":{"federal":2027}}` {
+	if got := strings.TrimSpace(get(h, "/api/taxes").Body.String()); got != `{"revision":0,"cantonal":false,"municipal":false,"church":false,"editions":{"federal":2027}}` {
 		t.Fatalf("body=%s", got)
 	}
 	assets := `"assets":[{"id":1,"owner":"me","kind":"pk","amount":500000,"year":2030},
