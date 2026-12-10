@@ -47,6 +47,7 @@ const WORKED: Answer = {
   together: sum([year(2029, 600_000, 12_500)]),
   cantonal: true,
   municipal: true,
+  church: true,
   editions: { federal: 2027, canton: 2026, multipliers: 2026 },
 };
 const ENTERED: TaxInputs = {
@@ -353,6 +354,7 @@ describe("taxes", () => {
       ]),
       cantonal: false,
       municipal: false,
+      church: false,
       editions: { federal: 2027 },
     };
     federal.together = federal.plan;
@@ -383,6 +385,72 @@ describe("taxes", () => {
       expect(way("Dein Plan").getAllByText("noch offen")).toHaveLength(2),
     );
     expect(screen.queryByText(/noch nicht hinterlegt/)).toBeNull();
+    // With the municipality but a confession missing, the church tax alone.
+    server.taxes = { ...WORKED, church: false };
+    fireEvent.change(screen.getByLabelText("Konfession von Jan"), {
+      target: { value: "" },
+    });
+    expect(
+      await screen.findByText(/Solange eine Konfession fehlt/),
+    ).toBeVisible();
+    const first = within(
+      way("Dein Plan").getByRole("region", { name: "2029" }),
+    );
+    expect(first.getAllByText("noch offen")).toHaveLength(1);
+    expect(first.getByText("CHF 1'080")).toBeVisible();
+  });
+
+  it("lists the municipalities by name and drops one that is not among them", async () => {
+    const server = fakeServer({
+      ...ZURICH,
+      tax: { ...ENTERED, municipality: 351 },
+    });
+    server.municipalities = {
+      ZH: [
+        { number: 198, name: "Uster" },
+        { number: 261, name: "Zürich" },
+        { number: 295, name: "Horgen" },
+        { number: 9, name: "Äugst" },
+      ],
+    };
+    history.replaceState(null, "", "/taxes");
+    render(<App />);
+    const place = await screen.findByLabelText("Wohngemeinde");
+    // Still loading, the stored one stands; Bern is none of Zurich's.
+    await within(place).findByRole("option", { name: "Uster" });
+    expect(place).toHaveValue("");
+    expect(
+      within(place)
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toEqual(["Bitte wählen", "Äugst", "Horgen", "Uster", "Zürich"]);
+  });
+
+  it("puts a name back that could not be stored", async () => {
+    const server = await open({ ...ZURICH, tax: ENTERED });
+    const label = group("Jan").getAllByLabelText("Bezeichnung (freiwillig)")[1];
+    expect(label).toHaveValue("Bank");
+    server.fail = 500;
+    fireEvent.change(label, { target: { value: "Versicherung" } });
+    fireEvent.blur(label);
+    await waitFor(() => expect(label).toHaveValue("Bank"));
+  });
+
+  it("takes no more pots than the server stores", async () => {
+    const assets = Array.from({ length: 30 }, (_, n) => ({
+      id: n + 1,
+      owner: "me" as const,
+      kind: "3a" as const,
+      amount: 1000,
+      year: 2030,
+    }));
+    await open({ ...ZURICH, tax: { assets } });
+    expect(
+      group("Jan").getByRole("button", { name: "Guthaben hinzufügen" }),
+    ).toBeDisabled();
+    expect(
+      group("Maria").getByRole("button", { name: "Guthaben hinzufügen" }),
+    ).toBeDisabled();
   });
 
   it("plans one person without names, taxed alone", async () => {

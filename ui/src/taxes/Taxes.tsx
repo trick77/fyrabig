@@ -18,6 +18,7 @@ import {
   type Year,
   CONFESSIONS,
   KINDS,
+  MAX_ASSETS,
   MAX_LABEL,
   NO_INPUTS,
   YEAR,
@@ -75,23 +76,32 @@ export function Taxes({ profile, onChange, onNewer }: Props) {
     onChange((s) => ({ ...s, assets: s.assets.filter((x) => x.id !== id) }));
   const hasFund = (s: TaxInputs, who: Owner) =>
     s.assets.some((x) => x.owner === who && x.kind === "pk");
+  // The server stores no more pots than this.
+  const full = (s: TaxInputs) => s.assets.length >= MAX_ASSETS;
   const add = (who: Owner) =>
     onChange((s) =>
-      added(s, {
-        owner: who,
-        // Most have one pension fund, and then pots of the third pillar.
-        kind: hasFund(s, who) ? "3a" : "pk",
-        amount: 0,
-        year: 0,
-      }),
+      full(s)
+        ? s
+        : added(s, {
+            owner: who,
+            // Most have one pension fund, and then pots of the third pillar.
+            kind: hasFund(s, who) ? "3a" : "pk",
+            amount: 0,
+            year: 0,
+          }),
     );
   // Once: a second click finds the pension fund's pot there.
   const takeOver = (who: Owner, amount: number) =>
     onChange((s) =>
-      hasFund(s, who)
+      hasFund(s, who) || full(s)
         ? s
         : added(s, { owner: who, kind: "pk", amount, year: 0 }),
     );
+  // By name, as the household looks for its own: the directory comes by
+  // number.
+  const listed = [...(directory?.municipalities ?? [])].sort((x, y) =>
+    x.name.localeCompare(y.name, loc),
+  );
 
   return (
     <main className="overview pension taxes">
@@ -108,7 +118,8 @@ export function Taxes({ profile, onChange, onNewer }: Props) {
           label={t("taxes.municipality")}
           value={inputs.municipality ? String(inputs.municipality) : ""}
           empty={t("taxes.choose")}
-          options={(directory?.municipalities ?? []).map((m) => ({
+          loading={!directory}
+          options={listed.map((m) => ({
             value: String(m.number),
             text: m.name,
           }))}
@@ -171,10 +182,14 @@ export function Taxes({ profile, onChange, onNewer }: Props) {
                 />
               ))}
               <p className="more">
-                <button className="pick" onClick={() => void add(who)}>
+                <button
+                  className="pick"
+                  disabled={full(inputs)}
+                  onClick={() => void add(who)}
+                >
                   {t("taxes.add")}
                 </button>
-                {capital > 0 && !hasFund(inputs, who) && (
+                {capital > 0 && !hasFund(inputs, who) && !full(inputs) && (
                   <button
                     className="pick"
                     onClick={() => void takeOver(who, capital)}
@@ -206,6 +221,11 @@ export function Taxes({ profile, onChange, onNewer }: Props) {
       {current?.cantonal && !current.municipal && (
         <p className="hint" role="note">
           {t("taxes.noMunicipality")}
+        </p>
+      )}
+      {current?.plan && current.municipal && !current.church && (
+        <p className="hint" role="note">
+          {t("taxes.noConfession")}
         </p>
       )}
       <div className={pending ? "pending" : ""} aria-busy={pending}>
@@ -326,27 +346,32 @@ interface ChoiceProps {
   value: string;
   // The option that stands for nothing chosen.
   empty?: string;
+  // The options are not here yet.
+  loading?: boolean;
   options: { value: string; text: string }[];
   onChange: (value: string) => void;
 }
 
 // Choice is one of a list, stored as it is chosen.
-function Choice({ label, value, empty, options, onChange }: ChoiceProps) {
+function Choice(props: ChoiceProps) {
+  const { label, value, empty, loading, options, onChange } = props;
   const id = useId();
-  // A stored value the list does not hold (it is still loading) stays what
-  // it is rather than reading as nothing chosen.
+  // A stored value stays what it is while the list is loading, rather than
+  // reading as nothing chosen. One the loaded list does not hold (the
+  // municipality of a canton left since) is nothing chosen.
   const known = !value || options.some((o) => o.value === value);
+  const waiting = !known && !!loading;
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
       <span className="in">
         <select
           id={id}
-          value={value}
+          value={known || waiting ? value : ""}
           onChange={(e) => onChange(e.target.value)}
         >
           {empty !== undefined && <option value="">{empty}</option>}
-          {!known && <option value={value}>…</option>}
+          {waiting && <option value={value}>…</option>}
           {options.map((o) => (
             <option key={o.value} value={o.value}>
               {o.text}
@@ -361,7 +386,8 @@ function Choice({ label, value, empty, options, onChange }: ChoiceProps) {
 interface TextProps {
   label: string;
   shown: string;
-  onCommit: (text: string) => void;
+  // False when it was not stored.
+  onCommit: (text: string) => Promise<boolean>;
 }
 
 // Text is a short free text, stored when the field is left or Enter is
@@ -376,8 +402,14 @@ function Text({ label, shown, onCommit }: TextProps) {
   }
   const commit = () => {
     const next = text.trim();
-    if (next !== shown) onCommit(next);
-    else setText(shown);
+    if (next === shown) {
+      setText(shown);
+      return;
+    }
+    // Not stored: the field must not read as if it were.
+    void onCommit(next).then((ok) => {
+      if (!ok) setText(shown);
+    });
   };
   return (
     <div className="field">
@@ -425,7 +457,7 @@ function AssetForm({ name, asset, onChange, onRemove }: AssetProps) {
       <Text
         label={t("taxes.label")}
         shown={asset.label ?? ""}
-        onCommit={(label) => void onChange({ label: label || undefined })}
+        onCommit={(label) => onChange({ label: label || undefined })}
       />
       <Field
         label={t("taxes.amount")}
@@ -497,7 +529,7 @@ function Lines({ title, of, result, sum }: LinesProps) {
         <dt>{t("taxes.municipal")}</dt>
         <dd>{local(of.municipality)}</dd>
         <dt>{t("taxes.church")}</dt>
-        <dd>{local(of.church)}</dd>
+        <dd>{result.church ? francs(loc, of.church) : t("taxes.open")}</dd>
         <dt className="total">{t("taxes.total")}</dt>
         <dd className="total">{francs(loc, of.total)}</dd>
       </dl>

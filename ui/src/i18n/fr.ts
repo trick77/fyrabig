@@ -558,6 +558,8 @@ export const fr = {
       "Le barème du canton de {{canton}} n’est pas encore enregistré. Seul l’impôt fédéral est calculé pour l’instant ; canton, commune et Église s’y ajoutent et forment en général la plus grande part.",
     noMunicipality:
       "Sans commune de domicile, les impôts de la commune et de l’Église manquent dans les totaux.",
+    noConfession:
+      "Tant qu’une confession manque, l’impôt ecclésiastique n’est pas complet dans les totaux.",
     notes: "Bon à savoir",
     noteYear:
       "Tous les retraits en capital de la même année sont additionnés et imposés ensemble. Plus la somme est élevée, plus le taux l’est.",

@@ -70,6 +70,9 @@ export interface Taxes {
   // multipliers: without them those taxes are not in the sums.
   cantonal: boolean;
   municipal: boolean;
+  // Whether the church tax is in for everyone taxed: it needs the
+  // multipliers and each one's confession.
+  church: boolean;
   // Parts of the municipality levy differently; the first is worked out.
   varies?: boolean;
   // The tax years the figures are of.
@@ -90,3 +93,4 @@ export interface Directory {
 // The server's bounds (backend/internal/profile): typing errors, not law.
 export const YEAR = { min: 2000, max: 2100 };
 export const MAX_LABEL = 80;
+export const MAX_ASSETS = 30;
