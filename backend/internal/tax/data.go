@@ -52,14 +52,31 @@ type Municipality struct {
 	canton string
 }
 
-// Multipliers is what one municipality levies in one tax year, in percent of the canton's simple tax: its own
-// multiplier, and each church's by confession.
+// Multipliers is what one municipality levies in one tax year, in hundredths of a percent of the canton's simple
+// tax: its own multiplier, and each church's by confession. Hundredths, because some cantons set them that finely
+// (Bern's parishes: 0.1871 of the simple tax; the city of Geneva: 45.49 centimes).
 type Multipliers struct {
 	Municipality int64
 	Church       map[string]int64
-	// Varies is set where parts of the municipality (school or parish) levy differently: the figures are those of
-	// the first part the source lists.
+	// Varies is set where parts of the municipality (school, parish or a fraction of the commune) levy differently:
+	// the figures are those of the first part the source lists.
 	Varies bool
+}
+
+// times is a simple tax, in Rappen, times a multiplier in hundredths of a percent.
+func times(simple, multiplier int64) int64 {
+	return simple * multiplier / 10_000
+}
+
+// churches is the church tax on a simple tax: each confession of the people taxed as one levies on its share, a
+// married couple's two on one half each (Zurich StG § 202, Bern KStG Art. 5 para. 2, St. Gallen StV Art. 2 para. 1;
+// Aargau StG § 154 para. 3 counts the heads of the family, which for a couple alone is the same).
+func churches(simple int64, m *Multipliers, confessions []string) int64 {
+	var tax int64
+	for _, c := range confessions {
+		tax += times(simple, m.Church[c]) / int64(len(confessions))
+	}
+	return tax
 }
 
 // The confessions a church tax is known for. None is everyone else: no church tax.
@@ -120,17 +137,21 @@ func Municipalities(canton string) []Municipality {
 	return directory().byCanton[canton]
 }
 
-// zurichRates is the multipliers of Zurich's municipalities and parishes and the tax year they hold for:
-// Statistisches Amt des Kantons Zürich, "Steuerfüsse der Zürcher Gemeinden", time series since 2012.
-var zurichRates = sync.OnceValue(func() struct {
+// rates is the multipliers of one canton's municipalities and parishes and the tax year they hold for.
+type rates struct {
 	year     int
 	byNumber map[int]*Multipliers
-} {
-	name, year := only("zh_")
-	out := struct {
-		year     int
-		byNumber map[int]*Multipliers
-	}{int(number(name, year)), map[int]*Multipliers{}}
+}
+
+// multipliersOf reads a canton's embedded file once: "number,municipality,reformed,catholic,christ_catholic,varies".
+// Where each comes from stands with the canton's code and in cmd/taxdata.
+func multipliersOf(prefix string) func() rates {
+	return sync.OnceValue(func() rates { return readRates(prefix) })
+}
+
+func readRates(prefix string) rates {
+	name, year := only(prefix)
+	out := rates{int(number(name, year)), map[int]*Multipliers{}}
 	for _, row := range records(name) {
 		out.byNumber[int(number(name, row[0]))] = &Multipliers{
 			Municipality: number(name, row[1]),
@@ -143,4 +164,4 @@ var zurichRates = sync.OnceValue(func() struct {
 		}
 	}
 	return out
-})
+}

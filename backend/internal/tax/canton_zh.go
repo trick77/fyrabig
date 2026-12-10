@@ -75,10 +75,10 @@ func zurich(amount int64, married bool, year int, m *Multipliers, confessions []
 	if m == nil {
 		return canton, 0, 0
 	}
-	municipality = simple * m.Municipality / 100
 	// StG § 202: of a married couple each confession levies its church tax on one half.
-	for _, c := range confessions {
-		church += simple * m.Church[c] / 100 / int64(len(confessions))
-	}
-	return canton, municipality, church
+	return canton, times(simple, m.Municipality), churches(simple, m, confessions)
 }
+
+// zurichRates is the multipliers of Zurich's municipalities and parishes: Statistisches Amt des Kantons Zürich,
+// "Steuerfüsse der Zürcher Gemeinden", time series since 2012.
+var zurichRates = multipliersOf("zh_")
