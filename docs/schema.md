@@ -2,33 +2,61 @@
 
 # Database schema
 
-1 table; the diagram is at the end. Go types are the `model.go` structs whose rows they hold.
+2 tables; the diagram is at the end. Go types are the `model.go` structs whose rows they hold.
+
+## account
+
+Go types:
+
+- `store.AccountRow` (internal/store): AccountRow is who may sign in: one partner of a household. Email is the sign-in name, lower-cased; PasswordHash and RecoveryHash are bcrypt; SessionEpoch is the count a session cookie must carry to be valid.
+
+| Column | Type | Null | Default | PK |
+| --- | --- | --- | --- | --- |
+| `id` | INTEGER | no |  | 1 |
+| `email` | TEXT | no |  |  |
+| `password_hash` | TEXT | no |  |  |
+| `recovery_hash` | TEXT | no |  |  |
+| `session_epoch` | INTEGER | no | `0` |  |
+| `created_at` | TEXT | no |  |  |
+
+Indexes:
+
+- `sqlite_autoindex_account_1` (`email`) unique
 
 ## profile
 
 Go types:
 
-- `store.ProfileRow` (internal/store): ProfileRow is the household's profile as stored: the JSON document internal/profile validates before it is written, how many times it was saved, and when last (RFC 3339, UTC).
+- `store.ProfileRow` (internal/store): ProfileRow is an account's profile as stored: the JSON document internal/profile validates before it is written, how many times it was saved, and when last (RFC 3339, UTC).
 
 | Column | Type | Null | Default | PK |
 | --- | --- | --- | --- | --- |
-| `id` | INTEGER | no |  | 1 |
+| `account_id` | INTEGER | no |  | 1 |
 | `doc` | TEXT | no |  |  |
 | `revision` | INTEGER | no |  |  |
 | `updated_at` | TEXT | no |  |  |
 
-Checks:
+Foreign keys:
 
-- `CHECK (id = 1)`
+- `account_id` → `account` (`id`), on delete CASCADE
 
 ## Diagram
 
 ```mermaid
 erDiagram
-    profile {
+    account {
         INTEGER id PK
+        TEXT email
+        TEXT password_hash
+        TEXT recovery_hash
+        INTEGER session_epoch
+        TEXT created_at
+    }
+    profile {
+        INTEGER account_id PK, FK
         TEXT doc
         INTEGER revision
         TEXT updated_at
     }
+    profile |o--|| account : "account_id"
 ```

@@ -75,10 +75,10 @@ func dsn(path string) string {
 	return sqlitex.DSN(path, "_pragma=temp_store(memory)", "_txlock=immediate")
 }
 
-// Profile returns the stored profile; ok is false when none was saved yet. One started over is stored: EmptyDoc at
-// the revision that followed.
-func (s *Store) Profile(ctx context.Context) (row ProfileRow, ok bool, err error) {
-	err = s.DB.QueryRowContext(ctx, `SELECT doc, revision, updated_at FROM profile WHERE id = 1`).
+// Profile returns the account's stored profile; ok is false when none was saved yet. One started over is stored:
+// EmptyDoc at the revision that followed.
+func (s *Store) Profile(ctx context.Context, account int64) (row ProfileRow, ok bool, err error) {
+	err = s.DB.QueryRowContext(ctx, `SELECT doc, revision, updated_at FROM profile WHERE account_id = ?`, account).
 		Scan(&row.Doc, &row.Revision, &row.UpdatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return ProfileRow{}, false, nil
@@ -86,9 +86,9 @@ func (s *Store) Profile(ctx context.Context) (row ProfileRow, ok bool, err error
 	return row, err == nil, err
 }
 
-// SaveProfile stores doc as the profile if the one there is still at revision from (0: none stored), and returns the
-// new revision. ok is false when it is not: someone else saved in between, and nothing was written.
-func (s *Store) SaveProfile(ctx context.Context, doc string, from int64, now time.Time) (rev int64, ok bool, err error) {
+// SaveProfile stores doc as the account's profile if the one there is still at revision from (0: none stored), and
+// returns the new revision. ok is false when it is not: someone else saved in between, and nothing was written.
+func (s *Store) SaveProfile(ctx context.Context, account int64, doc string, from int64, now time.Time) (rev int64, ok bool, err error) {
 	// The transaction takes the write lock at BEGIN (_txlock=immediate): no other save gets between the check and
 	// the write.
 	tx, err := s.DB.BeginTx(ctx, nil)
@@ -97,7 +97,7 @@ func (s *Store) SaveProfile(ctx context.Context, doc string, from int64, now tim
 	}
 	defer func() { _ = tx.Rollback() }()
 	var stored int64
-	err = tx.QueryRowContext(ctx, `SELECT revision FROM profile WHERE id = 1`).Scan(&stored)
+	err = tx.QueryRowContext(ctx, `SELECT revision FROM profile WHERE account_id = ?`, account).Scan(&stored)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return 0, false, err
 	}
@@ -105,9 +105,9 @@ func (s *Store) SaveProfile(ctx context.Context, doc string, from int64, now tim
 		return 0, false, nil
 	}
 	rev = stored + 1
-	if _, err = tx.ExecContext(ctx, `INSERT INTO profile (id, doc, revision, updated_at) VALUES (1, ?, ?, ?)
-		ON CONFLICT (id) DO UPDATE SET doc = excluded.doc, revision = excluded.revision,
-			updated_at = excluded.updated_at`, doc, rev, now.UTC().Format(time.RFC3339)); err != nil {
+	if _, err = tx.ExecContext(ctx, `INSERT INTO profile (account_id, doc, revision, updated_at) VALUES (?, ?, ?, ?)
+		ON CONFLICT (account_id) DO UPDATE SET doc = excluded.doc, revision = excluded.revision,
+			updated_at = excluded.updated_at`, account, doc, rev, stamp(now)); err != nil {
 		return 0, false, err
 	}
 	return rev, true, tx.Commit()
@@ -116,12 +116,12 @@ func (s *Store) SaveProfile(ctx context.Context, doc string, from int64, now tim
 // EmptyDoc is the document of a profile started over.
 const EmptyDoc = `{}`
 
-// DeleteProfile empties the profile and returns its new revision, 0 when none was stored. The row stays and its
-// revision goes on counting: starting again at 0 would climb back to a number a browser with a copy from before
-// still holds, and its save would then pass for current.
-func (s *Store) DeleteProfile(ctx context.Context, now time.Time) (rev int64, err error) {
+// DeleteProfile empties the account's profile and returns its new revision, 0 when none was stored. The row stays
+// and its revision goes on counting: starting again at 0 would climb back to a number a browser with a copy from
+// before still holds, and its save would then pass for current.
+func (s *Store) DeleteProfile(ctx context.Context, account int64, now time.Time) (rev int64, err error) {
 	err = s.DB.QueryRowContext(ctx, `UPDATE profile SET doc = ?, revision = revision + 1, updated_at = ?
-		WHERE id = 1 RETURNING revision`, EmptyDoc, now.UTC().Format(time.RFC3339)).Scan(&rev)
+		WHERE account_id = ? RETURNING revision`, EmptyDoc, stamp(now), account).Scan(&rev)
 	if errors.Is(err, sql.ErrNoRows) {
 		return 0, nil
 	}
