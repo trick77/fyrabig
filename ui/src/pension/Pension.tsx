@@ -1,11 +1,12 @@
 import type { TFunction } from "i18next";
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api";
+import { Field } from "../common/Field";
+import { useResult } from "../common/useResult";
 import { type Profile, joint, paired } from "../entry/questions";
 import { locale } from "../i18n";
 import {
-  type Comparison,
   type PensionInputs,
   type PersonResult,
   type Statement,
@@ -64,37 +65,11 @@ export function Pension({ profile, onChange, onNewer }: Props) {
   const people: Who[] = paired(a) ? ["me", "partner"] : ["me"];
   const name = (who: Who) => (who === "me" ? a.name : a.partnerName) ?? "";
 
-  const [comparison, setComparison] = useState<Comparison | null>(null);
-  const [attempt, setAttempt] = useState(0);
-  // Worked out anew for every stored state, and on "try again"; a failure
-  // belongs to the load it happened in.
-  const revision = profile.revision;
-  const load = `${revision}-${attempt}`;
-  const [failedLoad, setFailedLoad] = useState("");
-  const failed = failedLoad === load;
-  useEffect(() => {
-    let gone = false;
-    api
-      .comparison()
-      .then((c) => {
-        if (gone) return;
-        setComparison(c);
-        // Another browser saved: its figures are not the ones shown here.
-        if (c.revision > revision) onNewer();
-      })
-      .catch(() => {
-        if (!gone) setFailedLoad(load);
-      });
-    return () => {
-      gone = true;
-    };
-  }, [revision, load, onNewer]);
-  // The comparison of an older state stays, dimmed, while the new one is on
-  // its way: the page does not jump with every figure. Once that failed, it
-  // says nothing about the figures shown and goes.
-  const stale = comparison?.revision !== revision;
-  const current = stale && failed ? null : comparison;
-  const pending = stale && !failed;
+  const { current, pending, failed, retry } = useResult(
+    api.comparison,
+    profile.revision,
+    onNewer,
+  );
 
   const setStatement = (who: Who, s: Partial<Statement>) =>
     onChange({ [who]: s });
@@ -126,9 +101,7 @@ export function Pension({ profile, onChange, onNewer }: Props) {
       {failed && (
         <div className="hint" role="alert">
           {t("pension.failed")}{" "}
-          <button onClick={() => setAttempt((n) => n + 1)}>
-            {t("status.retry")}
-          </button>
+          <button onClick={retry}>{t("status.retry")}</button>
         </div>
       )}
       {!failed && current && !current.me && !current.partner && (
@@ -164,102 +137,6 @@ export function Pension({ profile, onChange, onNewer }: Props) {
       </ul>
       <p className="hint">{t("pension.source")}</p>
     </main>
-  );
-}
-
-interface FieldProps {
-  label: string;
-  // The stored value as the field shows it.
-  shown: string;
-  // parse answers the value to store, or null when the text is none.
-  parse: (text: string) => number | null;
-  invalid: string;
-  // False when the value was not stored.
-  onCommit: (n: number) => Promise<boolean>;
-  suffix?: string;
-  // Another figure the check depends on: when it changes, a refusal made
-  // against the old one no longer stands.
-  against?: number;
-}
-
-// Field is one number, stored when the field is left or Enter is pressed.
-function Field(props: FieldProps) {
-  const { label, shown, parse, invalid, onCommit, suffix, against } = props;
-  const id = useId();
-  const [text, setText] = useState(shown);
-  const [seen, setSeen] = useState(shown);
-  const [bad, setBad] = useState(false);
-  // Typed in since it was last stored: what is being typed stays.
-  const [dirty, setDirty] = useState(false);
-  // Saves of this field still on their way, and whether one just came back.
-  const [pending, setPending] = useState(0);
-  const [settled, setSettled] = useState(false);
-  const [checked, setChecked] = useState(against);
-  // The field follows the stored value (a save came back, stored or not, or
-  // another browser's copy arrived), but not while someone types in it and
-  // not while a save of its own is out: an earlier one coming back must not
-  // put its figure over the later one. A save that failed thus leaves the
-  // field showing what is stored, not a figure that only looks entered.
-  if (shown !== seen || settled) {
-    setSeen(shown);
-    setSettled(false);
-    if (!dirty && pending === 0) {
-      setText(shown);
-      setBad(false);
-    }
-  }
-  if (against !== checked) {
-    setChecked(against);
-    if (bad) {
-      setBad(false);
-      setDirty(false);
-      setText(shown);
-    }
-  }
-  const commit = () => {
-    const n = parse(text);
-    setBad(n === null);
-    if (n === null) return;
-    setDirty(false);
-    // Nothing to store, unless a save is out that this one has to follow.
-    if (parse(shown) === n && pending === 0) {
-      setText(shown);
-      return;
-    }
-    setPending((k) => k + 1);
-    void onCommit(n).then(() => {
-      setPending((k) => k - 1);
-      setSettled(true);
-    });
-  };
-  return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      <span className="in">
-        <input
-          id={id}
-          inputMode="decimal"
-          autoComplete="off"
-          value={text}
-          aria-invalid={bad || undefined}
-          aria-describedby={bad ? `${id}-e` : undefined}
-          onChange={(e) => {
-            setText(e.target.value);
-            setDirty(true);
-          }}
-          onBlur={commit}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.nativeEvent.isComposing) commit();
-          }}
-        />
-        {suffix && <span aria-hidden="true">{suffix}</span>}
-      </span>
-      {bad && (
-        <p id={`${id}-e`} className="err" role="alert">
-          {invalid}
-        </p>
-      )}
-    </div>
   );
 }
 
