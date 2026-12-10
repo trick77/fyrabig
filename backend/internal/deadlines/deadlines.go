@@ -22,8 +22,8 @@ const (
 	// AHVEarliest is the first month the pension can be drawn early: from the completed 63rd year, two years before
 	// the reference age (AHVG Art. 40 para. 1).
 	AHVEarliest = "ahv_earliest"
-	// AHVRegister is when to hand in the registration: about three to four months before the reference age or,
-	// drawn early, before the start wanted (leaflet 3.01 no. 8, leaflet 3.04 no. 6).
+	// AHVRegister is when to hand in the registration: about three to four months before the reference age is
+	// reached or, drawn early, before the start wanted (leaflet 3.01 no. 8, leaflet 3.04 no. 6).
 	AHVRegister = "ahv_register"
 	// AHVApply is the month by whose last day the registration for drawing early has to be in: the month before the
 	// first pension. Later, the pension starts a month later; never backwards (leaflet 3.04 no. 6).
@@ -110,11 +110,21 @@ type Entry struct {
 	// Month is the month it falls in (YYYY-MM); Until is set when it is a span of months.
 	Month string `json:"month"`
 	Until string `json:"until,omitempty"`
-	// Past says the month, or the span's last one, is over.
-	Past bool `json:"past"`
+	// State says where the entry stands on the day the list is read; empty while it lies ahead.
+	State string `json:"state,omitempty"`
 
 	at int
 }
+
+// The states of an entry.
+const (
+	// Over: the month, or the span's last one, has passed; for something that opened, so has the time it was open.
+	Over = "over"
+	// Since: it opened in its month and is still open.
+	Since = "since"
+	// Reached: it began in its month, like a pension.
+	Reached = "reached"
+)
 
 // Person is one person's list.
 type Person struct {
@@ -128,7 +138,7 @@ type Person struct {
 }
 
 // List answers the person's list; nil for someone whose date of birth or sex is not known. joint says the person is
-// married or a registered partner, now is the day the list is read.
+// married or a registered partner, now is the day the list is read, in the time zone the household lives in.
 func List(s *Subject, joint bool, now time.Time) *Person {
 	if s == nil {
 		return nil
@@ -139,14 +149,40 @@ func List(s *Subject, joint bool, now time.Time) *Person {
 	}
 	today := now.Year()*12 + int(now.Month()) - 1
 	res := &Person{Draw: t.Kind, Flexible: t.Flexible, Dates: []Entry{}, Open: []string{}}
-	add := func(code string, from, until int) {
-		e := Entry{Code: code, Month: ahv.Month(from), Past: until < today, at: from}
+	add := func(code string, from, until int, state string) {
+		e := Entry{Code: code, Month: ahv.Month(from), State: state, at: from}
 		if until > from {
 			e.Until = ahv.Month(until)
 		}
 		res.Dates = append(res.Dates, e)
 	}
-	at := func(code string, m int) { add(code, m, m) }
+	// by is something to do within the months from..until: over once the last one has passed.
+	by := func(code string, from, until int) {
+		state := ""
+		if until < today {
+			state = Over
+		}
+		add(code, from, until, state)
+	}
+	// opens is something possible from month m until the month closes: over only once that has passed.
+	opens := func(code string, m, closes int) {
+		state := ""
+		switch {
+		case closes < today:
+			state = Over
+		case m <= today:
+			state = Since
+		}
+		add(code, m, m, state)
+	}
+	// begins is something that starts in month m and goes on.
+	begins := func(code string, m int) {
+		state := ""
+		if m <= today {
+			state = Reached
+		}
+		add(code, m, m, state)
+	}
 	// reached is the month the reference age is reached in: the pension starts the month after.
 	reached := t.Reference - 1
 	birth := reached - t.Age
@@ -155,48 +191,50 @@ func List(s *Subject, joint bool, now time.Time) *Person {
 		res.Open = append(res.Open, AHVForecast)
 	}
 	if t.Flexible {
-		at(AHVEarliest, t.Reference-ahv.MaxEarly)
+		// The last early pension starts the month before the reference one, registered the month before that.
+		opens(AHVEarliest, t.Reference-ahv.MaxEarly, t.Reference-2)
 	}
 	// Deferring is still open to whoever has not chosen to draw early. Entries of one month keep this order: the
 	// declaration comes before the call.
 	if t.Flexible && t.Kind != ahv.Early {
-		at(AHVDefer, reached+deferWithin)
+		by(AHVDefer, reached+deferWithin, reached+deferWithin)
 	}
 	switch t.Kind {
 	case ahv.Early:
-		add(AHVRegister, t.Start-registerFrom, t.Start-registerUntil)
-		at(AHVApply, t.Start-1)
-		at(AHVStart, t.Start)
-		at(AHVContributions, reached)
+		by(AHVRegister, t.Start-registerFrom, t.Start-registerUntil)
+		by(AHVApply, t.Start-1, t.Start-1)
+		begins(AHVStart, t.Start)
 	case ahv.Late:
-		at(AHVCall, t.Start-1)
-		at(AHVStart, t.Start)
+		by(AHVCall, t.Start-1, t.Start-1)
+		begins(AHVStart, t.Start)
 		// Deferred to the end, the start is the latest one already.
 		if latest := t.Reference + ahv.MaxLate; t.Start < latest {
-			at(AHVLatest, latest)
+			by(AHVLatest, latest, latest)
 		}
 	default:
-		add(AHVRegister, t.Start-registerFrom, t.Start-registerUntil)
+		// At the reference age the leaflet counts from the month it is reached in, not from the first pension.
+		by(AHVRegister, reached-registerFrom, reached-registerUntil)
 	}
-	at(AHVReference, t.Reference)
+	by(AHVContributions, reached, reached)
+	begins(AHVReference, t.Reference)
 
 	if s.Fund {
-		at(FundEarliest, birth+fundEarliest)
-		at(FundLatest, birth+fundLatest)
+		opens(FundEarliest, birth+fundEarliest, birth+fundLatest)
+		by(FundLatest, birth+fundLatest, birth+fundLatest)
 		res.Open = append(res.Open, FundCapital)
 		if joint {
 			res.Open = append(res.Open, FundConsent)
 		}
 	}
 	if s.Pillar3a {
-		at(Pillar3aEarliest, reached-tiedSpan)
-		at(Pillar3aDue, reached)
-		at(Pillar3aLatest, reached+tiedSpan)
+		opens(Pillar3aEarliest, reached-tiedSpan, reached+tiedSpan)
+		begins(Pillar3aDue, reached)
+		by(Pillar3aLatest, reached+tiedSpan, reached+tiedSpan)
 	}
 	if s.Vested {
-		at(VestedEarliest, reached-tiedSpan)
-		at(VestedDue, reached)
-		at(VestedLatest, reached+tiedSpan)
+		opens(VestedEarliest, reached-tiedSpan, reached+tiedSpan)
+		begins(VestedDue, reached)
+		by(VestedLatest, reached+tiedSpan, reached+tiedSpan)
 		if joint {
 			res.Open = append(res.Open, VestedConsent)
 		}
