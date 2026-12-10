@@ -9,12 +9,22 @@ interface Props {
   // To where the household stands: without a finished conversation there
   // is no menu to leave this page by.
   onBack: () => void;
+  // A new recovery code, to be shown the one time it exists in the clear.
+  onCode: (code: string) => void;
+  // Ends the account's sessions in every browser, this one's too.
+  onSignOutEverywhere: () => void;
   // The account and everything in it is gone.
   onDeleted: () => void;
 }
 
 // Account is what someone signed in can do about the sign-in itself.
-export function Account({ email, onBack, onDeleted }: Props) {
+export function Account({
+  email,
+  onBack,
+  onCode,
+  onSignOutEverywhere,
+  onDeleted,
+}: Props) {
   const { t } = useTranslation();
   const [current, setCurrent] = useState("");
   const [password, setPassword] = useState("");
@@ -23,6 +33,8 @@ export function Account({ email, onBack, onDeleted }: Props) {
   const change = useAttempt("wrong");
   const [confirm, setConfirm] = useState("");
   const remove = useAttempt("wrong");
+  const [proof, setProof] = useState("");
+  const renew = useAttempt("wrong");
 
   const submitChange = async () => {
     setChanged(false);
@@ -35,6 +47,12 @@ export function Account({ email, onBack, onDeleted }: Props) {
     setPassword("");
     setRepeat("");
   };
+  const submitRenew = () =>
+    void renew.run(null, async () => {
+      const code = await api.newCode(proof);
+      setProof("");
+      onCode(code);
+    });
   const submitRemove = () =>
     void remove.run(null, async () => {
       await api.deleteAccount(confirm);
@@ -97,6 +115,34 @@ export function Account({ email, onBack, onDeleted }: Props) {
             {t("account.manage.changed")}
           </p>
         )}
+      </section>
+
+      <section>
+        <h2>{t("account.manage.code")}</h2>
+        <p>{t("account.manage.codeText")}</p>
+        <Form
+          label={t("account.manage.code")}
+          problem={renew.problem}
+          busy={renew.busy}
+          go={t("account.manage.codeGo")}
+          onSubmit={submitRenew}
+        >
+          <Input
+            label={t("account.manage.codePassword")}
+            type="password"
+            autoComplete="current-password"
+            value={proof}
+            onChange={setProof}
+          />
+        </Form>
+      </section>
+
+      <section>
+        <h2>{t("account.manage.everywhere")}</h2>
+        <p>{t("account.manage.everywhereText")}</p>
+        <button className="go" onClick={onSignOutEverywhere}>
+          {t("account.manage.everywhereGo")}
+        </button>
       </section>
 
       <section>

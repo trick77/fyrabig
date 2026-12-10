@@ -57,6 +57,7 @@ export const de = {
       title: "Dein Wiederherstellungscode",
       renewed:
         "Dein Passwort ist geändert. Der bisherige Code gilt nicht mehr, das ist der neue.",
+      requested: "Der bisherige Code gilt nicht mehr, das ist der neue.",
       text: "Mit diesem Code setzt du ein neues Passwort, falls du deines vergisst. Einen anderen Weg zurück in dein Konto gibt es nicht: fyrabig verschickt keine E-Mails.",
       once: "Er wird nur dieses eine Mal angezeigt. Schreib ihn auf oder leg ihn in deinem Passwortmanager ab.",
       go: "Ich habe ihn notiert",
@@ -80,6 +81,15 @@ export const de = {
       change: "Passwort ändern",
       changed:
         "Dein Passwort ist geändert. Auf anderen Geräten bist du jetzt abgemeldet.",
+      code: "Wiederherstellungscode",
+      codeText:
+        "Hast du den Code nicht mehr, erzeugst du hier einen neuen. Der bisherige gilt danach nicht mehr.",
+      codePassword: "Passwort für den neuen Code",
+      codeGo: "Neuen Code erzeugen",
+      everywhere: "Überall abmelden",
+      everywhereText:
+        "Meldet dich auf allen Geräten ab, auch auf diesem. «Abmelden» im Menü gilt nur für diesen Browser.",
+      everywhereGo: "Auf allen Geräten abmelden",
       remove: "Konto löschen",
       removeText:
         "Löscht dein Konto und alle Angaben darin. Das lässt sich nicht rückgängig machen.",

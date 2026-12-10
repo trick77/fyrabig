@@ -60,6 +60,7 @@ export const en = {
       title: "Your recovery code",
       renewed:
         "Your password is changed. The previous code no longer works, this is the new one.",
+      requested: "The previous code no longer works, this is the new one.",
       text: "With this code you set a new password if you forget yours. There is no other way back into your account: fyrabig sends no emails.",
       once: "It is shown this one time only. Write it down or keep it in your password manager.",
       go: "I have noted it",
@@ -83,6 +84,15 @@ export const en = {
       change: "Change password",
       changed:
         "Your password is changed. You are now signed out on other devices.",
+      code: "Recovery code",
+      codeText:
+        "If you no longer have the code, create a new one here. The previous one stops working.",
+      codePassword: "Password for the new code",
+      codeGo: "Create a new code",
+      everywhere: "Sign out everywhere",
+      everywhereText:
+        "Signs you out on every device, this one too. “Sign out” in the menu only covers this browser.",
+      everywhereGo: "Sign out on all devices",
       remove: "Delete account",
       removeText:
         "Deletes your account and everything in it. This cannot be undone.",

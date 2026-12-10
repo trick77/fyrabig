@@ -35,6 +35,8 @@ export interface FakeServer {
   // its session: without it everything but the sign-in answers 401.
   account: { email: string; password: string; code: string } | null;
   signedIn: boolean;
+  // Whether the account's sessions were ended in every browser.
+  everywhere: boolean;
   // Whether someone without an account may open one.
   registration: boolean;
   // Answer the tries at a password or code with 429.
@@ -61,6 +63,7 @@ export function fakeServer(start: Profile = EMPTY, guest = false): FakeServer {
   const server: FakeServer = {
     account: guest ? null : { ...JAN },
     signedIn: !guest,
+    everywhere: false,
     registration: true,
     throttled: false,
     keeps: true,
@@ -130,6 +133,16 @@ export function fakeServer(start: Profile = EMPTY, guest = false): FakeServer {
       return Response.json({ recovery: NEXT_CODE });
     }
     if (!server.signedIn || !acc) return failed(401);
+    if (url === "/api/sessions") {
+      server.signedIn = false;
+      server.everywhere = true;
+      return none();
+    }
+    if (url === "/api/account/code") {
+      if (acc.password !== json(init).password) return failed(403);
+      acc.code = NEXT_CODE;
+      return Response.json({ recovery: NEXT_CODE });
+    }
     if (url === "/api/account/password") {
       const sent = json(init);
       if (acc.password !== sent.current) return failed(403);
