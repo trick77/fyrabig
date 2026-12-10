@@ -4,7 +4,7 @@ import { api } from "../api";
 import { useResult } from "../common/useResult";
 import { type Profile, paired } from "../entry/questions";
 import { locale } from "../i18n";
-import { type DatedEntry, type PersonDeadlines, known, opens } from "./model";
+import { type DatedEntry, type PersonDeadlines, known, stateOf } from "./model";
 
 interface Props {
   profile: Profile;
@@ -130,8 +130,10 @@ function Dated({ entry }: { entry: DatedEntry }) {
   const { t, i18n } = useTranslation();
   const loc = locale(i18n.language);
   const code = entry.code;
+  const state = stateOf(entry);
   return (
-    <li className={entry.past ? "past" : ""}>
+    // What is still possible stays as legible as what lies ahead.
+    <li className={state && state !== "since" ? "past" : ""}>
       <time dateTime={entry.month}>
         {entry.until
           ? t("deadlines.span", {
@@ -139,9 +141,7 @@ function Dated({ entry }: { entry: DatedEntry }) {
               until: monthName(loc, entry.until),
             })
           : monthName(loc, entry.month)}
-        {entry.past && (
-          <em>{t(opens(code) ? "deadlines.since" : "deadlines.past")}</em>
-        )}
+        {state && <em>{t(`deadlines.state.${state}`)}</em>}
       </time>
       <div>
         <strong>{t(`deadlines.item.${code}.title`)}</strong>

@@ -29,15 +29,13 @@ export const OPEN = [
 ] as const;
 export type Code = (typeof DATED)[number] | (typeof OPEN)[number];
 
-// What opens in its month rather than ends in it: once the month is over it
-// is possible since then, not missed.
-const OPENS: readonly string[] = [
-  "ahv_earliest",
-  "fund_earliest",
-  "3a_earliest",
-  "fz_earliest",
-];
-export const opens = (code: string): boolean => OPENS.includes(code);
+// Where an entry stands today, as the server says it: over (missed or done
+// with), possible since its month, or begun in it. None while it lies ahead.
+export const STATES = ["over", "since", "reached"] as const;
+export type State = (typeof STATES)[number];
+// A state this version has a label for.
+export const stateOf = (entry: DatedEntry): State | null =>
+  STATES.find((s) => s === entry.state) ?? null;
 
 // A code this version has a text for: a newer server may list more.
 export const known = (code: string): code is Code =>
@@ -49,7 +47,7 @@ export interface DatedEntry {
   // The month it falls in (YYYY-MM); until is there for a span of months.
   month: string;
   until?: string;
-  past: boolean;
+  state?: string;
 }
 
 export interface PersonDeadlines {

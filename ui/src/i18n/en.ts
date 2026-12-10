@@ -426,8 +426,11 @@ export const en = {
     fixed:
       "Drawing earlier or later is not worked out for this year of birth, see the AHV page.",
     span: "{{from}} to {{until}}",
-    past: "over",
-    since: "possible since",
+    state: {
+      over: "over",
+      since: "possible since then",
+      reached: "reached",
+    },
     open: "Without a date",
     unknown: "This needs the date of birth and the sex from the conversation.",
     failed: "The deadlines could not be loaded.",
@@ -439,7 +442,7 @@ export const en = {
       },
       ahv_register: {
         title: "Register for the AHV pension",
-        text: "Hand in the registration (form 318.370) to the compensation office about three to four months before the pension starts. It needs time to gather the documents and work out the pension.",
+        text: "Hand in the registration (form 318.370) to the compensation office: about three to four months before you reach the reference age, or, drawing early, before the start you want. It needs time to gather the documents and work out the pension.",
         source: "Leaflet 3.01 no. 8, leaflet 3.04 no. 6",
       },
       ahv_apply: {
@@ -453,8 +456,8 @@ export const en = {
         source: "AHVG art. 39 and 40",
       },
       ahv_contributions: {
-        title: "AHV contributions until the end of this month",
-        text: "Drawing the pension early, you still owe contributions. Whoever no longer works may have to pay them as a non-working person, until the end of the month the reference age is reached in.",
+        title: "AHV contributions without work until the end of this month",
+        text: "Whoever stops working before the reference age may have to pay contributions as a non-working person, until the end of the month the reference age is reached in. That holds when the pension is drawn early, too.",
         source: "AHVG art. 3, leaflet 3.04 no. 8",
       },
       ahv_reference: {

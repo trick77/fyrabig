@@ -433,8 +433,11 @@ export const de = {
     fixed:
       "Früher oder später beziehen wird für diesen Jahrgang nicht gerechnet, siehe Seite AHV.",
     span: "{{from}} bis {{until}}",
-    past: "vorbei",
-    since: "seither möglich",
+    state: {
+      over: "vorbei",
+      since: "seither möglich",
+      reached: "erreicht",
+    },
     open: "Ohne Datum",
     unknown:
       "Dafür braucht es das Geburtsdatum und das Geschlecht aus dem Gespräch.",
@@ -447,7 +450,7 @@ export const de = {
       },
       ahv_register: {
         title: "AHV-Rente anmelden",
-        text: "Reiche die Anmeldung (Formular 318.370) etwa drei bis vier Monate vor dem Rentenbeginn bei der Ausgleichskasse ein. Sie braucht Zeit, um die Unterlagen zu beschaffen und die Rente zu berechnen.",
+        text: "Reiche die Anmeldung (Formular 318.370) bei der Ausgleichskasse ein: etwa drei bis vier Monate, bevor du das Referenzalter erreichst, beim Vorbezug vor dem gewünschten Rentenbeginn. Sie braucht Zeit, um die Unterlagen zu beschaffen und die Rente zu berechnen.",
         source: "Merkblatt 3.01 Ziff. 8, Merkblatt 3.04 Ziff. 6",
       },
       ahv_apply: {
@@ -461,8 +464,8 @@ export const de = {
         source: "AHVG Art. 39 und 40",
       },
       ahv_contributions: {
-        title: "AHV-Beiträge bis Ende dieses Monats",
-        text: "Auch mit vorbezogener Rente bleibst du beitragspflichtig. Wer nicht mehr arbeitet, zahlt allenfalls Beiträge als Nichterwerbstätiger, bis zum Ende des Monats, in dem er das Referenzalter erreicht.",
+        title: "AHV-Beiträge ohne Erwerb bis Ende dieses Monats",
+        text: "Wer vor dem Referenzalter aufhört zu arbeiten, zahlt allenfalls Beiträge als Nichterwerbstätiger, bis zum Ende des Monats, in dem er das Referenzalter erreicht. Das gilt auch mit vorbezogener Rente.",
         source: "AHVG Art. 3, Merkblatt 3.04 Ziff. 8",
       },
       ahv_reference: {
