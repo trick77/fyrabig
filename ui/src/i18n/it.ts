@@ -499,6 +499,8 @@ export const it = {
     title: "Quanto costa il prelievo in capitale?",
     intro:
       "Chi preleva in capitale un avere della cassa pensione, di un conto di libero passaggio o del pilastro 3a paga una volta un’imposta: a Confederazione, Cantone, Comune e Chiesa, separatamente dagli altri redditi. Ciò che è versato nello stesso anno viene sommato. Qui il tuo piano sta accanto al prelievo di tutto nello stesso anno.",
+    introOnly:
+      "Chi preleva in capitale un avere della cassa pensione, di un conto di libero passaggio o del pilastro 3a paga una volta un’imposta: a Confederazione, Cantone e Comune, separatamente dagli altri redditi. Ciò che è versato nello stesso anno viene sommato. Qui il tuo piano sta accanto al prelievo di tutto nello stesso anno.",
     where: "Domicilio e confessione",
     whereHint:
       "Abiti nel Cantone {{canton}}. Il Comune determina il moltiplicatore d’imposta, la confessione l’imposta di culto.",
@@ -568,6 +570,8 @@ export const it = {
       "Il calcolo usa le tariffe e i moltiplicatori di oggi, anche per gli anni futuri. Entrambi cambiano di anno in anno.",
     noteVaries:
       "Nel tuo Comune i moltiplicatori variano secondo il quartiere. Il calcolo usa il primo indicato dall’elenco ufficiale.",
+    noteFractions:
+      "Nel tuo Comune le frazioni prelevano un’imposta propria. Il calcolo usa il coefficiente che l’elenco ufficiale indica per il Comune; secondo la frazione l’imposta se ne discosta.",
     noteEstimate:
       "È una stima. Fa stato la tassazione dell’autorità fiscale; se un prelievo in più parti è possibile lo decide il tuo istituto di previdenza.",
     source: "Fonti: LIFD art. 36 e 38, tariffa {{year}}.",

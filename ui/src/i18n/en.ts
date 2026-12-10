@@ -498,6 +498,8 @@ export const en = {
     title: "What does taking capital cost?",
     intro:
       "Whoever takes savings from the pension fund, a vested benefits account or pillar 3a as capital pays tax on it once: to the Confederation, the canton, the municipality and the church, apart from all other income. What is paid out in the same year counts together. Here your plan stands next to taking everything in one year.",
+    introOnly:
+      "Whoever takes savings from the pension fund, a vested benefits account or pillar 3a as capital pays tax on it once: to the Confederation, the canton and the municipality, apart from all other income. What is paid out in the same year counts together. Here your plan stands next to taking everything in one year.",
     where: "Residence and confession",
     whereHint:
       "You live in the canton of {{canton}}. The municipality sets the tax multiplier, the confession the church tax.",
@@ -568,6 +570,8 @@ export const en = {
       "This is worked out with today’s tariffs and multipliers, for future years too. Both change from year to year.",
     noteVaries:
       "In your municipality the multipliers differ by district. This is worked out with the first one the official list names.",
+    noteFractions:
+      "In your municipality the fractions levy a tax of their own. This is worked out with the rate the official list gives for the municipality; depending on the fraction the tax differs from it.",
     noteEstimate:
       "This is an estimate. The tax office’s assessment is what counts; whether savings can be taken in several parts is up to your pension institution.",
     source: "Sources: DBG Art. 36 and 38, tariff {{year}}.",
