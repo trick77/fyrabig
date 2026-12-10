@@ -36,6 +36,7 @@ func TestMunicipalities(t *testing.T) {
 		"empty":           "",
 		"no municipality": "HistoricalCode,BfsCode,Level,Parent,Name,ShortName\n1,1,1,,Zürich,ZH\n",
 		"no canton above": "HistoricalCode,BfsCode,Level,Parent,Name,ShortName\n11,5,3,10,Aeugst,Aeugst\n",
+		"two parents":     "HistoricalCode,BfsCode,Level,Parent,Name,ShortName\n1,1,1,,Zürich,ZH\n2,2,1,,Bern,BE\n2,101,2,1,Bezirk,Bezirk\n11,5,3,2,Aeugst,Aeugst\n",
 		"no number":       "HistoricalCode,BfsCode,Level,Parent,Name,ShortName\n1,1,1,,Zürich,ZH\n11,x,3,1,Aeugst,Aeugst\n",
 		"not csv":         "a,b\n\"",
 	} {
@@ -119,6 +120,8 @@ func TestRun(t *testing.T) {
 		"out is no folder": {"-municipalities", snap, "-date", "2027-01-01", "-out", filepath.Join(dir, "none")},
 		"bad download":     {"-zurich", snap, "-year", "2027", "-out", dir},
 		"bad snapshot":     {"-municipalities", mult, "-date", "2027-01-01", "-out", dir},
+		// The snapshot converts, the multipliers have no such year: neither file is replaced.
+		"one of two bad": {"-municipalities", snap, "-date", "2027-01-01", "-zurich", mult, "-year", "2027", "-out", dir},
 	} {
 		if err := run(args); err == nil {
 			t.Errorf("%s: want an error", name)

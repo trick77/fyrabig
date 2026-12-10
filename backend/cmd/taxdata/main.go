@@ -49,40 +49,59 @@ func run(args []string) error {
 	if *out == "" {
 		return errors.New("-out is required")
 	}
+	// Nothing is written unless every download converts: the files belong together.
+	type file struct {
+		kind, stamp string
+		data        []byte
+	}
+	var files []file
 	if *municipalities != "" {
 		if _, err := time.Parse(time.DateOnly, *date); err != nil {
 			return errors.New("-municipalities needs -date, the day of the snapshot (YYYY-MM-DD)")
 		}
-		if err := convert(*municipalities, *out, "municipalities_", *date, Municipalities); err != nil {
+		data, err := convert(*municipalities, Municipalities)
+		if err != nil {
 			return err
 		}
+		files = append(files, file{"municipalities_", *date, data})
 	}
 	if *zurich != "" {
 		if *year <= 0 {
 			return errors.New("-zurich needs -year")
 		}
-		convertYear := func(r io.Reader, w io.Writer) error { return Zurich(r, w, *year) }
-		if err := convert(*zurich, *out, "zh_", strconv.Itoa(*year), convertYear); err != nil {
+		data, err := convert(*zurich, func(r io.Reader, w io.Writer) error { return Zurich(r, w, *year) })
+		if err != nil {
+			return err
+		}
+		files = append(files, file{"zh_", strconv.Itoa(*year), data})
+	}
+	for _, f := range files {
+		if err := replace(*out, f.kind, f.stamp, f.data); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-// convert writes dir/<kind><stamp>.csv from the download and removes the files of that kind it replaces: package
-// tax reads the one that is there. Nothing is touched unless the download converts.
-func convert(from, dir, kind, stamp string, f func(io.Reader, io.Writer) error) error {
+// convert is the download as package tax embeds it.
+func convert(from string, f func(io.Reader, io.Writer) error) ([]byte, error) {
 	in, err := os.Open(from) //nolint:gosec // the paths are the arguments of whoever runs it
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer func() { _ = in.Close() }()
 	var converted bytes.Buffer
 	if err := f(in, &converted); err != nil {
-		return fmt.Errorf("%s: %w", from, err)
+		return nil, fmt.Errorf("%s: %w", from, err)
 	}
+	return converted.Bytes(), nil
+}
+
+// replace writes dir/<kind><stamp>.csv and removes the files of that kind it replaces: package tax reads the one
+// that is there.
+func replace(dir, kind, stamp string, data []byte) error {
 	to := filepath.Join(dir, kind+stamp+".csv")
-	if err := os.WriteFile(to, converted.Bytes(), 0o644); err != nil { //nolint:gosec // as above; data anyone may read
+	if err := os.WriteFile(to, data, 0o644); err != nil { //nolint:gosec // the path is an argument of whoever runs it; data anyone may read
 		return err
 	}
 	before, err := filepath.Glob(filepath.Join(dir, kind+"*.csv"))
@@ -124,6 +143,7 @@ func table(r io.Reader) ([]map[string]string, error) {
 // The levels of the BFS directory: a municipality lies in a district, or in a canton that has none.
 const (
 	levelCanton       = "1"
+	levelDistrict     = "2"
 	levelMunicipality = "3"
 )
 
@@ -141,17 +161,19 @@ func Municipalities(r io.Reader, w io.Writer) error {
 		byCode[key{row["Level"], row["HistoricalCode"]}] = row
 	}
 	canton := func(row map[string]string) (string, error) {
-		for level := 2; level >= 1; level-- {
-			parent, ok := byCode[key{strconv.Itoa(level), row["Parent"]}]
-			if !ok {
-				continue
-			}
-			if parent["Level"] == levelCanton {
-				return parent["ShortName"], nil
-			}
-			row = parent
+		district, inDistrict := byCode[key{levelDistrict, row["Parent"]}]
+		above, inCanton := byCode[key{levelCanton, row["Parent"]}]
+		if inDistrict && inCanton {
+			// Nothing in the row says which of the two is meant: better no file than a wrong canton.
+			return "", fmt.Errorf("%q lies in %q, which is both a district and a canton", row["Name"], row["Parent"])
 		}
-		return "", fmt.Errorf("no canton above %q", row["Name"])
+		if inDistrict {
+			above, inCanton = byCode[key{levelCanton, district["Parent"]}]
+		}
+		if !inCanton {
+			return "", fmt.Errorf("no canton above %q", row["Name"])
+		}
+		return above["ShortName"], nil
 	}
 	type entry struct {
 		number       int
