@@ -225,7 +225,7 @@ func TestRegisterRefuses(t *testing.T) {
 		"with a name":      {creds("Jan <eva@example.com>", janPass, ""), http.StatusBadRequest},
 		"short password":   {creds("eva@example.com", "too short", ""), http.StatusBadRequest},
 		"long password":    {creds("eva@example.com", strings.Repeat("x", 73), ""), http.StatusBadRequest},
-		"bad profile":      {creds("eva@example.com", janPass, `{"bad":1}`), http.StatusBadRequest},
+		"bad profile":      {creds("eva@example.com", janPass, `{"bad":1}`), http.StatusUnprocessableEntity},
 		"not json":         {`{"email":`, http.StatusBadRequest},
 		"taken":            {creds(janMail, "another password", ""), http.StatusConflict},
 		"taken, respelled": {creds("  JAN@Example.COM ", "another password", ""), http.StatusConflict},
@@ -348,6 +348,39 @@ func TestSignInIsSpaced(t *testing.T) {
 	g.h.ServeHTTP(rec, r)
 	if rec.Code != http.StatusUnauthorized {
 		t.Errorf("another address, another account: status=%d, want 401", rec.Code)
+	}
+}
+
+func TestGuessesDoNotKeepTheOwnerFromTheAccount(t *testing.T) {
+	g := newRig(t, func(o *Options) { o.Attempts = ratelimit.NewThrottle(time.Hour, 0) })
+	b, _ := g.registered()
+	// Someone else guesses at Jan's address: the sign-in's turn for it is taken for the hour.
+	for i, want := range []int{http.StatusUnauthorized, http.StatusTooManyRequests} {
+		r := httptest.NewRequest(http.MethodPost, "/api/session", strings.NewReader(`{"email":"jan@example.com","password":"x"}`))
+		r.RemoteAddr = fmt.Sprintf("203.0.113.%d:4000", i+1)
+		w := httptest.NewRecorder()
+		g.h.ServeHTTP(w, r)
+		if w.Code != want {
+			t.Fatalf("guess %d: status=%d, want %d", i, w.Code, want)
+		}
+	}
+	// Jan, signed in, has a turn of his own.
+	w := b.do(http.MethodPost, "/api/account/password", `{"current":"correct horse","password":"battery staple"}`)
+	if w.Code != http.StatusNoContent {
+		t.Errorf("change while the sign-in is flooded: status=%d body=%s, want 204", w.Code, w.Body)
+	}
+}
+
+func TestBehindAProxyTheCookieIsSecure(t *testing.T) {
+	g := newRig(t, func(o *Options) { o.TrustedProxies = 1 })
+	b := g.browser()
+	// A proxy that forwards to loopback without passing the Host on.
+	b.host = "127.0.0.1:8080"
+	if w := b.do(http.MethodPost, "/api/account", creds(janMail, janPass, "")); w.Code != http.StatusCreated {
+		t.Fatalf("status=%d body=%s", w.Code, w.Body)
+	}
+	if b.cookie == nil || !b.cookie.Secure {
+		t.Errorf("cookie %+v, want Secure", b.cookie)
 	}
 }
 

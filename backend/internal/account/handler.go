@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/trick77/ship/kit/auth"
@@ -20,8 +21,9 @@ const maxBody = 64 << 10
 // sessionTTL is how long a sign-in lasts; nothing renews it.
 const sessionTTL = 30 * 24 * time.Hour
 
-// cookieName never carries the product's name.
-const cookieName = "session"
+// cookieName never carries the product's name, and is not the bare "session" either: cookies are not kept apart by
+// port, and another app on localhost with that name would overwrite this one.
+const cookieName = "retirement_session"
 
 // Store is what the handlers need of the database (store.Store).
 type Store interface {
@@ -160,8 +162,10 @@ func (a *API) current(r *http.Request) (store.AccountRow, bool, error) {
 	return acc, true, nil
 }
 
+// sessions picks the cookie for a request. Behind a proxy the Host says nothing about how the browser came: one
+// that forwards to 127.0.0.1 without passing the Host on would get everyone the cookie without Secure.
 func (a *API) sessions(r *http.Request) *auth.Sessions {
-	if LocalHost(r.Host) {
+	if a.o.TrustedProxies == 0 && LocalHost(r.Host) {
 		return a.plain
 	}
 	return a.secure
@@ -187,12 +191,12 @@ func (a *API) caller(r *http.Request) string {
 }
 
 // spaced waits for the caller's turn, and the turn of whatever is being guessed at, and answers 429 itself when the
-// queue is too long. The second key keeps a guesser with many addresses from one account.
+// queue is too long. The second key keeps a guesser with many addresses from one account; none when target is
+// empty.
 func (a *API) spaced(w http.ResponseWriter, r *http.Request, target string) bool {
 	keys := []string{"from " + a.caller(r)}
-	// What is no address is no account: one key for all of those would queue strangers behind each other.
 	if target != "" {
-		keys = append(keys, "at "+target)
+		keys = append(keys, target)
 	}
 	for _, key := range keys {
 		if err := a.o.Attempts.Wait(r.Context(), key); err != nil {
@@ -241,7 +245,8 @@ func (a *API) register(w http.ResponseWriter, r *http.Request) {
 	doc := ""
 	if len(in.Profile) > 0 && string(in.Profile) != "null" {
 		if doc, err = a.o.Document(in.Profile); err != nil {
-			httpx.WriteError(w, http.StatusBadRequest, "profile: "+err.Error())
+			// 422, not 400: email and password are fine, and a UI must not ask to check those.
+			httpx.WriteError(w, http.StatusUnprocessableEntity, "profile: "+err.Error())
 			return
 		}
 	}
@@ -304,7 +309,12 @@ func (a *API) known(w http.ResponseWriter, r *http.Request, typed string, pick f
 	secret string) (store.AccountRow, bool) {
 	// An address that could be no account still takes its turn and its hash check: no shortcut tells them apart.
 	email, _ := Email(typed)
-	if !a.spaced(w, r, email) {
+	// What is no address is no account: one key for all of those would queue strangers behind each other.
+	target := ""
+	if email != "" {
+		target = "at " + email
+	}
+	if !a.spaced(w, r, target) {
 		return store.AccountRow{}, false
 	}
 	acc, found, err := a.o.Store.AccountByEmail(r.Context(), email)
@@ -371,7 +381,9 @@ func (a *API) recover(w http.ResponseWriter, r *http.Request) {
 // 403, not 401: the session is fine, and a UI must not take it for signed out.
 func (a *API) confirmed(w http.ResponseWriter, r *http.Request, password string) (store.AccountRow, bool) {
 	acc, _ := r.Context().Value(accountKey{}).(store.AccountRow)
-	if !a.spaced(w, r, acc.Email) {
+	// A turn of its own, not the sign-in's: whoever floods the sign-in with guesses at this address must not keep
+	// the one who is signed in from changing the password.
+	if !a.spaced(w, r, "of "+strconv.FormatInt(acc.ID, 10)) {
 		return acc, false
 	}
 	if !matches(acc.PasswordHash, password) {

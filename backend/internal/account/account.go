@@ -18,6 +18,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/trick77/ship/kit/auth"
 )
 
 // Limits on what a registration sends.
@@ -121,20 +123,29 @@ func LoadKey(dir string) ([]byte, error) {
 	if !errors.Is(err, os.ErrNotExist) {
 		return nil, err
 	}
-	key = make([]byte, 32)
-	if _, err := rand.Read(key); err != nil {
-		return nil, err
-	}
-	// O_EXCL: two processes starting at once must not each sign with a key of their own.
-	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600) //nolint:gosec // see above
+	// Written beside it and linked into place: a start cut short must not leave half a key that stops every later
+	// one. CreateTemp makes the file 0600.
+	tmp, err := os.CreateTemp(dir, keyFile+".*")
 	if err != nil {
 		return nil, err
 	}
-	if _, err := f.Write(key); err != nil {
-		_ = f.Close()
+	defer func() { _ = os.Remove(tmp.Name()) }()
+	key = auth.RandomKey()
+	if _, err := tmp.Write(key); err != nil {
+		_ = tmp.Close()
 		return nil, err
 	}
-	return key, f.Close()
+	if err := tmp.Close(); err != nil {
+		return nil, err
+	}
+	// Link fails when the file is there: two processes starting at once must not each sign with a key of their own.
+	if err := os.Link(tmp.Name(), path); err != nil {
+		if errors.Is(err, os.ErrExist) {
+			return LoadKey(dir)
+		}
+		return nil, err
+	}
+	return key, nil
 }
 
 // LocalHost reports whether a request's Host names this machine itself: localhost or a loopback address, with or
