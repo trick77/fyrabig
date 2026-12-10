@@ -6,12 +6,15 @@ import { Form, Input } from "./Input";
 
 interface Props {
   email: string;
+  // To where the household stands: without a finished conversation there
+  // is no menu to leave this page by.
+  onBack: () => void;
   // The account and everything in it is gone.
   onDeleted: () => void;
 }
 
 // Account is what someone signed in can do about the sign-in itself.
-export function Account({ email, onDeleted }: Props) {
+export function Account({ email, onBack, onDeleted }: Props) {
   const { t } = useTranslation();
   const [current, setCurrent] = useState("");
   const [password, setPassword] = useState("");
@@ -42,6 +45,11 @@ export function Account({ email, onDeleted }: Props) {
     <main className="sheet">
       <h1>{t("account.manage.title")}</h1>
       <p>{t("account.manage.as", { email })}</p>
+      <p className="small">
+        <button className="link" onClick={onBack}>
+          {t("account.manage.back")}
+        </button>
+      </p>
 
       <section>
         <h2>{t("account.manage.change")}</h2>

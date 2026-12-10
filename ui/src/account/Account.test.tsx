@@ -112,7 +112,7 @@ describe("without an account", () => {
     });
     // The answers went with the account, and left the browser.
     expect(server.profile).toEqual({ ...FINISHED, revision: 1 });
-    expect(localStorage.getItem("draft")).toBeNull();
+    await waitFor(() => expect(localStorage.getItem("draft")).toBeNull());
 
     click("Ich habe ihn notiert");
     expect(await overview()).toBeVisible();
@@ -147,6 +147,7 @@ describe("without an account", () => {
       [429, /Zu viele Versuche/],
       [400, /Diese Eingabe wurde nicht angenommen/],
       [403, /Neue Konten können hier nicht angelegt werden/],
+      [422, /Deine Antworten aus dem Gespräch wurden nicht angenommen/],
       [500, /Das hat nicht geklappt/],
     ] as const) {
       server.fail = status;
@@ -213,6 +214,42 @@ describe("signing in", () => {
     expect(location.pathname).toBe("/");
     expect(localStorage.getItem("draft")).toBeNull();
     expect(server.saved).toEqual([]);
+  });
+
+  it("says so when the browser does not keep the session", async () => {
+    const server = fakeServer(COUPLE, true);
+    server.account = { ...JAN };
+    server.keeps = false;
+    storeDraft(FINISHED);
+    render(<App />);
+    await openLogin();
+    signIn(JAN.email, JAN.password);
+    expect(await alert()).toMatch(/dein Browser hat sie nicht behalten/);
+    expect(screen.getByRole("heading", { name: "Anmelden" })).toBeVisible();
+    expect(location.pathname).toBe("/login");
+    // Nobody is signed in: what the browser kept stays.
+    expect(loadDraft().answers.name).toBe("Jan");
+  });
+
+  it("shows a new recovery code even when the session is not kept", async () => {
+    const server = fakeServer(COUPLE, true);
+    server.account = { ...JAN };
+    server.keeps = false;
+    history.replaceState(null, "", "/recover");
+    render(<App />);
+    await screen.findByRole("heading", { name: "Neues Passwort setzen" });
+    type("E-Mail-Adresse", JAN.email);
+    type("Wiederherstellungscode", JAN.code);
+    type("Neues Passwort", PASSWORD);
+    type("Passwort wiederholen", PASSWORD);
+    click("Passwort setzen");
+    // The old code is spent: the new one must be seen whatever else failed.
+    expect(await screen.findByText(NEXT_CODE)).toBeVisible();
+    click("Ich habe ihn notiert");
+    expect(
+      await screen.findByRole("heading", { name: "Anmelden" }),
+    ).toBeVisible();
+    expect(await alert()).toMatch(/dein Browser hat sie nicht behalten/);
   });
 
   it("leads back to the conversation for who has no account", async () => {
@@ -363,6 +400,41 @@ describe("signed in", () => {
     await screen.findByRole("button", { name: "Los geht’s" });
     click("Konto");
     expect(await screen.findByRole("heading", { name: "Konto" })).toBeVisible();
+    // No menu yet to leave the page by.
+    expect(screen.queryByRole("navigation")).toBeNull();
+    click("Zurück zu deinen Angaben");
+    expect(
+      await screen.findByRole("button", { name: "Los geht’s" }),
+    ).toBeVisible();
+  });
+
+  it("goes back from the account to the overview", async () => {
+    fakeServer(COUPLE);
+    history.replaceState(null, "", "/account");
+    render(<App />);
+    await screen.findByRole("heading", { name: "Konto" });
+    click("Zurück zu deinen Angaben");
+    expect(await overview()).toBeVisible();
+  });
+
+  it("starts a new conversation plainly after the session ran out", async () => {
+    const server = fakeServer({
+      ...EMPTY,
+      revision: 2,
+      language: "de",
+      started: true,
+      answers: { name: "Jan" },
+    });
+    render(<App />);
+    expect(await screen.findByText(/Willkommen zurück, Jan/)).toBeVisible();
+    server.signedIn = false;
+    click("Neu beginnen");
+    click("Ja, alles löschen");
+    await screen.findByRole("heading", { name: "Anmelden" });
+    click("Zuerst ein paar Fragen beantworten");
+    fireEvent.click(await screen.findByRole("button", { name: "Los geht’s" }));
+    await screen.findByText("Wie soll ich dich ansprechen?");
+    expect(screen.queryByText(/Willkommen zurück/)).toBeNull();
   });
 
   it("leads to the sign-in when the session is gone", async () => {

@@ -35,6 +35,8 @@ export const en = {
     dismiss: "Close message",
     retry: "Try again",
     expired: "You are no longer signed in. Please sign in again.",
+    noSession:
+      "Signing in worked, but your browser did not keep it. Under this address that takes HTTPS.",
     failed: "That did not work. Please try again.",
   },
   account: {
@@ -77,6 +79,7 @@ export const en = {
     manage: {
       title: "Account",
       as: "You are signed in as {{email}}.",
+      back: "Back to your details",
       change: "Change password",
       changed:
         "Your password is changed. You are now signed out on other devices.",
@@ -93,6 +96,8 @@ export const en = {
       mismatch: "The two passwords do not match.",
       invalid: "This entry was not accepted. Please check it.",
       taken: "There is already an account for this address.",
+      draft:
+        "Your answers from the conversation were not accepted. Please start the conversation over, at the bottom of the page.",
       credentials: "Email address or password is wrong.",
       code: "Email address or code is wrong.",
       wrong: "The password is wrong.",

@@ -10,6 +10,7 @@ export type Problem =
   | "mismatch"
   | "invalid"
   | "taken"
+  | "draft"
   | "credentials"
   | "code"
   | "wrong"
@@ -50,6 +51,10 @@ function problemOf(err: unknown, denied: Problem): Problem {
       return denied;
     case 409:
       return "taken";
+    case 422:
+      // Email and password were fine; what the browser kept of the
+      // conversation was not.
+      return "draft";
     case 429:
       return "throttled";
     default:
