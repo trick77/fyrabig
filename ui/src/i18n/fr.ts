@@ -504,6 +504,8 @@ export const fr = {
     title: "Que coûte le retrait en capital ?",
     intro:
       "Qui retire en capital un avoir de la caisse de pension, d’un compte de libre passage ou du pilier 3a paie une fois un impôt dessus : à la Confédération, au canton, à la commune et à l’Église, séparément des autres revenus. Ce qui est versé la même année est additionné. Ici, ton plan figure à côté du retrait de tout la même année.",
+    introOnly:
+      "Qui retire en capital un avoir de la caisse de pension, d’un compte de libre passage ou du pilier 3a paie une fois un impôt dessus : à la Confédération, au canton et à la commune, séparément des autres revenus. Ce qui est versé la même année est additionné. Ici, ton plan figure à côté du retrait de tout la même année.",
     where: "Domicile et confession",
     whereHint:
       "Tu habites dans le canton de {{canton}}. La commune détermine le coefficient d’impôt, la confession l’impôt ecclésiastique.",
@@ -574,6 +576,8 @@ export const fr = {
       "Le calcul utilise les barèmes et les coefficients d’aujourd’hui, aussi pour les années à venir. Les deux changent d’année en année.",
     noteVaries:
       "Dans ta commune, les coefficients diffèrent selon le quartier. Le calcul utilise le premier que cite la liste officielle.",
+    noteFractions:
+      "Dans ta commune, les fractions de commune prélèvent leur propre impôt. Le calcul utilise le coefficient que la liste officielle donne pour la commune ; selon la fraction, l’impôt s’en écarte.",
     noteEstimate:
       "C’est une estimation. Seule la taxation de l’administration fiscale fait foi ; ton institution de prévoyance décide si un retrait en plusieurs parts est possible.",
     source: "Sources : LIFD art. 36 et 38, barème {{year}}.",

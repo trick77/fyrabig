@@ -474,6 +474,9 @@ describe("taxes", () => {
     expect(
       screen.getByText(/Eine Kirchensteuer gibt es in diesem Kanton nicht/),
     ).toBeVisible();
+    expect(
+      screen.getByText(/an Bund, Kanton und Gemeinde, getrennt/),
+    ).toBeVisible();
     expect(screen.queryByLabelText(/Konfession/)).toBeNull();
     const first = () =>
       within(way("Dein Plan").getByRole("region", { name: "2029" }));
@@ -489,6 +492,33 @@ describe("taxes", () => {
         /Gesetz über die Besteuerung der natürlichen Personen des Kantons Genf \(LIPP\) Art. 41 und 45, Tarif 2026. Gemeindezuschläge 2026: Kanton Genf/,
       ),
     ).toBeVisible();
+  });
+
+  it("asks for no confession there even without a result", async () => {
+    const server = fakeServer({
+      ...COUPLE,
+      answers: { ...COUPLE.answers, canton: "VD" },
+      tax: { assets: ENTERED.assets },
+    });
+    server.failTaxes = true;
+    history.replaceState(null, "", "/taxes");
+    render(<App />);
+    expect(
+      await screen.findByText("Die Steuern konnten nicht berechnet werden."),
+    ).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Wohnort" })).toBeVisible();
+    expect(screen.queryByLabelText(/Konfession/)).toBeNull();
+  });
+
+  it("says that a commune's fractions levy a tax of their own", async () => {
+    await open(
+      { ...COUPLE, answers: { ...COUPLE.answers, canton: "VD" }, tax: ENTERED },
+      { ...WORKED, churchless: true, varies: true },
+    );
+    expect(
+      await screen.findByText(/erheben die Fraktionen eine eigene Steuer/),
+    ).toBeVisible();
+    expect(screen.queryByText(/je nach Ortsteil/)).toBeNull();
   });
 
   it("plans one person without names, taxed alone", async () => {

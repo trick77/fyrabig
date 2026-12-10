@@ -73,9 +73,10 @@ export interface Taxes {
   // Whether the church tax is in for everyone taxed: it needs the
   // multipliers and each one's confession.
   church: boolean;
-  // The canton's churches levy no tax: no confession is asked for.
+  // The canton's churches levy no tax: the result has no line for it.
   churchless?: boolean;
-  // Parts of the municipality levy differently; the first is worked out.
+  // Parts of the municipality levy differently; the first is worked out, in
+  // Vaud the commune's own figure without its fractions'.
   varies?: boolean;
   // The tax years the figures are of.
   editions: { federal: number; canton?: number; multipliers?: number };

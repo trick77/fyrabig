@@ -506,6 +506,8 @@ export const de = {
     title: "Was kostet der Kapitalbezug?",
     intro:
       "Wer Guthaben aus Pensionskasse, Freizügigkeit oder Säule 3a als Kapital bezieht, zahlt darauf einmal Steuern: an Bund, Kanton, Gemeinde und Kirche, getrennt vom übrigen Einkommen. Was im selben Jahr ausbezahlt wird, zählt zusammen. Hier steht dein Plan neben dem Bezug von allem im selben Jahr.",
+    introOnly:
+      "Wer Guthaben aus Pensionskasse, Freizügigkeit oder Säule 3a als Kapital bezieht, zahlt darauf einmal Steuern: an Bund, Kanton und Gemeinde, getrennt vom übrigen Einkommen. Was im selben Jahr ausbezahlt wird, zählt zusammen. Hier steht dein Plan neben dem Bezug von allem im selben Jahr.",
     where: "Wohnort und Konfession",
     whereHint:
       "Du wohnst im Kanton {{canton}}. Die Gemeinde bestimmt den Steuerfuss, die Konfession die Kirchensteuer.",
@@ -575,6 +577,8 @@ export const de = {
       "Gerechnet ist mit den Tarifen und Steuerfüssen von heute, auch für künftige Jahre. Beides ändert sich von Jahr zu Jahr.",
     noteVaries:
       "In deiner Gemeinde gelten je nach Ortsteil verschiedene Steuerfüsse. Gerechnet ist mit dem ersten, den die amtliche Liste nennt.",
+    noteFractions:
+      "In deiner Gemeinde erheben die Fraktionen eine eigene Steuer. Gerechnet ist mit dem Satz, den die amtliche Liste für die Gemeinde nennt; je nach Fraktion weicht die Steuer davon ab.",
     noteEstimate:
       "Das ist eine Schätzung. Verbindlich rechnet das Steueramt; ob ein Bezug in mehreren Teilen möglich ist, regelt deine Vorsorgeeinrichtung.",
     source: "Quellen: DBG Art. 36 und 38, Tarif {{year}}.",

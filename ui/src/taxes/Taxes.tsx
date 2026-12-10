@@ -42,6 +42,10 @@ interface Props {
 // The cantons with texts of their own: the source of their tariff.
 const SOURCED = ["AG", "BE", "GE", "SG", "VD", "ZH"];
 
+// The cantons whose churches levy no tax: no confession is asked for, from
+// the first render on and whatever becomes of the result.
+const CHURCHLESS = ["GE", "VD"];
+
 // Taxes is what drawing pension assets as capital costs in tax: where the
 // household lives, what it draws when, and its plan next to drawing
 // everything in one year.
@@ -62,8 +66,7 @@ export function Taxes({ profile, onChange, onNewer }: Props) {
   );
   const places = useDirectory(canton);
   const directory = places.list;
-  // A canton whose churches levy no tax asks for no confession.
-  const churchless = current?.churchless === true;
+  const churchless = CHURCHLESS.includes(canton);
   // What pension or capital has as the part drawn as capital, to take over.
   const funds = useResult(api.comparison, profile.revision, onNewer);
 
@@ -109,7 +112,9 @@ export function Taxes({ profile, onChange, onNewer }: Props) {
     <main className="overview pension taxes">
       <p className="kicker">{t("taxes.kicker")}</p>
       <h1>{t("taxes.title")}</h1>
-      <p className="intro">{t("taxes.intro")}</p>
+      <p className="intro">
+        {t(churchless ? "taxes.introOnly" : "taxes.intro")}
+      </p>
 
       <h2>{t(churchless ? "taxes.whereOnly" : "taxes.where")}</h2>
       <p className="hint">
@@ -258,7 +263,11 @@ export function Taxes({ profile, onChange, onNewer }: Props) {
       <ul className="notes">
         <li>{t(joint(a) ? "taxes.noteYearJoint" : "taxes.noteYear")}</li>
         <li>{t("taxes.noteToday")}</li>
-        {current?.varies && <li>{t("taxes.noteVaries")}</li>}
+        {current?.varies && (
+          <li>
+            {t(canton === "VD" ? "taxes.noteFractions" : "taxes.noteVaries")}
+          </li>
+        )}
         <li>{t("taxes.noteEstimate")}</li>
       </ul>
       {current && (
