@@ -416,4 +416,146 @@ export const fr = {
     source:
       "Sources : LAVS art. 21, 34, 34ter, 35, 39, 40 et 40a, RAVS art. 55ter et 56bis, mémentos 3.01 et 3.04 de l’AVS/AI. Montants : état {{year}}.",
   },
+  deadlines: {
+    kicker: "Délais",
+    title: "Que faire, et jusqu’à quand",
+    intro:
+      "Sur le chemin de la retraite, certaines échéances ne se rattrapent pas. Les voici pour toi, calculées à partir de la date de naissance et du moment que tu as choisi pour la rente AVS. Ce que seul le règlement de ta caisse de pension fixe figure sans date.",
+    dates: "Tes échéances",
+    datesOf: "Échéances de {{name}}",
+    draw: {
+      early: "Calculé avec la rente AVS avant l’âge de référence.",
+      reference: "Calculé avec la rente AVS à l’âge de référence.",
+      late: "Calculé avec la rente AVS après l’âge de référence.",
+    },
+    change: "Changer le moment sur la page AVS",
+    fixed:
+      "Percevoir plus tôt ou plus tard n’est pas calculé pour cette année de naissance, voir la page AVS.",
+    span: "de {{from}} à {{until}}",
+    past: "passé",
+    since: "possible depuis",
+    open: "Sans date",
+    unknown:
+      "Il faut pour cela la date de naissance et le sexe indiqués dans l’entretien.",
+    failed: "Les délais n’ont pas pu être chargés.",
+    item: {
+      ahv_earliest: {
+        title: "AVS : anticipation possible au plus tôt dès ce mois",
+        text: "La rente de vieillesse peut être anticipée dès 63 ans révolus, pour le début de n’importe quel mois.",
+        source: "LAVS art. 40",
+      },
+      ahv_register: {
+        title: "Demander la rente AVS",
+        text: "Dépose la demande (formulaire 318.370) auprès de la caisse de compensation environ trois à quatre mois avant le début de la rente. Il lui faut du temps pour réunir les documents et calculer la rente.",
+        source: "Mémento 3.01 ch. 8, mémento 3.04 ch. 6",
+      },
+      ahv_apply: {
+        title: "Anticipation AVS : dernier jour pour la demande",
+        text: "La demande doit être déposée au plus tard le dernier jour de ce mois, et tu dois pouvoir le prouver. Sinon, la rente commence un mois plus tard. L’anticipation ne peut pas être demandée rétroactivement.",
+        source: "Mémento 3.04 ch. 6",
+      },
+      ahv_start: {
+        title: "Début de la rente AVS, comme choisi",
+        text: "Le premier mois avec rente selon le moment que tu as choisi sur la page AVS.",
+        source: "LAVS art. 39 et 40",
+      },
+      ahv_contributions: {
+        title: "Cotisations AVS jusqu’à la fin de ce mois",
+        text: "Même avec une rente anticipée, tu restes tenu de cotiser. Qui ne travaille plus paie le cas échéant des cotisations comme personne sans activité lucrative, jusqu’à la fin du mois où il atteint l’âge de référence.",
+        source: "LAVS art. 3, mémento 3.04 ch. 8",
+      },
+      ahv_reference: {
+        title: "Rente AVS à l’âge de référence dès ce mois",
+        text: "Le droit à la rente sans réduction ni supplément prend naissance le premier jour du mois qui suit celui où l’âge de référence est atteint.",
+        source: "LAVS art. 21",
+      },
+      ahv_defer: {
+        title: "Déclarer l’ajournement AVS au plus tard maintenant",
+        text: "Qui veut ajourner sa rente doit le faire valoir au plus tard un an après avoir atteint l’âge de référence : en cochant la rubrique dans le formulaire 318.370. Passé ce délai, la rente est fixée sans supplément.",
+        source: "RAVS art. 55quater, mémento 3.04 ch. 18 et 19",
+      },
+      ahv_call: {
+        title: "Demander le versement de la rente AVS ajournée",
+        text: "La rente ajournée est versée au plus tôt dès le mois qui suit la demande de versement (formulaire 318.386). Pour le début choisi, la demande doit parvenir à la caisse de compensation au plus tard ce mois-ci.",
+        source: "Mémento 3.04 ch. 21",
+      },
+      ahv_latest: {
+        title: "Fin de l’ajournement AVS au plus tard",
+        text: "La rente ne peut pas être ajournée plus de cinq ans. Même alors, tu dois en demander le versement par écrit.",
+        source: "LAVS art. 39, mémento 3.04 ch. 22",
+      },
+      fund_earliest: {
+        title:
+          "Caisse de pension : retraite la plus précoce qu’un règlement peut prévoir",
+        text: "Aucun règlement ne peut prévoir la retraite avant 58 ans révolus. Dès 63 ans révolus, l’anticipation est prévue par la loi ; le règlement de ta caisse dit si c’est possible plus tôt chez elle.",
+        source: "OPP 2 art. 1i, LPP art. 13",
+      },
+      fund_latest: {
+        title: "Caisse de pension : fin de l’ajournement au plus tard",
+        text: "La prestation de vieillesse ne peut être ajournée que tant que tu exerces une activité lucrative, et au plus tard jusqu’à 70 ans révolus.",
+        source: "LPP art. 13 et 13b",
+      },
+      "3a_earliest": {
+        title: "Pilier 3a : retrait possible au plus tôt dès ce mois",
+        text: "L’avoir peut être versé au plus tôt cinq ans avant l’âge de référence. Avant cela, seulement dans des cas particuliers, par exemple pour un logement en propriété occupé par toi-même.",
+        source: "OPP 3 art. 3",
+      },
+      "3a_due": {
+        title: "Le pilier 3a arrive à échéance",
+        text: "L’avoir échoit lorsque l’âge de référence est atteint, sauf si tu prouves que tu continues d’exercer une activité lucrative.",
+        source: "OPP 3 art. 3",
+      },
+      "3a_latest": {
+        title: "Pilier 3a : fin de l’ajournement au plus tard",
+        text: "Qui continue d’exercer une activité lucrative peut ajourner le retrait de cinq ans au plus au-delà de l’âge de référence.",
+        source: "OPP 3 art. 3",
+      },
+      fz_earliest: {
+        title: "Libre passage : retrait possible au plus tôt dès ce mois",
+        text: "L’avoir d’un compte ou d’une police de libre passage peut être versé au plus tôt cinq ans avant l’âge de référence.",
+        source: "OLP art. 16",
+      },
+      fz_due: {
+        title: "Le libre passage arrive à échéance",
+        text: "L’avoir échoit lorsque l’âge de référence est atteint, sauf si tu prouves que tu continues d’exercer une activité lucrative.",
+        source: "OLP art. 16",
+      },
+      fz_latest: {
+        title: "Libre passage : fin de l’ajournement au plus tard",
+        text: "Qui continue d’exercer une activité lucrative peut ajourner le retrait de cinq ans au plus au-delà de l’âge de référence.",
+        source: "OLP art. 16",
+      },
+      ahv_forecast: {
+        title: "Demander le calcul anticipé de la rente",
+        text: "Il manque encore parmi les documents. La caisse de compensation l’établit sur demande ; sans lui, il manque le chiffre pour la page AVS.",
+        source: "Mémento 3.06 ch. 1",
+      },
+      fund_capital: {
+        title: "Caisse de pension : délai pour le retrait en capital",
+        text: "Le règlement peut prévoir un délai pour annoncer le retrait en capital. Sa durée ne figure que là : consulte-le ou demande à la caisse.",
+        source: "LPP art. 37 al. 4",
+      },
+      fund_consent: {
+        title: "Caisse de pension : consentement écrit du partenaire",
+        text: "La caisse ne verse le capital que si le conjoint ou le partenaire enregistré y consent par écrit. La caisse indique sous quelle forme elle exige la signature.",
+        source: "LPP art. 37a",
+      },
+      fz_consent: {
+        title: "Libre passage : consentement écrit du partenaire",
+        text: "L’avoir n’est versé en capital que si le conjoint ou le partenaire enregistré y consent par écrit.",
+        source: "OLP art. 16 al. 3",
+      },
+    },
+    notes: "Bon à savoir",
+    noteMonth:
+      "Chaque ligne indique un mois. Lorsque le jour compte, le texte le précise.",
+    noteRules:
+      "Pour la caisse de pension, ce sont les limites de la loi qui figurent ici. Ce que ta caisse admet et les délais qu’elle fixe se trouvent dans son règlement.",
+    noteTied:
+      "L’âge de référence de la caisse de pension, du pilier 3a et du libre passage est le même que celui de l’AVS.",
+    noteMissing:
+      "Ne figurent pas ici les délais pour les rachats dans la caisse de pension ni tout ce qui touche aux impôts.",
+    source:
+      "Sources : LAVS et RAVS, état au 1er janvier 2026 ; LPP, OPP 2 et OPP 3, état au 1er janvier 2025 ; OLP, état au 1er janvier 2024 ; mémentos 3.01, 3.04 et 3.06 de l’AVS/AI, état au 1er janvier 2026.",
+  },
 } satisfies Catalog;

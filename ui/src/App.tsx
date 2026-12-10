@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError, ConflictError, api } from "./api";
+import { Deadlines } from "./deadlines/Deadlines";
 import { Entry } from "./entry/Entry";
 import {
   type Key,
@@ -19,7 +20,7 @@ import { Pension, patched } from "./pension/Pension";
 import { Ahv } from "./ahv/Ahv";
 import { patched as patchedAhv } from "./ahv/model";
 
-type View = "overview" | "ahv" | "pension" | "talk";
+type View = "overview" | "ahv" | "pension" | "deadlines" | "talk";
 // The pages behind the menu's "pensions", first pillar first.
 const PENSIONS = ["ahv", "pension"] as const;
 // What went wrong with the last save, as a key of the catalog's status texts.
@@ -32,6 +33,7 @@ const PATHS: Record<View, string> = {
   overview: "/",
   ahv: "/ahv",
   pension: "/pension",
+  deadlines: "/deadlines",
   talk: TALK_PATH,
 };
 const viewOf = (path: string): View =>
@@ -288,12 +290,17 @@ export default function App() {
             >
               {t("menu.pensions")}
             </button>
-            {/* Named so the household sees what is coming; nothing behind them yet. */}
-            {(["taxes", "deadlines"] as const).map((m) => (
-              <button key={m} className="soon" disabled>
-                {t(`menu.${m}`)}
-              </button>
-            ))}
+            {/* Named so the household sees what is coming; nothing behind it yet. */}
+            <button className="soon" disabled>
+              {t("menu.taxes")}
+            </button>
+            <button
+              className={shown === "deadlines" ? "on" : ""}
+              aria-current={shown === "deadlines" ? "page" : undefined}
+              onClick={() => go("deadlines")}
+            >
+              {t("menu.deadlines")}
+            </button>
             <button
               className={shown === "talk" ? "on" : ""}
               aria-current={shown === "talk" ? "page" : undefined}
@@ -386,6 +393,13 @@ export default function App() {
                 : { ...p, pension };
             })
           }
+          onNewer={refresh}
+        />
+      )}
+      {load === "ready" && shown === "deadlines" && (
+        <Deadlines
+          profile={profile}
+          onAhv={() => go("ahv")}
           onNewer={refresh}
         />
       )}

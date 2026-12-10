@@ -1,5 +1,6 @@
 import type { Forecast } from "../ahv/model";
 import { setFetcher } from "../api";
+import type { Deadlines } from "../deadlines/model";
 import { type Profile, EMPTY } from "../entry/questions";
 import type { Comparison } from "../pension/model";
 
@@ -27,6 +28,9 @@ export interface FakeServer {
   forecast: Omit<Forecast, "revision" | "year" | "maximum">;
   forecasted: number;
   failForecast: boolean;
+  // And for GET /api/deadlines.
+  deadlines: Omit<Deadlines, "revision" | "today">;
+  failDeadlines: boolean;
 }
 
 export function fakeServer(start: Profile = EMPTY): FakeServer {
@@ -42,6 +46,8 @@ export function fakeServer(start: Profile = EMPTY): FakeServer {
     forecast: {},
     forecasted: 0,
     failForecast: false,
+    deadlines: {},
+    failDeadlines: false,
   };
   const failed = (status: number) =>
     new Response(JSON.stringify({ error: "nope" }), { status });
@@ -63,6 +69,14 @@ export function fakeServer(start: Profile = EMPTY): FakeServer {
         year: 2026,
         maximum: 2520,
         ...server.forecast,
+      });
+    }
+    if (url === "/api/deadlines") {
+      if (server.failDeadlines) return failed(500);
+      return Response.json({
+        revision: server.profile.revision,
+        today: "2026-12",
+        ...server.deadlines,
       });
     }
     switch (init?.method) {
