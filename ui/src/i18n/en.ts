@@ -540,6 +540,9 @@ export const en = {
     total: "Taxes",
     open: "still open",
     same: "Your plan takes everything in one year: there is no difference.",
+    equal:
+      "Your plan costs the same in taxes as taking everything in one year.",
+    noDirectory: "The municipalities could not be loaded.",
     less: "Your plan costs {{amount}} less in tax than taking everything in one year.",
     more: "Your plan costs {{amount}} more in tax than taking everything in one year.",
     empty:

@@ -54,9 +54,16 @@ const ENTERED: TaxInputs = {
   confession: "reformed",
   partnerConfession: "none",
   assets: [
-    { owner: "me", kind: "pk", amount: 400_000, year: 2030 },
-    { owner: "me", kind: "3a", label: "Bank", amount: 100_000, year: 2029 },
-    { owner: "partner", kind: "3a", amount: 100_000, year: 2030 },
+    { id: 1, owner: "me", kind: "pk", amount: 400_000, year: 2030 },
+    {
+      id: 2,
+      owner: "me",
+      kind: "3a",
+      label: "Bank",
+      amount: 100_000,
+      year: 2029,
+    },
+    { id: 3, owner: "partner", kind: "3a", amount: 100_000, year: 2030 },
   ],
 };
 
@@ -132,7 +139,7 @@ describe("taxes", () => {
     // The first one is the pension fund, as most have one.
     await screen.findByRole("group", { name: "Guthaben 1" });
     expect(stored(server)?.assets).toEqual([
-      { owner: "me", kind: "pk", amount: 0, year: 0 },
+      { id: 1, owner: "me", kind: "pk", amount: 0, year: 0 },
     ]);
     const pot = () => group("Guthaben 1");
     fireEvent.change(pot().getByLabelText("Art"), { target: { value: "fz" } });
@@ -153,6 +160,7 @@ describe("taxes", () => {
     await waitFor(() =>
       expect(stored(server)?.assets).toEqual([
         {
+          id: 1,
           owner: "me",
           kind: "fz",
           label: "Stiftung",
@@ -161,10 +169,10 @@ describe("taxes", () => {
         },
       ]),
     );
-    // Left unchanged, nothing is stored again; emptied, the name goes.
+    // Left unchanged, nothing is stored again: the save that empties the
+    // name is the very next one.
     const saves = server.saved.length;
     fireEvent.blur(pot().getByLabelText("Bezeichnung (freiwillig)"));
-    expect(server.saved).toHaveLength(saves);
     fireEvent.change(pot().getByLabelText("Bezeichnung (freiwillig)"), {
       target: { value: "" },
     });
@@ -172,8 +180,10 @@ describe("taxes", () => {
     await waitFor(() =>
       expect(stored(server)?.assets[0]).not.toHaveProperty("label"),
     );
+    expect(server.saved).toHaveLength(saves + 1);
 
-    // A second one, hers, then his is removed: hers stays.
+    // A second one, hers, then his is removed: hers stays, and keeps its
+    // number.
     const maria = within(screen.getByRole("group", { name: "Maria" }));
     fireEvent.click(maria.getByRole("button", { name: "Guthaben hinzufügen" }));
     await waitFor(() => expect(stored(server)?.assets).toHaveLength(2));
@@ -184,7 +194,26 @@ describe("taxes", () => {
     );
     await waitFor(() =>
       expect(stored(server)?.assets).toEqual([
-        { owner: "partner", kind: "pk", amount: 0, year: 0 },
+        { id: 2, owner: "partner", kind: "pk", amount: 0, year: 0 },
+      ]),
+    );
+  });
+
+  it("keeps what is typed into a pot when the one above it goes", async () => {
+    const server = await open({ ...ZURICH, tax: ENTERED });
+    const jan = () => within(screen.getByRole("group", { name: "Jan" }));
+    // Typed into his second pot, not left yet.
+    const amount = jan().getAllByLabelText("Betrag, in Franken")[1];
+    fireEvent.change(amount, { target: { value: "70'000" } });
+    fireEvent.click(jan().getAllByRole("button", { name: "Entfernen" })[0]);
+    await waitFor(() => expect(stored(server)?.assets).toHaveLength(2));
+    const left = jan().getByLabelText("Betrag, in Franken");
+    expect(left).toHaveValue("70'000");
+    fireEvent.blur(left);
+    await waitFor(() =>
+      expect(stored(server)?.assets).toEqual([
+        { ...ENTERED.assets[1], amount: 70_000 },
+        ENTERED.assets[2],
       ]),
     );
   });
@@ -210,7 +239,7 @@ describe("taxes", () => {
     );
     await waitFor(() =>
       expect(stored(server)?.assets).toEqual([
-        { owner: "me", kind: "pk", amount: 250_000, year: 0 },
+        { id: 1, owner: "me", kind: "pk", amount: 250_000, year: 0 },
       ]),
     );
     // With a pension fund pot there, the next one is a pillar 3a, and the
@@ -283,14 +312,30 @@ describe("taxes", () => {
     expect(
       screen.getByText(/je nach Ortsteil verschiedene Steuerfüsse/),
     ).toBeVisible();
+    // Two years that cost what one does: equal, yet not the same year.
+    const two = sum([year(2029, 100_000, 2_500), year(2030, 500_000, 10_000)]);
+    two.total = one.total;
+    server.taxes = { ...WORKED, plan: two, together: one };
+    fireEvent.change(screen.getByLabelText("Konfession von Jan"), {
+      target: { value: "catholic" },
+    });
+    expect(
+      await screen.findByText(
+        "Dein Plan kostet gleich viel Steuern wie der Bezug von allem im selben Jahr.",
+      ),
+    ).toBeVisible();
     // Tariffs differ by year: a plan may cost more.
-    server.taxes = { ...WORKED, plan: WORKED.together, together: WORKED.plan };
+    const dearer = sum([
+      year(2029, 100_000, 2_500),
+      year(2030, 500_000, 12_090),
+    ]);
+    server.taxes = { ...WORKED, plan: dearer, together: one };
     fireEvent.change(screen.getByLabelText("Konfession von Jan"), {
       target: { value: "none" },
     });
     expect(
       await screen.findByText(
-        "Dein Plan kostet CHF 12'740 mehr Steuern als der Bezug von allem im selben Jahr.",
+        "Dein Plan kostet CHF 12'640 mehr Steuern als der Bezug von allem im selben Jahr.",
       ),
     ).toBeVisible();
   });
@@ -364,19 +409,47 @@ describe("taxes", () => {
     server.municipalities = false;
     history.replaceState(null, "", "/taxes");
     render(<App />);
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Die Steuern konnten nicht berechnet werden.",
-    );
+    const failed = (
+      await screen.findByText("Die Steuern konnten nicht berechnet werden.")
+    ).closest<HTMLElement>("[role=alert]")!;
     expect(screen.getByLabelText("Wohngemeinde")).toHaveValue("261");
     expect(screen.queryByText(/Quellen/)).toBeNull();
     server.failTaxes = false;
     fireEvent.click(
-      screen.getByRole("button", { name: "Noch einmal versuchen" }),
+      within(failed).getByRole("button", { name: "Noch einmal versuchen" }),
     );
     expect(
       await screen.findByRole("heading", { name: "Dein Plan" }),
     ).toBeVisible();
     expect(screen.queryByText(/Gemeinden: Amtliches/)).toBeNull();
+  });
+
+  it("says so when the municipalities cannot be loaded, and tries again", async () => {
+    const server = fakeServer(ZURICH);
+    server.municipalities = false;
+    history.replaceState(null, "", "/taxes");
+    render(<App />);
+    const missing = (
+      await screen.findByText("Die Gemeinden konnten nicht geladen werden.")
+    ).closest<HTMLElement>("[role=alert]")!;
+    // Failing again, it says so again.
+    fireEvent.click(
+      within(missing).getByRole("button", { name: "Noch einmal versuchen" }),
+    );
+    await waitFor(() => expect(server.listed).toBeGreaterThanOrEqual(2));
+    const again = (
+      await screen.findByText("Die Gemeinden konnten nicht geladen werden.")
+    ).closest<HTMLElement>("[role=alert]")!;
+    server.municipalities = PLACES;
+    fireEvent.click(
+      within(again).getByRole("button", { name: "Noch einmal versuchen" }),
+    );
+    await within(screen.getByLabelText("Wohngemeinde")).findByRole("option", {
+      name: "Uster",
+    });
+    expect(
+      screen.queryByText("Die Gemeinden konnten nicht geladen werden."),
+    ).toBeNull();
   });
 
   it("drops the partner's pots with the partner", async () => {

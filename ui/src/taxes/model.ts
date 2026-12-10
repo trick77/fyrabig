@@ -15,6 +15,9 @@ export type Confession = (typeof CONFESSIONS)[number];
 
 // Asset is one pot drawn as capital; a 0 is a field not entered yet.
 export interface Asset {
+  // A number of its own among the household's pots: what a change is
+  // addressed to, whatever was added or removed in between.
+  id: number;
   owner: Owner;
   kind: Kind;
   label?: string;
@@ -31,6 +34,12 @@ export interface TaxInputs {
 }
 
 export const NO_INPUTS: TaxInputs = { assets: [] };
+
+// added is the entries with one more pot, numbered past all there are.
+export function added(inputs: TaxInputs, pot: Omit<Asset, "id">): TaxInputs {
+  const id = Math.max(0, ...inputs.assets.map((x) => x.id)) + 1;
+  return { ...inputs, assets: [...inputs.assets, { id, ...pot }] };
+}
 
 export interface Levels {
   federal: number;
