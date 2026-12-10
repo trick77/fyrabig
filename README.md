@@ -22,8 +22,8 @@ sent: a forgotten password is reset with the recovery code shown once at registr
 no way back into an account.
 
 `compose.yaml` publishes the port on the loopback interface only, and the server speaks plain HTTP. To reach it
-from other devices, put a reverse proxy with TLS in front, name it in `BACKEND_HOSTS` and set
-`BACKEND_TRUSTED_PROXIES=1`. `BACKEND_REGISTRATION=closed` stops new accounts once yours exists.
+from other devices, put a reverse proxy with TLS in front that passes the `Host` header on, name it in
+`BACKEND_HOSTS` and set `BACKEND_TRUSTED_PROXIES=1`. `BACKEND_REGISTRATION=closed` stops new accounts once yours exists.
 
 ## Development
 
