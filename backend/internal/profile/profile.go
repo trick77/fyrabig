@@ -12,6 +12,7 @@ import (
 
 	"github.com/trick77/fyrabig/backend/internal/ahv"
 	"github.com/trick77/fyrabig/backend/internal/pension"
+	"github.com/trick77/fyrabig/backend/internal/tax"
 )
 
 // Profile is the one document an installation stores.
@@ -33,6 +34,9 @@ type Profile struct {
 	// AHV is what the household entered from the forecasts of its AHV pensions, and how it thinks of drawing them;
 	// nil until it entered something.
 	AHV *ahv.Inputs `json:"ahv,omitempty"`
+	// Tax is where the household lives and which pension assets it means to draw as capital in which year; nil
+	// until it entered something.
+	Tax *tax.Inputs `json:"tax,omitempty"`
 }
 
 // Answers holds one field per question; a zero field is a question not answered yet. The "2" fields are the
@@ -103,6 +107,10 @@ const (
 	maxReturn = 1000
 	// Several times the highest AHV pension a month: beyond it a yearly amount was typed.
 	maxMonthly = 10_000
+	// More pots than anyone holds, and the years a plan can span: nobody alive draws before or after them.
+	maxAssets       = 30
+	minWithdrawYear = 2000
+	maxWithdrawYear = 2100
 )
 
 // Female is the code of the one sex the calculation treats differently.
@@ -115,6 +123,14 @@ func (p *Profile) Normalize() {
 	for _, g := range []*Groups{p.Answers.Inventory, p.Answers.Docs} {
 		if g != nil && g.Me == nil {
 			g.Me = []string{}
+		}
+	}
+	if t := p.Tax; t != nil {
+		if t.Assets == nil {
+			t.Assets = []tax.Asset{}
+		}
+		for i := range t.Assets {
+			t.Assets[i].Label = strings.TrimSpace(t.Assets[i].Label)
 		}
 	}
 }
@@ -157,7 +173,40 @@ func (p *Profile) Validate() error {
 	if in := p.AHV; in != nil {
 		checks = append(checks, forecast("ahv.me", in.Me), forecast("ahv.partner", in.Partner))
 	}
+	if in := p.Tax; in != nil {
+		checks = append(checks, withdrawals(in))
+	}
 	return errors.Join(checks...)
+}
+
+// withdrawals checks the tax entries; a zero or empty field is one not entered yet. Whether the municipality lies
+// in the household's canton is not checked: the canton may be answered anew later (package tax then leaves the
+// municipality out).
+func withdrawals(in *tax.Inputs) error {
+	errs := []error{
+		oneOf("tax.confession", in.Confession, tax.Confessions),
+		oneOf("tax.partnerConfession", in.PartnerConfession, tax.Confessions),
+	}
+	if in.Municipality != 0 && !tax.Known(in.Municipality) {
+		errs = append(errs, errors.New("tax.municipality: not in the official directory"))
+	}
+	if len(in.Assets) > maxAssets {
+		errs = append(errs, fmt.Errorf("tax.assets: more than %d", maxAssets))
+	}
+	for i, a := range in.Assets {
+		field := fmt.Sprintf("tax.assets[%d]", i)
+		if !slices.Contains(tax.Owners, a.Owner) {
+			errs = append(errs, fmt.Errorf("%s.owner: unknown value", field))
+		}
+		if !slices.Contains(tax.Kinds, a.Kind) {
+			errs = append(errs, fmt.Errorf("%s.kind: unknown value", field))
+		}
+		errs = append(errs, name(field+".label", a.Label), within(field+".amount", a.Amount, 0, maxCapital))
+		if a.Year != 0 {
+			errs = append(errs, within(field+".year", int64(a.Year), minWithdrawYear, maxWithdrawYear))
+		}
+	}
+	return errors.Join(errs...)
 }
 
 // forecast checks one person's AHV entries; a pension of zero is one not entered yet. The spans of drawing earlier
