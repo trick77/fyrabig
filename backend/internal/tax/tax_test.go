@@ -204,8 +204,9 @@ func TestDirectory(t *testing.T) {
 	if Municipalities("XX") != nil {
 		t.Error("a canton there is none has municipalities")
 	}
-	if !Known(zurichCity) || Known(0) || Known(99_999) {
-		t.Error("Known is off")
+	// What the data stands for is read from the names of the embedded files.
+	if MunicipalitiesAsOf() != "2026-01-01" || zurichRates().year != 2026 {
+		t.Errorf("directory as of %q, multipliers of %d", MunicipalitiesAsOf(), zurichRates().year)
 	}
 	// Every canton has municipalities, and every municipality of Zurich its multipliers.
 	total := 0
@@ -220,12 +221,39 @@ func TestDirectory(t *testing.T) {
 		t.Errorf("%d municipalities in the 26 cantons, %d in the directory", total, len(directory().byNumber))
 	}
 	for _, m := range zh {
-		r := zurichRates()[m.Number]
+		r := zurichRates().byNumber[m.Number]
 		if r == nil || r.Municipality < 50 || r.Municipality > 150 || r.Church[Reformed] < 1 || r.Church[Reformed] > 30 {
 			t.Errorf("%s: multipliers %+v", m.Name, r)
 		}
 	}
-	if len(zurichRates()) != len(zh) {
-		t.Errorf("%d sets of multipliers for %d municipalities", len(zurichRates()), len(zh))
+	if n := len(zurichRates().byNumber); n != len(zh) {
+		t.Errorf("%d sets of multipliers for %d municipalities", n, len(zh))
+	}
+}
+
+func TestOnlyOneFileOfAKind(t *testing.T) {
+	for name, prefix := range map[string]string{"two": "", "none": "be_"} {
+		func() {
+			defer func() {
+				if recover() == nil {
+					t.Errorf("%s: want a panic", name)
+				}
+			}()
+			only(prefix)
+		}()
+	}
+}
+
+// The source line names the tariff of the last year something is drawn in.
+func TestEditionsAreTheOnesUsed(t *testing.T) {
+	for year, want := range map[int]Editions{
+		2026: {Federal: 2026, Canton: 2026},
+		2027: {Federal: 2027, Canton: 2026},
+		2040: {Federal: 2027, Canton: 2026},
+	} {
+		res := Compare(Inputs{Assets: []Asset{{Owner: Me, Kind: Fund, Amount: 500_000, Year: year}}}, Household{Canton: "ZH"})
+		if res.Editions != want {
+			t.Errorf("%d: %+v, want %+v", year, res.Editions, want)
+		}
 	}
 }

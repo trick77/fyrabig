@@ -108,7 +108,10 @@ const (
 	// Several times the highest AHV pension a month: beyond it a yearly amount was typed.
 	maxMonthly = 10_000
 	// More pots than anyone holds, and the years a plan can span: nobody alive draws before or after them.
-	maxAssets       = 30
+	maxAssets  = 30
+	maxAssetID = 1_000_000
+	// BFS numbers have four digits.
+	maxMunicipality = 9999
 	minWithdrawYear = 2000
 	maxWithdrawYear = 2100
 )
@@ -179,22 +182,26 @@ func (p *Profile) Validate() error {
 	return errors.Join(checks...)
 }
 
-// withdrawals checks the tax entries; a zero or empty field is one not entered yet. Whether the municipality lies
-// in the household's canton is not checked: the canton may be answered anew later (package tax then leaves the
-// municipality out).
+// withdrawals checks the tax entries; a zero or empty field is one not entered yet. Whether the municipality is
+// in the directory, and in the household's canton, is not checked: municipalities merge every year and the canton
+// may be answered anew, and a stored number that no longer fits must not stand in the way of every later save
+// (package tax leaves it out).
 func withdrawals(in *tax.Inputs) error {
 	errs := []error{
 		oneOf("tax.confession", in.Confession, tax.Confessions),
 		oneOf("tax.partnerConfession", in.PartnerConfession, tax.Confessions),
-	}
-	if in.Municipality != 0 && !tax.Known(in.Municipality) {
-		errs = append(errs, errors.New("tax.municipality: not in the official directory"))
+		within("tax.municipality", int64(in.Municipality), 0, maxMunicipality),
 	}
 	if len(in.Assets) > maxAssets {
 		errs = append(errs, fmt.Errorf("tax.assets: more than %d", maxAssets))
 	}
+	ids := map[int]bool{}
 	for i, a := range in.Assets {
 		field := fmt.Sprintf("tax.assets[%d]", i)
+		if a.ID < 1 || a.ID > maxAssetID || ids[a.ID] {
+			errs = append(errs, fmt.Errorf("%s.id: not a number of its own from 1 to %d", field, maxAssetID))
+		}
+		ids[a.ID] = true
 		if !slices.Contains(tax.Owners, a.Owner) {
 			errs = append(errs, fmt.Errorf("%s.owner: unknown value", field))
 		}

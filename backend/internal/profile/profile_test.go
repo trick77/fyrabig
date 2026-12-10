@@ -47,10 +47,12 @@ func TestValidateAccepts(t *testing.T) {
 		"withdrawals half entered": {Tax: &tax.Inputs{
 			Municipality: 261, Confession: "reformed", PartnerConfession: "none",
 			Assets: []tax.Asset{
-				{Owner: "me", Kind: "pk", Label: "Pensionskasse", Amount: 400_000, Year: 2031},
-				{Owner: "partner", Kind: "3a"},
+				{ID: 2, Owner: "me", Kind: "pk", Label: "Pensionskasse", Amount: 400_000, Year: 2031},
+				{ID: 1, Owner: "partner", Kind: "3a"},
 			},
 		}},
+		// A municipality merged away since it was chosen stays storable: every save carries the whole document.
+		"a municipality no longer in the directory": {Tax: &tax.Inputs{Municipality: 9998}},
 		"unmarried, a tax return each": {Answers: Answers{
 			Household: "unmarried",
 			Docs:      &Groups{Me: []string{"tax_return"}, Partner: []string{"tax_return"}},
@@ -111,18 +113,27 @@ func TestValidateRejects(t *testing.T) {
 		"tax.partnerConfession": func(p *Profile) { p.Tax = &tax.Inputs{PartnerConfession: "x"} },
 		"tax.municipality":      func(p *Profile) { p.Tax = &tax.Inputs{Municipality: 99_999} },
 		"tax.assets":            func(p *Profile) { p.Tax = &tax.Inputs{Assets: make([]tax.Asset, maxAssets+1)} },
-		"tax.assets[0].owner":   func(p *Profile) { p.Tax = &tax.Inputs{Assets: []tax.Asset{{Owner: "shared", Kind: "pk"}}} },
+		"tax.assets[0].owner": func(p *Profile) {
+			p.Tax = &tax.Inputs{Assets: []tax.Asset{{ID: 1, Owner: "shared", Kind: "pk"}}}
+		},
+		"tax.assets[0].id": func(p *Profile) {
+			p.Tax = &tax.Inputs{Assets: []tax.Asset{{Owner: "me", Kind: "pk"}}}
+		},
+		// Two pots told apart by nothing.
+		"tax.assets[1].id": func(p *Profile) {
+			p.Tax = &tax.Inputs{Assets: []tax.Asset{{ID: 4, Owner: "me", Kind: "pk"}, {ID: 4, Owner: "me", Kind: "3a"}}}
+		},
 		"tax.assets[1].kind": func(p *Profile) {
-			p.Tax = &tax.Inputs{Assets: []tax.Asset{{Owner: "me", Kind: "pk"}, {Owner: "me", Kind: "home"}}}
+			p.Tax = &tax.Inputs{Assets: []tax.Asset{{ID: 1, Owner: "me", Kind: "pk"}, {ID: 2, Owner: "me", Kind: "home"}}}
 		},
 		"tax.assets[0].label": func(p *Profile) {
-			p.Tax = &tax.Inputs{Assets: []tax.Asset{{Owner: "me", Kind: "3a", Label: "at\tthe bank"}}}
+			p.Tax = &tax.Inputs{Assets: []tax.Asset{{ID: 1, Owner: "me", Kind: "3a", Label: "at\tthe bank"}}}
 		},
 		"tax.assets[0].amount": func(p *Profile) {
-			p.Tax = &tax.Inputs{Assets: []tax.Asset{{Owner: "me", Kind: "3a", Amount: -1}}}
+			p.Tax = &tax.Inputs{Assets: []tax.Asset{{ID: 1, Owner: "me", Kind: "3a", Amount: -1}}}
 		},
 		"tax.assets[0].year": func(p *Profile) {
-			p.Tax = &tax.Inputs{Assets: []tax.Asset{{Owner: "me", Kind: "3a", Year: 1999}}}
+			p.Tax = &tax.Inputs{Assets: []tax.Asset{{ID: 1, Owner: "me", Kind: "3a", Year: 1999}}}
 		},
 	} {
 		p := full()

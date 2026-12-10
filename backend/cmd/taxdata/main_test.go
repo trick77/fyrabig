@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -80,25 +81,51 @@ func TestRun(t *testing.T) {
 		return path
 	}
 	snap, mult := write("snapshot.csv", snapshot), write("multipliers.csv", multipliers)
-	if err := run([]string{"-municipalities", snap, "-zurich", mult, "-year", "2026", "-out", dir}); err != nil {
+	// Last year's files, which this run replaces.
+	write("municipalities_2025-01-01.csv", "old")
+	write("zh_2025.csv", "old")
+	if err := run([]string{"-municipalities", snap, "-date", "2026-01-01", "-zurich", mult, "-year", "2026", "-out", dir}); err != nil {
 		t.Fatal(err)
 	}
-	for name, want := range map[string]string{"municipalities.csv": "5,ZH,Aeugst am Albis\n", "zh_2026.csv": "5,92,14,13,14,0\n"} {
+	data := func() []string {
+		t.Helper()
+		var names []string
+		for _, kind := range []string{"municipalities_*.csv", "zh_*.csv"} {
+			found, err := filepath.Glob(filepath.Join(dir, kind))
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, f := range found {
+				names = append(names, filepath.Base(f))
+			}
+		}
+		return names
+	}
+	if got := data(); !slices.Equal(got, []string{"municipalities_2026-01-01.csv", "zh_2026.csv"}) {
+		t.Fatalf("files %v, want this year's alone", got)
+	}
+	for name, want := range map[string]string{"municipalities_2026-01-01.csv": "5,ZH,Aeugst am Albis\n", "zh_2026.csv": "5,92,14,13,14,0\n"} {
 		got, err := os.ReadFile(filepath.Join(dir, name))
 		if err != nil || !strings.HasPrefix(string(got), want) {
 			t.Errorf("%s: %q, err %v", name, got, err)
 		}
 	}
 	for name, args := range map[string][]string{
-		"no out":           {"-municipalities", snap},
+		"no out":           {"-municipalities", snap, "-date", "2026-01-01"},
 		"unknown flag":     {"-nope"},
-		"missing download": {"-municipalities", filepath.Join(dir, "none.csv"), "-out", dir},
-		"out is no folder": {"-municipalities", snap, "-out", filepath.Join(dir, "none")},
-		"bad download":     {"-zurich", snap, "-year", "2026", "-out", dir},
-		"bad snapshot":     {"-municipalities", mult, "-out", dir},
+		"no date":          {"-municipalities", snap, "-out", dir},
+		"no year":          {"-zurich", mult, "-out", dir},
+		"missing download": {"-municipalities", filepath.Join(dir, "none.csv"), "-date", "2027-01-01", "-out", dir},
+		"out is no folder": {"-municipalities", snap, "-date", "2027-01-01", "-out", filepath.Join(dir, "none")},
+		"bad download":     {"-zurich", snap, "-year", "2027", "-out", dir},
+		"bad snapshot":     {"-municipalities", mult, "-date", "2027-01-01", "-out", dir},
 	} {
 		if err := run(args); err == nil {
 			t.Errorf("%s: want an error", name)
 		}
+	}
+	// A run that failed left what was there.
+	if got := data(); !slices.Equal(got, []string{"municipalities_2026-01-01.csv", "zh_2026.csv"}) {
+		t.Errorf("after failed runs: files %v", got)
 	}
 }
