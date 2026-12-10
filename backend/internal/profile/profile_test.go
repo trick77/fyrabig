@@ -6,6 +6,7 @@ import (
 
 	"github.com/trick77/fyrabig/backend/internal/ahv"
 	"github.com/trick77/fyrabig/backend/internal/pension"
+	"github.com/trick77/fyrabig/backend/internal/tax"
 )
 
 func full() Profile {
@@ -43,6 +44,13 @@ func TestValidateAccepts(t *testing.T) {
 				Partner: &ahv.Person{Pension: 2100, Early: 1, Late: 12, Choice: "late"},
 			},
 		},
+		"withdrawals half entered": {Tax: &tax.Inputs{
+			Municipality: 261, Confession: "reformed", PartnerConfession: "none",
+			Assets: []tax.Asset{
+				{Owner: "me", Kind: "pk", Label: "Pensionskasse", Amount: 400_000, Year: 2031},
+				{Owner: "partner", Kind: "3a"},
+			},
+		}},
 		"unmarried, a tax return each": {Answers: Answers{
 			Household: "unmarried",
 			Docs:      &Groups{Me: []string{"tax_return"}, Partner: []string{"tax_return"}},
@@ -99,6 +107,23 @@ func TestValidateRejects(t *testing.T) {
 		"ahv.partner.choice": func(p *Profile) {
 			p.AHV = &ahv.Inputs{Partner: &ahv.Person{Early: 1, Late: 12, Choice: "never"}}
 		},
+		"tax.confession":        func(p *Profile) { p.Tax = &tax.Inputs{Confession: "pastafarian"} },
+		"tax.partnerConfession": func(p *Profile) { p.Tax = &tax.Inputs{PartnerConfession: "x"} },
+		"tax.municipality":      func(p *Profile) { p.Tax = &tax.Inputs{Municipality: 99_999} },
+		"tax.assets":            func(p *Profile) { p.Tax = &tax.Inputs{Assets: make([]tax.Asset, maxAssets+1)} },
+		"tax.assets[0].owner":   func(p *Profile) { p.Tax = &tax.Inputs{Assets: []tax.Asset{{Owner: "shared", Kind: "pk"}}} },
+		"tax.assets[1].kind": func(p *Profile) {
+			p.Tax = &tax.Inputs{Assets: []tax.Asset{{Owner: "me", Kind: "pk"}, {Owner: "me", Kind: "home"}}}
+		},
+		"tax.assets[0].label": func(p *Profile) {
+			p.Tax = &tax.Inputs{Assets: []tax.Asset{{Owner: "me", Kind: "3a", Label: "at\tthe bank"}}}
+		},
+		"tax.assets[0].amount": func(p *Profile) {
+			p.Tax = &tax.Inputs{Assets: []tax.Asset{{Owner: "me", Kind: "3a", Amount: -1}}}
+		},
+		"tax.assets[0].year": func(p *Profile) {
+			p.Tax = &tax.Inputs{Assets: []tax.Asset{{Owner: "me", Kind: "3a", Year: 1999}}}
+		},
 	} {
 		p := full()
 		change(&p)
@@ -127,5 +152,15 @@ func TestNormalize(t *testing.T) {
 	}
 	if p.Answers.Inventory.Me == nil {
 		t.Error("inventory.me stays null: the UI would read it as not answered")
+	}
+	p = Profile{Tax: &tax.Inputs{}}
+	p.Normalize()
+	if p.Tax.Assets == nil {
+		t.Error("tax.assets stays null")
+	}
+	p = Profile{Tax: &tax.Inputs{Assets: []tax.Asset{{Label: " 3a at the bank "}}}}
+	p.Normalize()
+	if p.Tax.Assets[0].Label != "3a at the bank" {
+		t.Errorf("label not trimmed: %q", p.Tax.Assets[0].Label)
 	}
 }

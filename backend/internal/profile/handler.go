@@ -18,6 +18,7 @@ import (
 	"github.com/trick77/fyrabig/backend/internal/deadlines"
 	"github.com/trick77/fyrabig/backend/internal/pension"
 	"github.com/trick77/fyrabig/backend/internal/store"
+	"github.com/trick77/fyrabig/backend/internal/tax"
 )
 
 // maxBody bounds a profile: a full one is under 2 kB.
@@ -47,6 +48,9 @@ func (a *API) Register(mux *http.ServeMux, guard func(http.Handler) http.Handler
 		"GET /api/pension":    a.pension,
 		"GET /api/ahv":        a.ahv,
 		"GET /api/deadlines":  a.deadlines,
+		"GET /api/taxes":      a.taxes,
+		// Behind the sign-in like the rest, though it is the same list for everyone: nothing here is public.
+		"GET /api/municipalities": municipalities,
 	} {
 		mux.Handle(pattern, guard(h))
 	}
@@ -199,6 +203,47 @@ func (a *API) deadlines(w http.ResponseWriter, r *http.Request) {
 		d.Partner = person(ans.PartnerBirth, ans.PartnerSex, in.Partner, func(g *Groups) []string { return g.Partner })
 	}
 	httpx.WriteJSON(w, http.StatusOK, d)
+}
+
+// Taxes is the tax on the capital withdrawals of the stored profile, with the revision it was worked out from.
+type Taxes struct {
+	Revision int64 `json:"revision"`
+	tax.Result
+}
+
+// taxes answers what drawing the entered assets as capital costs in tax, in the household's years and all at once.
+func (a *API) taxes(w http.ResponseWriter, r *http.Request) {
+	p, err := a.load(r.Context())
+	if err != nil {
+		httpx.ServerError(w, r, err, "could not read the profile")
+		return
+	}
+	in := tax.Inputs{}
+	if p.Tax != nil {
+		in = *p.Tax
+	}
+	h := p.Answers.Household
+	httpx.WriteJSON(w, http.StatusOK, Taxes{Revision: p.Revision, Result: tax.Compare(in, tax.Household{
+		Canton: p.Answers.Canton,
+		Couple: h != "" && h != "single",
+		Joint:  h == "married" || h == "registered",
+	})})
+}
+
+// Directory is the municipalities of one canton, with the day the official directory was read.
+type Directory struct {
+	AsOf           string             `json:"asOf"`
+	Municipalities []tax.Municipality `json:"municipalities"`
+}
+
+// municipalities answers the official directory's entries for ?canton=, by BFS number; none for a canton there is
+// none.
+func municipalities(w http.ResponseWriter, r *http.Request) {
+	list := tax.Municipalities(r.URL.Query().Get("canton"))
+	if list == nil {
+		list = []tax.Municipality{}
+	}
+	httpx.WriteJSON(w, http.StatusOK, Directory{AsOf: tax.MunicipalitiesAsOf, Municipalities: list})
 }
 
 // subject is a person for the AHV calculation. Without a date of birth or sex it comes back unknown rather than

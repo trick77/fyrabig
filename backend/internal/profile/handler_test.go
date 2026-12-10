@@ -194,6 +194,7 @@ func TestWithoutTheGuardNothingIsServed(t *testing.T) {
 		{http.MethodGet, "/api/pension", ""},
 		{http.MethodGet, "/api/ahv", ""},
 		{http.MethodGet, "/api/deadlines", ""},
+		{http.MethodGet, "/api/taxes", ""},
 	} {
 		w := httptest.NewRecorder()
 		mux.ServeHTTP(w, httptest.NewRequest(c.method, c.path, strings.NewReader(c.body)))
@@ -233,6 +234,8 @@ func TestBehindTheSignIn(t *testing.T) {
 		{http.MethodGet, "/api/pension", ""},
 		{http.MethodGet, "/api/ahv", ""},
 		{http.MethodGet, "/api/deadlines", ""},
+		{http.MethodGet, "/api/taxes", ""},
+		{http.MethodGet, "/api/municipalities?canton=ZH", ""},
 	} {
 		if w := do(nil, c.method, c.path, c.body); w.Code != http.StatusUnauthorized {
 			t.Errorf("%s %s without a session: status=%d, want 401", c.method, c.path, w.Code)
@@ -364,6 +367,77 @@ func TestPensionOfACoupleOnly(t *testing.T) {
 		if (c.Partner != nil) != partner || (c.Household != nil) != partner || c.Me == nil {
 			t.Errorf("%s: got %+v, want partner compared: %v", household, c, partner)
 		}
+	}
+}
+
+func get(h http.Handler, path string) *httptest.ResponseRecorder {
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, path, nil))
+	return w
+}
+
+func TestTaxes(t *testing.T) {
+	h, _ := rig(t)
+	// Nothing entered: no variants, and what the result would be worked out with.
+	if got := strings.TrimSpace(get(h, "/api/taxes").Body.String()); got != `{"revision":0,"cantonal":false,"municipal":false,"editions":{"federal":2027}}` {
+		t.Fatalf("body=%s", got)
+	}
+	assets := `"assets":[{"owner":"me","kind":"pk","amount":500000,"year":2030},
+		{"owner":"partner","kind":"3a","label":" at the bank ","amount":500000,"year":2030}]`
+	// The household decides who is taxed as one; the figures are package tax's (its tests work them out).
+	for household, want := range map[string]struct {
+		amount, federal int64
+	}{
+		"married":    {1_000_000, 23_000},
+		"registered": {1_000_000, 23_000},
+		"unmarried":  {1_000_000, 2 * 10_489},
+		"single":     {500_000, 10_489},
+	} {
+		var p Profile
+		if err := json.Unmarshal(call(h, http.MethodGet, "").Body.Bytes(), &p); err != nil {
+			t.Fatal(err)
+		}
+		body := fmt.Sprintf(`{"revision":%d,"answers":{"household":%q,"canton":"ZH"},
+			"tax":{"municipality":261,"confession":"reformed","partnerConfession":"none",%s}}`, p.Revision, household, assets)
+		w := call(h, http.MethodPut, body)
+		if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), `"label":"at the bank"`) {
+			t.Fatalf("%s: put: status=%d body=%s", household, w.Code, w.Body)
+		}
+		var res Taxes
+		if err := json.Unmarshal(get(h, "/api/taxes").Body.Bytes(), &res); err != nil {
+			t.Fatal(err)
+		}
+		if res.Revision != p.Revision+1 || !res.Cantonal || !res.Municipal || res.Plan == nil || res.Together == nil {
+			t.Fatalf("%s: %+v", household, res)
+		}
+		if res.Plan.Amount != want.amount || res.Plan.Federal != want.federal || res.Plan.Municipality == 0 || res.Plan.Church == 0 {
+			t.Errorf("%s: plan %+v, want %+v", household, res.Plan, want)
+		}
+	}
+}
+
+func TestMunicipalities(t *testing.T) {
+	h, _ := rig(t)
+	var d Directory
+	if err := json.Unmarshal(get(h, "/api/municipalities?canton=ZH").Body.Bytes(), &d); err != nil {
+		t.Fatal(err)
+	}
+	if d.AsOf != "2026-01-01" || len(d.Municipalities) != 160 || d.Municipalities[0].Name != "Aeugst am Albis" {
+		t.Errorf("Zurich: as of %s, %d municipalities", d.AsOf, len(d.Municipalities))
+	}
+	// A canton there is none, or none asked for: an empty list, not null.
+	for _, query := range []string{"?canton=XX", ""} {
+		if got := get(h, "/api/municipalities"+query).Body.String(); !strings.Contains(got, `"municipalities":[]`) {
+			t.Errorf("%q: %s", query, got)
+		}
+	}
+}
+
+func TestTaxesStoreFailureIs500(t *testing.T) {
+	mux := http.NewServeMux()
+	(&API{Store: broken{}}).Register(mux, signedIn)
+	if w := get(mux, "/api/taxes"); w.Code != http.StatusInternalServerError {
+		t.Errorf("status=%d, want 500", w.Code)
 	}
 }
 

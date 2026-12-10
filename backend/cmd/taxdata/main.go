@@ -1,0 +1,214 @@
+// Command taxdata turns official downloads into the files package tax embeds, so that the yearly update is a
+// download and one run rather than typing. It reads files, never the network:
+//
+//	go run ./cmd/taxdata -municipalities snapshot.csv -zurich timeseries.csv -year 2026 -out internal/tax/data
+//
+// The downloads:
+//   - municipalities: the official directory of municipalities of the Federal Statistical Office (BFS), as it stands
+//     on one day: https://www.agvchapp.bfs.admin.ch/api/communes/snapshot?date=01-01-2026
+//   - zurich: the municipal multipliers of the canton of Zurich since 2012, Statistisches Amt des Kantons Zürich:
+//     https://www.web.statistik.zh.ch/ogd/data/steuerfuesse/kanton_zuerich_stf_timeseries.csv
+package main
+
+import (
+	"cmp"
+	"encoding/csv"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+func main() {
+	if err := run(os.Args[1:]); err != nil {
+		fmt.Fprintln(os.Stderr, "taxdata:", err)
+		os.Exit(1)
+	}
+}
+
+func run(args []string) error {
+	fs := flag.NewFlagSet("taxdata", flag.ContinueOnError)
+	municipalities := fs.String("municipalities", "", "BFS snapshot of the directory of municipalities (CSV)")
+	zurich := fs.String("zurich", "", "Zurich's multipliers since 2012 (CSV)")
+	year := fs.Int("year", 0, "the tax year to take Zurich's multipliers of")
+	out := fs.String("out", "", "directory to write to")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if *out == "" {
+		return errors.New("-out is required")
+	}
+	if *municipalities != "" {
+		if err := convert(*municipalities, filepath.Join(*out, "municipalities.csv"), Municipalities); err != nil {
+			return err
+		}
+	}
+	if *zurich != "" {
+		to := filepath.Join(*out, fmt.Sprintf("zh_%d.csv", *year))
+		err := convert(*zurich, to, func(r io.Reader, w io.Writer) error { return Zurich(r, w, *year) })
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func convert(from, to string, f func(io.Reader, io.Writer) error) (err error) {
+	in, err := os.Open(from)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = in.Close() }()
+	file, err := os.Create(to)
+	if err != nil {
+		return err
+	}
+	defer func() { err = errors.Join(err, file.Close()) }()
+	if err := f(in, file); err != nil {
+		return fmt.Errorf("%s: %w", from, err)
+	}
+	return nil
+}
+
+// table reads a CSV with a header line into one map per row. The downloads start with a byte order mark.
+func table(r io.Reader) ([]map[string]string, error) {
+	rows, err := csv.NewReader(r).ReadAll()
+	if err != nil {
+		return nil, err
+	}
+	if len(rows) == 0 {
+		return nil, errors.New("empty")
+	}
+	head := rows[0]
+	head[0] = strings.TrimPrefix(head[0], string(rune(0xFEFF)))
+	out := make([]map[string]string, 0, len(rows)-1)
+	for _, row := range rows[1:] {
+		m := make(map[string]string, len(head))
+		for i, name := range head {
+			m[name] = row[i]
+		}
+		out = append(out, m)
+	}
+	return out, nil
+}
+
+// The levels of the BFS directory: a municipality lies in a district, or in a canton that has none.
+const (
+	levelCanton       = "1"
+	levelMunicipality = "3"
+)
+
+// Municipalities writes "number,canton,name" for every municipality of a BFS snapshot, by number.
+func Municipalities(r io.Reader, w io.Writer) error {
+	rows, err := table(r)
+	if err != nil {
+		return err
+	}
+	// Cantons, districts and municipalities number their entries each on their own: only the level above tells
+	// which entry a parent is.
+	type key struct{ level, code string }
+	byCode := map[key]map[string]string{}
+	for _, row := range rows {
+		byCode[key{row["Level"], row["HistoricalCode"]}] = row
+	}
+	canton := func(row map[string]string) (string, error) {
+		for level := 2; level >= 1; level-- {
+			parent, ok := byCode[key{strconv.Itoa(level), row["Parent"]}]
+			if !ok {
+				continue
+			}
+			if parent["Level"] == levelCanton {
+				return parent["ShortName"], nil
+			}
+			row = parent
+		}
+		return "", fmt.Errorf("no canton above %q", row["Name"])
+	}
+	type entry struct {
+		number       int
+		canton, name string
+	}
+	var list []entry
+	for _, row := range rows {
+		if row["Level"] != levelMunicipality {
+			continue
+		}
+		number, err := strconv.Atoi(row["BfsCode"])
+		if err != nil {
+			return fmt.Errorf("municipality %q: %w", row["Name"], err)
+		}
+		c, err := canton(row)
+		if err != nil {
+			return err
+		}
+		list = append(list, entry{number, c, row["Name"]})
+	}
+	if len(list) == 0 {
+		return errors.New("no municipality in it")
+	}
+	slices.SortFunc(list, func(a, b entry) int { return cmp.Compare(a.number, b.number) })
+	out := csv.NewWriter(w)
+	for _, e := range list {
+		_ = out.Write([]string{strconv.Itoa(e.number), e.canton, e.name})
+	}
+	out.Flush()
+	return out.Error()
+}
+
+// Zurich writes "number,municipality,reformed,catholic,christ_catholic,varies" for one year of Zurich's multipliers,
+// in percent of the simple state tax. The download gives each church's multiplier together with the municipality's;
+// here it stands alone. Up to three values per column are a municipality whose parts (school or parish) levy
+// differently: the first is written and varies set to 1.
+func Zurich(r io.Reader, w io.Writer, year int) error {
+	rows, err := table(r)
+	if err != nil {
+		return err
+	}
+	out := csv.NewWriter(w)
+	found := false
+	for _, row := range rows {
+		if row["YEAR"] != strconv.Itoa(year) {
+			continue
+		}
+		found = true
+		num := func(column string) (int, error) {
+			v, err := strconv.Atoi(row[column])
+			if err != nil || v <= 0 {
+				return 0, fmt.Errorf("%s %s: %q is no multiplier", row["GDE_NAME"], column, row[column])
+			}
+			return v, nil
+		}
+		base, err := num("STF_O_KIRCHE1")
+		if err != nil {
+			return err
+		}
+		line := []string{row["BFSNR"], strconv.Itoa(base)}
+		for _, column := range []string{"STF_REF1", "STF_KATH1", "STF_CKRKATH1"} {
+			with, err := num(column)
+			if err != nil {
+				return err
+			}
+			if with < base {
+				return fmt.Errorf("%s %s: below the municipality's own", row["GDE_NAME"], column)
+			}
+			line = append(line, strconv.Itoa(with-base))
+		}
+		varies := "0"
+		for _, column := range []string{"STF_O_KIRCHE2", "STF_REF2", "STF_KATH2", "STF_CKRKATH2"} {
+			if v := row[column]; v != "" && v != "0" {
+				varies = "1"
+			}
+		}
+		_ = out.Write(append(line, varies))
+	}
+	if !found {
+		return fmt.Errorf("no row for %d", year)
+	}
+	out.Flush()
+	return out.Error()
+}

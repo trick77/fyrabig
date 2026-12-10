@@ -1,0 +1,248 @@
+// Package tax works out the tax on drawing pension assets as capital: pension fund, vested benefits and pillar 3a.
+// Federation, canton, municipality and church each levy it apart from all other income, on what falls due in one
+// tax year together, which is why the years the assets are drawn in matter. It compares the household's own plan
+// with drawing everything in one year; it recommends nothing. Every figure of law in here stands next to its source
+// and the year it holds for; tomorrow's years are worked out with today's law.
+package tax
+
+import (
+	"cmp"
+	"slices"
+)
+
+// The owners of an asset. Pension assets belong to one person, never to the household.
+const (
+	Me      = "me"
+	Partner = "partner"
+)
+
+// The kinds of pension assets a capital benefit comes from. All are taxed alike; the kind is the household's label.
+const (
+	Fund     = "pk"
+	Vested   = "fz"
+	Pillar3a = "3a"
+)
+
+// Kinds and Owners list the codes a profile may hold.
+var (
+	Kinds  = []string{Fund, Vested, Pillar3a}
+	Owners = []string{Me, Partner}
+)
+
+// Asset is one pot the household means to draw as capital.
+type Asset struct {
+	Owner string `json:"owner"`
+	Kind  string `json:"kind"`
+	// Label is the household's own name for it ("3a at the bank").
+	Label string `json:"label,omitempty"`
+	// Amount in whole francs, Year the calendar year it is drawn in; a zero is a field not entered yet.
+	Amount int64 `json:"amount"`
+	Year   int   `json:"year"`
+}
+
+// Inputs is what the household entered. It is stored with the profile.
+type Inputs struct {
+	// Municipality is the BFS number of the municipality of residence, 0 until chosen.
+	Municipality int `json:"municipality,omitempty"`
+	// Confession and PartnerConfession decide on the church tax; empty until chosen.
+	Confession        string  `json:"confession,omitempty"`
+	PartnerConfession string  `json:"partnerConfession,omitempty"`
+	Assets            []Asset `json:"assets"`
+}
+
+// Household is what the calculation needs of the entry conversation.
+type Household struct {
+	// Canton is the two-letter code of the canton of residence.
+	Canton string
+	// Couple is set when two people are planned, Joint when they are taxed together: married or in a registered
+	// partnership.
+	Couple, Joint bool
+}
+
+// Levels is a tax by who levies it, in whole francs. Total is the sum of the four as shown, so the columns add up.
+type Levels struct {
+	Federal      int64 `json:"federal"`
+	Canton       int64 `json:"canton"`
+	Municipality int64 `json:"municipality"`
+	Church       int64 `json:"church"`
+	Total        int64 `json:"total"`
+}
+
+func (l *Levels) add(o Levels) {
+	l.Federal += o.Federal
+	l.Canton += o.Canton
+	l.Municipality += o.Municipality
+	l.Church += o.Church
+	l.Total += o.Total
+}
+
+// Year is what one tax year costs: everything drawn in it, and the tax on it.
+type Year struct {
+	Year   int   `json:"year"`
+	Amount int64 `json:"amount"`
+	Levels
+}
+
+// Variant is one way of spreading the withdrawals.
+type Variant struct {
+	Years []Year `json:"years"`
+	// Amount and the levels are the sums over the years.
+	Amount int64 `json:"amount"`
+	Levels
+}
+
+// Editions says which years' figures the result was worked out with.
+type Editions struct {
+	// Federal and Canton are the latest tax years the tariffs are known for; Canton is 0 for a canton whose tariff
+	// is not in yet.
+	Federal int `json:"federal"`
+	Canton  int `json:"canton,omitempty"`
+	// Multipliers is the tax year of the municipality's and the churches' multipliers.
+	Multipliers int `json:"multipliers,omitempty"`
+}
+
+// Result is the comparison; Plan and Together are nil until an asset has an amount and a year.
+type Result struct {
+	// Plan is the household's own years, Together everything in the first of them.
+	Plan     *Variant `json:"plan,omitempty"`
+	Together *Variant `json:"together,omitempty"`
+	// Cantonal is set when the canton's tariff is in: without it only the federal tax is worked out. Municipal is
+	// set when the municipality's and the churches' multipliers went in too.
+	Cantonal  bool `json:"cantonal"`
+	Municipal bool `json:"municipal"`
+	// Varies is set for a municipality whose parts levy differently (Multipliers.Varies).
+	Varies   bool     `json:"varies,omitempty"`
+	Editions Editions `json:"editions"`
+}
+
+// canton works out one canton's taxes on the capital benefits of one tax year, in Rappen: the canton's own, the
+// municipality's and the churches'. m is nil as long as no municipality is chosen. A canton is code, not a table:
+// they differ in how they tax, not only in what.
+type canton struct {
+	tax func(amount int64, married bool, year int, m *Multipliers, confessions []string) (canton, municipality, church int64)
+	// multipliers finds a municipality's, nil when it has none on record.
+	multipliers func(number int) *Multipliers
+	// tariff and multiplierYear are the editions on record.
+	tariff         func() int
+	multiplierYear int
+}
+
+var cantons = map[string]canton{
+	"ZH": {
+		tax:            zurich,
+		multipliers:    func(number int) *Multipliers { return zurichRates()[number] },
+		tariff:         func() int { return latest(zurichTariffs) },
+		multiplierYear: zurichMultiplierYear,
+	},
+}
+
+func latest[T any](known map[int]T) int {
+	last := 0
+	for y := range known {
+		last = max(last, y)
+	}
+	return last
+}
+
+// unit is who is taxed as one: a person, or a couple taxed jointly.
+type unit struct {
+	married     bool
+	confessions []string
+	amounts     map[int]int64
+}
+
+// Compare works out both variants. Assets without an amount or a year are left out, as are a partner's where no
+// partner is planned.
+func Compare(in Inputs, h Household) Result {
+	res := Result{Editions: Editions{Federal: latest(federalTariffs)}}
+	c, cantonal := cantons[h.Canton]
+	var m *Multipliers
+	if cantonal {
+		res.Cantonal = true
+		res.Editions.Canton = c.tariff()
+		// A municipality of another canton is one chosen before the household moved.
+		if mun, ok := directory().byNumber[in.Municipality]; ok && mun.canton == h.Canton {
+			m = c.multipliers(in.Municipality)
+		}
+		if m != nil {
+			res.Municipal, res.Varies = true, m.Varies
+			res.Editions.Multipliers = c.multiplierYear
+		}
+	}
+
+	units := map[string]*unit{}
+	first := 0
+	for _, a := range in.Assets {
+		if a.Amount <= 0 || a.Year <= 0 || a.Owner == Partner && !h.Couple {
+			continue
+		}
+		key := a.Owner
+		if h.Joint {
+			key = ""
+		}
+		u := units[key]
+		if u == nil {
+			u = &unit{married: h.Joint, amounts: map[int]int64{}}
+			switch {
+			case h.Joint:
+				u.confessions = []string{in.Confession, in.PartnerConfession}
+			case a.Owner == Partner:
+				u.confessions = []string{in.PartnerConfession}
+			default:
+				u.confessions = []string{in.Confession}
+			}
+			units[key] = u
+		}
+		u.amounts[a.Year] += a.Amount
+		if first == 0 || a.Year < first {
+			first = a.Year
+		}
+	}
+	if len(units) == 0 {
+		return res
+	}
+
+	levy := func(amount int64, u *unit, year int) Levels {
+		l := Levels{Federal: francs(federal(amount, u.married, year))}
+		if cantonal {
+			ct, mu, ch := c.tax(amount, u.married, year, m, u.confessions)
+			l.Canton, l.Municipality, l.Church = francs(ct), francs(mu), francs(ch)
+		}
+		l.Total = l.Federal + l.Canton + l.Municipality + l.Church
+		return l
+	}
+	variant := func(year func(int) int) *Variant {
+		byYear := map[int]*Year{}
+		for _, u := range units {
+			sums := map[int]int64{}
+			for y, amount := range u.amounts {
+				sums[year(y)] += amount
+			}
+			for y, amount := range sums {
+				entry := byYear[y]
+				if entry == nil {
+					entry = &Year{Year: y}
+					byYear[y] = entry
+				}
+				entry.Amount += amount
+				entry.add(levy(amount, u, y))
+			}
+		}
+		v := &Variant{}
+		for _, entry := range byYear {
+			v.Years = append(v.Years, *entry)
+			v.Amount += entry.Amount
+			v.add(entry.Levels)
+		}
+		slices.SortFunc(v.Years, func(a, b Year) int { return cmp.Compare(a.Year, b.Year) })
+		return v
+	}
+	res.Plan = variant(func(y int) int { return y })
+	res.Together = variant(func(int) int { return first })
+	return res
+}
+
+// francs rounds Rappen to whole francs, half a franc up.
+func francs(rappen int64) int64 {
+	return (rappen + 50) / 100
+}
