@@ -215,7 +215,8 @@ func Compare(me, partner *Subject, joint bool, year int) Result {
 func amounts(year int) (int, int64) {
 	for _, m := range minimums {
 		if year >= m.from {
-			return year, m.minimum
+			// No later year than the newest edition read: beyond it the amount may have moved on.
+			return min(year, minimums[0].from), m.minimum
 		}
 	}
 	last := minimums[len(minimums)-1]
@@ -340,6 +341,8 @@ func adjust(rate int, sum int64, n int) int64 {
 type draw struct {
 	pension    int64
 	ref, start int
+	// capped is the pension once the ceiling cut it; household sets it.
+	capped int64
 }
 
 func (s *Subject) draw() draw {
@@ -384,9 +387,15 @@ func household(ds []draw, ceiling int64) *Household {
 		to = max(to, d.start, d.ref)
 	}
 	res.Capped = ceiling > 0 && sum > ceiling
+	// The first pension is rounded to the franc (AHVV Art. 53 para. 2) and the second gets the rest: rounded each on
+	// its own, two halves would both go up and the sum end a franc above the ceiling the page names.
+	if res.Capped {
+		ds[0].capped = divRound(ds[0].pension*ceiling, sum)
+		ds[1].capped = ceiling - ds[0].capped
+	}
 	base := func(d draw, m int) int64 {
 		if res.Capped && m >= both {
-			return divRound(d.pension*ceiling, sum)
+			return d.capped
 		}
 		return d.pension
 	}

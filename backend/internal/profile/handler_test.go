@@ -339,6 +339,20 @@ func TestAHVOfAHousehold(t *testing.T) {
 	}
 }
 
+func TestAHVLeavesAHalfEnteredFundOut(t *testing.T) {
+	h, _ := rig(t)
+	// The partner's statement lacks its pension: no fund figure rather than one person's.
+	save(t, h, `{"answers":{"birth":"1966-03-15","sex":"male","household":"married",
+		"partnerBirth":"1970-07-01","partnerSex":"female"},
+		"ahv":{"me":{"pension":2000,"early":24,"late":60},"partner":{"pension":1800,"early":24,"late":60}},
+		"pension":{"share":50,"return":0,"me":{"age":65,"capital":500000,"pension":30000},
+		"partner":{"age":64,"capital":200000,"pension":0}}}`)
+	f := getAHV(t, h)
+	if f.Household == nil || f.Fund != nil || f.Total != nil {
+		t.Errorf("household %+v fund %v total %v", f.Household, f.Fund, f.Total)
+	}
+}
+
 func TestAHVWaitsForThePartner(t *testing.T) {
 	h, _ := rig(t)
 	// The partner's sex is not asked yet: no reference age for her, and no sum for the couple.
