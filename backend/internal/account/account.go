@@ -139,13 +139,31 @@ func LoadKey(dir string) ([]byte, error) {
 		return nil, err
 	}
 	// Link fails when the file is there: two processes starting at once must not each sign with a key of their own.
-	if err := os.Link(tmp.Name(), path); err != nil {
-		if errors.Is(err, os.ErrExist) {
-			return LoadKey(dir)
-		}
-		return nil, err
+	err = os.Link(tmp.Name(), path)
+	if errors.Is(err, os.ErrExist) {
+		return LoadKey(dir)
+	}
+	if err != nil {
+		// A filesystem without hard links (a network share, exFAT): written in place then.
+		return key, writeNew(path, key)
 	}
 	return key, nil
+}
+
+// writeNew creates path with data and fails when it is there. A write cut short leaves no file behind.
+func writeNew(path string, data []byte) error {
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600) //nolint:gosec // the data directory is the operator's
+	if err != nil {
+		return err
+	}
+	_, err = f.Write(data)
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		_ = os.Remove(path)
+	}
+	return err
 }
 
 // LocalHost reports whether a request's Host names this machine itself: localhost or a loopback address, with or
