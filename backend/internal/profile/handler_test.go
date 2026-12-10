@@ -382,8 +382,8 @@ func TestTaxes(t *testing.T) {
 	if got := strings.TrimSpace(get(h, "/api/taxes").Body.String()); got != `{"revision":0,"cantonal":false,"municipal":false,"editions":{"federal":2027}}` {
 		t.Fatalf("body=%s", got)
 	}
-	assets := `"assets":[{"owner":"me","kind":"pk","amount":500000,"year":2030},
-		{"owner":"partner","kind":"3a","label":" at the bank ","amount":500000,"year":2030}]`
+	assets := `"assets":[{"id":1,"owner":"me","kind":"pk","amount":500000,"year":2030},
+		{"id":2,"owner":"partner","kind":"3a","label":" at the bank ","amount":500000,"year":2030}]`
 	// The household decides who is taxed as one; the figures are package tax's (its tests work them out).
 	for household, want := range map[string]struct {
 		amount, federal int64

@@ -1,7 +1,10 @@
 // Command taxdata turns official downloads into the files package tax embeds, so that the yearly update is a
 // download and one run rather than typing. It reads files, never the network:
 //
-//	go run ./cmd/taxdata -municipalities snapshot.csv -zurich timeseries.csv -year 2026 -out internal/tax/data
+//	go run ./cmd/taxdata -municipalities snapshot.csv -date 2026-01-01 -zurich timeseries.csv -year 2026 \
+//	    -out internal/tax/data
+//
+// What a file stands for goes into its name; the one it replaces is removed.
 //
 // The downloads:
 //   - municipalities: the official directory of municipalities of the Federal Statistical Office (BFS), as it stands
@@ -11,6 +14,7 @@
 package main
 
 import (
+	"bytes"
 	"cmp"
 	"encoding/csv"
 	"errors"
@@ -22,6 +26,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 )
 
 func main() {
@@ -35,6 +40,7 @@ func run(args []string) error {
 	fs := flag.NewFlagSet("taxdata", flag.ContinueOnError)
 	municipalities := fs.String("municipalities", "", "BFS snapshot of the directory of municipalities (CSV)")
 	zurich := fs.String("zurich", "", "Zurich's multipliers since 2012 (CSV)")
+	date := fs.String("date", "", "the day the snapshot stands for (YYYY-MM-DD)")
 	year := fs.Int("year", 0, "the tax year to take Zurich's multipliers of")
 	out := fs.String("out", "", "directory to write to")
 	if err := fs.Parse(args); err != nil {
@@ -44,33 +50,51 @@ func run(args []string) error {
 		return errors.New("-out is required")
 	}
 	if *municipalities != "" {
-		if err := convert(*municipalities, filepath.Join(*out, "municipalities.csv"), Municipalities); err != nil {
+		if _, err := time.Parse(time.DateOnly, *date); err != nil {
+			return errors.New("-municipalities needs -date, the day of the snapshot (YYYY-MM-DD)")
+		}
+		if err := convert(*municipalities, *out, "municipalities_", *date, Municipalities); err != nil {
 			return err
 		}
 	}
 	if *zurich != "" {
-		to := filepath.Join(*out, fmt.Sprintf("zh_%d.csv", *year))
-		err := convert(*zurich, to, func(r io.Reader, w io.Writer) error { return Zurich(r, w, *year) })
-		if err != nil {
+		if *year <= 0 {
+			return errors.New("-zurich needs -year")
+		}
+		convertYear := func(r io.Reader, w io.Writer) error { return Zurich(r, w, *year) }
+		if err := convert(*zurich, *out, "zh_", strconv.Itoa(*year), convertYear); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func convert(from, to string, f func(io.Reader, io.Writer) error) (err error) {
+// convert writes dir/<kind><stamp>.csv from the download and removes the files of that kind it replaces: package
+// tax reads the one that is there. Nothing is touched unless the download converts.
+func convert(from, dir, kind, stamp string, f func(io.Reader, io.Writer) error) error {
 	in, err := os.Open(from) //nolint:gosec // the paths are the arguments of whoever runs it
 	if err != nil {
 		return err
 	}
 	defer func() { _ = in.Close() }()
-	file, err := os.Create(to) //nolint:gosec // as above
+	var converted bytes.Buffer
+	if err := f(in, &converted); err != nil {
+		return fmt.Errorf("%s: %w", from, err)
+	}
+	to := filepath.Join(dir, kind+stamp+".csv")
+	if err := os.WriteFile(to, converted.Bytes(), 0o644); err != nil { //nolint:gosec // as above; data anyone may read
+		return err
+	}
+	before, err := filepath.Glob(filepath.Join(dir, kind+"*.csv"))
 	if err != nil {
 		return err
 	}
-	defer func() { err = errors.Join(err, file.Close()) }()
-	if err := f(in, file); err != nil {
-		return fmt.Errorf("%s: %w", from, err)
+	for _, old := range before {
+		if old != to {
+			if err := os.Remove(old); err != nil {
+				return err
+			}
+		}
 	}
 	return nil
 }

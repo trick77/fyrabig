@@ -31,6 +31,8 @@ var (
 
 // Asset is one pot the household means to draw as capital.
 type Asset struct {
+	// ID tells the pots of one household apart, whatever their order: the client gives each a number of its own.
+	ID    int    `json:"id"`
 	Owner string `json:"owner"`
 	Kind  string `json:"kind"`
 	// Label is the household's own name for it ("3a at the bank").
@@ -93,8 +95,9 @@ type Variant struct {
 
 // Editions says which years' figures the result was worked out with.
 type Editions struct {
-	// Federal and Canton are the latest tax years the tariffs are known for; Canton is 0 for a canton whose tariff
-	// is not in yet.
+	// Federal and Canton are the tax years of the latest tariffs that went into the result: those of the last year
+	// something is drawn in, and the latest on record as long as nothing is. An earlier year of a plan may have
+	// been worked out with an earlier tariff. Canton is 0 for a canton whose tariff is not in yet.
 	Federal int `json:"federal"`
 	Canton  int `json:"canton,omitempty"`
 	// Multipliers is the tax year of the municipality's and the churches' multipliers.
@@ -122,27 +125,22 @@ type canton struct {
 	tax func(amount int64, married bool, year int, m *Multipliers, confessions []string) (canton, municipality, church int64)
 	// multipliers finds a municipality's, nil when it has none on record.
 	multipliers func(number int) *Multipliers
-	// tariff and multiplierYear are the editions on record.
-	tariff         func() int
-	multiplierYear int
+	// tariff is the tax year of the tariff a year is worked out with, multiplierYear that of the multipliers.
+	tariff         func(year int) int
+	multiplierYear func() int
 }
 
 var cantons = map[string]canton{
 	"ZH": {
 		tax:            zurich,
-		multipliers:    func(number int) *Multipliers { return zurichRates()[number] },
-		tariff:         func() int { return latest(zurichTariffs) },
-		multiplierYear: zurichMultiplierYear,
+		multipliers:    func(number int) *Multipliers { return zurichRates().byNumber[number] },
+		tariff:         func(year int) int { return edition(zurichTariffs, year) },
+		multiplierYear: func() int { return zurichRates().year },
 	},
 }
 
-func latest[T any](known map[int]T) int {
-	last := 0
-	for y := range known {
-		last = max(last, y)
-	}
-	return last
-}
+// anyYear stands for no year in particular: its edition is the latest on record.
+const anyYear = 9999
 
 // unit is who is taxed as one: a person, or a couple taxed jointly.
 type unit struct {
@@ -154,24 +152,24 @@ type unit struct {
 // Compare works out both variants. Assets without an amount or a year are left out, as are a partner's where no
 // partner is planned.
 func Compare(in Inputs, h Household) Result {
-	res := Result{Editions: Editions{Federal: latest(federalTariffs)}}
+	res := Result{Editions: Editions{Federal: edition(federalTariffs, anyYear)}}
 	c, cantonal := cantons[h.Canton]
 	var m *Multipliers
 	if cantonal {
 		res.Cantonal = true
-		res.Editions.Canton = c.tariff()
+		res.Editions.Canton = c.tariff(anyYear)
 		// A municipality of another canton is one chosen before the household moved.
 		if mun, ok := directory().byNumber[in.Municipality]; ok && mun.canton == h.Canton {
 			m = c.multipliers(in.Municipality)
 		}
 		if m != nil {
 			res.Municipal, res.Varies = true, m.Varies
-			res.Editions.Multipliers = c.multiplierYear
+			res.Editions.Multipliers = c.multiplierYear()
 		}
 	}
 
 	units := map[string]*unit{}
-	first := 0
+	first, last := 0, 0
 	for _, a := range in.Assets {
 		if a.Amount <= 0 || a.Year <= 0 || a.Owner == Partner && !h.Couple {
 			continue
@@ -197,9 +195,14 @@ func Compare(in Inputs, h Household) Result {
 		if first == 0 || a.Year < first {
 			first = a.Year
 		}
+		last = max(last, a.Year)
 	}
 	if len(units) == 0 {
 		return res
+	}
+	res.Editions.Federal = edition(federalTariffs, last)
+	if cantonal {
+		res.Editions.Canton = c.tariff(last)
 	}
 
 	levy := func(amount int64, u *unit, year int) Levels {

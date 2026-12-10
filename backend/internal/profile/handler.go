@@ -243,7 +243,7 @@ func municipalities(w http.ResponseWriter, r *http.Request) {
 	if list == nil {
 		list = []tax.Municipality{}
 	}
-	httpx.WriteJSON(w, http.StatusOK, Directory{AsOf: tax.MunicipalitiesAsOf, Municipalities: list})
+	httpx.WriteJSON(w, http.StatusOK, Directory{AsOf: tax.MunicipalitiesAsOf(), Municipalities: list})
 }
 
 // subject is a person for the AHV calculation. Without a date of birth or sex it comes back unknown rather than
