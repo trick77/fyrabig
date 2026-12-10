@@ -34,6 +34,20 @@ export function storeDraft(p: Profile): void {
   }
 }
 
+// Written when this tab signs in or out. The cookie is the browser's, what a
+// tab shows is its own: another tab still showing the account from before
+// would save that account's profile into the one signed in now.
+export const SESSION_SIGNAL = "session-changed";
+
+// announceSession tells the browser's other tabs to ask who is signed in.
+export function announceSession(): void {
+  try {
+    localStorage.setItem(SESSION_SIGNAL, String(Date.now()));
+  } catch {
+    // Without storage there is nothing the tabs share but the cookie.
+  }
+}
+
 export function clearDraft(): void {
   try {
     localStorage.removeItem(STORAGE_KEY);
