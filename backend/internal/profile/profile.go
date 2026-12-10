@@ -10,6 +10,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/trick77/fyrabig/backend/internal/ahv"
 	"github.com/trick77/fyrabig/backend/internal/pension"
 )
 
@@ -29,16 +30,22 @@ type Profile struct {
 	// Pension is what the household entered from its pension fund statements, and what it assumes; nil until it
 	// entered something.
 	Pension *pension.Inputs `json:"pension,omitempty"`
+	// AHV is what the household entered from the forecasts of its AHV pensions, and how it thinks of drawing them;
+	// nil until it entered something.
+	AHV *ahv.Inputs `json:"ahv,omitempty"`
 }
 
 // Answers holds one field per question; a zero field is a question not answered yet. The "2" fields are the
 // partner's.
 type Answers struct {
-	Name         string `json:"name,omitempty"`
-	Birth        string `json:"birth,omitempty"`
+	Name  string `json:"name,omitempty"`
+	Birth string `json:"birth,omitempty"`
+	// Sex is asked because the AHV reference age of women born up to 1969 differs (package ahv).
+	Sex          string `json:"sex,omitempty"`
 	Household    string `json:"household,omitempty"`
 	PartnerName  string `json:"partnerName,omitempty"`
 	PartnerBirth string `json:"partnerBirth,omitempty"`
+	PartnerSex   string `json:"partnerSex,omitempty"`
 	Canton       string `json:"canton,omitempty"`
 	Work         string `json:"work,omitempty"`
 	Pensum       string `json:"pensum,omitempty"`
@@ -65,12 +72,14 @@ type Groups struct {
 // The codes each choice takes. The UI holds the same lists (ui/src/entry/questions.ts).
 var (
 	languages  = []string{"de", "fr", "it", "en"}
+	sexes      = []string{Female, "male"}
 	households = []string{"single", "married", "registered", "unmarried"}
 	cantons    = []string{"AG", "AI", "AR", "BE", "BL", "BS", "FR", "GE", "GL", "GR", "JU", "LU", "NE", "NW", "OW",
 		"SG", "SH", "SO", "SZ", "TG", "TI", "UR", "VD", "VS", "ZG", "ZH"}
 	works   = []string{"employed", "self_employed", "both", "none"}
 	pensums = []string{"100", "80-90", "50-70", "under-50"}
 	whens   = []string{"early", "regular", "later", "gradual", "unknown"}
+	draws   = []string{ahv.Early, ahv.Reference, ahv.Late}
 
 	inventoryPerson = []string{"pk", "fz", "3a", "life"}
 	inventoryShared = []string{"home", "savings"}
@@ -92,7 +101,12 @@ const (
 	minShare  = 1
 	maxShare  = 99
 	maxReturn = 1000
+	// Several times the highest AHV pension a month: beyond it a yearly amount was typed.
+	maxMonthly = 10_000
 )
+
+// Female is the code of the one sex the calculation treats differently.
+const Female = "female"
 
 // Normalize trims the free text and fills the lists a client may leave out, so the stored document has one shape.
 func (p *Profile) Normalize() {
@@ -117,6 +131,8 @@ func (p *Profile) Validate() error {
 		oneOf("answers.household", a.Household, households),
 		name("answers.partnerName", a.PartnerName),
 		birth("answers.partnerBirth", a.PartnerBirth),
+		oneOf("answers.sex", a.Sex, sexes),
+		oneOf("answers.partnerSex", a.PartnerSex, sexes),
 		oneOf("answers.canton", a.Canton, cantons),
 		oneOf("answers.work", a.Work, works),
 		oneOf("answers.pensum", a.Pensum, pensums),
@@ -138,7 +154,24 @@ func (p *Profile) Validate() error {
 			within("pension.return", int64(in.Return), 0, maxReturn),
 		)
 	}
+	if in := p.AHV; in != nil {
+		checks = append(checks, forecast("ahv.me", in.Me), forecast("ahv.partner", in.Partner))
+	}
 	return errors.Join(checks...)
+}
+
+// forecast checks one person's AHV entries; a pension of zero is one not entered yet. The spans of drawing earlier
+// and later are the law's (package ahv).
+func forecast(field string, s *ahv.Person) error {
+	if s == nil {
+		return nil
+	}
+	return errors.Join(
+		within(field+".pension", s.Pension, 0, maxMonthly),
+		within(field+".early", int64(s.Early), 1, ahv.MaxEarly),
+		within(field+".late", int64(s.Late), ahv.MinLate, ahv.MaxLate),
+		oneOf(field+".choice", s.Choice, draws),
+	)
 }
 
 // statement checks one person's figures; a zero is a field not entered yet.
