@@ -2,6 +2,7 @@ import type { Forecast } from "./ahv/model";
 import type { Deadlines } from "./deadlines/model";
 import type { Profile } from "./entry/questions";
 import type { Comparison } from "./pension/model";
+import type { Directory, Taxes } from "./taxes/model";
 
 // Replaceable, so tests answer the API without a server.
 type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
@@ -151,6 +152,18 @@ export const api = {
   // The AHV pensions drawn earlier or later, worked out the same way.
   forecast: async (): Promise<Forecast> =>
     (await (await send("GET", undefined, "/api/ahv")).json()) as Forecast,
+  // The tax on the capital withdrawals, in the household's years and at once.
+  taxes: async (): Promise<Taxes> =>
+    (await (await send("GET", undefined, "/api/taxes")).json()) as Taxes,
+  // The official directory's municipalities of one canton.
+  municipalities: async (canton: string): Promise<Directory> =>
+    (await (
+      await send(
+        "GET",
+        undefined,
+        `/api/municipalities?canton=${encodeURIComponent(canton)}`,
+      )
+    ).json()) as Directory,
   // What is to do by when, read from the stored profile.
   deadlines: async (): Promise<Deadlines> =>
     (await (

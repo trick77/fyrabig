@@ -499,6 +499,83 @@ export const fr = {
     source:
       "Sources : LAVS art. 21, 34, 34ter, 35, 39, 40 et 40a, RAVS art. 55ter et 56bis, mémentos 3.01 et 3.04 de l’AVS/AI. Montants : état {{year}}.",
   },
+  taxes: {
+    kicker: "Impôts",
+    title: "Que coûte le retrait en capital ?",
+    intro:
+      "Qui retire en capital un avoir de la caisse de pension, d’un compte de libre passage ou du pilier 3a paie une fois un impôt dessus : à la Confédération, au canton, à la commune et à l’Église, séparément des autres revenus. Ce qui est versé la même année est additionné. Ici, ton plan figure à côté du retrait de tout la même année.",
+    where: "Domicile et confession",
+    whereHint:
+      "Tu habites dans le canton de {{canton}}. La commune détermine le coefficient d’impôt, la confession l’impôt ecclésiastique.",
+    municipality: "Commune de domicile",
+    confession: "Confession",
+    confessionOf: "Confession de {{name}}",
+    choose: "À choisir",
+    confessions: {
+      reformed: "Évangélique réformée",
+      catholic: "Catholique romaine",
+      christ_catholic: "Catholique chrétienne",
+      none: "Autre ou aucune",
+    },
+    assets: "Avoirs et année du retrait",
+    assetsHint:
+      "Saisis séparément chaque avoir que tu veux retirer en capital, avec l’année du versement. Déplace les années et regarde ce qui change.",
+    asset: "Avoir {{n}}",
+    kind: "Type",
+    kinds: {
+      pk: "Caisse de pension",
+      fz: "Libre passage",
+      "3a": "Pilier 3a",
+    },
+    label: "Désignation (facultatif)",
+    amount: "Montant, en francs",
+    year: "Année du versement",
+    invalidYear: "Indique une année entre {{min}} et {{max}}.",
+    add: "Ajouter un avoir",
+    remove: "Supprimer",
+    takeOver: "Reprendre le capital de « Rente ou capital » : {{amount}}",
+    compare: "Les deux voies côte à côte",
+    plan: "Ton plan",
+    together: "Tout la même année",
+    sum: "Toutes les années",
+    drawn: "Retrait",
+    federal: "Confédération",
+    canton: "Canton",
+    municipal: "Commune",
+    church: "Église",
+    total: "Impôts",
+    open: "encore ouvert",
+    same: "Ton plan retire tout la même année : il n’y a pas de différence.",
+    less: "Ton plan coûte {{amount}} d’impôts de moins que le retrait de tout la même année.",
+    more: "Ton plan coûte {{amount}} d’impôts de plus que le retrait de tout la même année.",
+    empty:
+      "Dès qu’un avoir a un montant et une année, les impôts figurent ici.",
+    failed: "Les impôts n’ont pas pu être calculés.",
+    noCanton:
+      "Le barème du canton de {{canton}} n’est pas encore enregistré. Seul l’impôt fédéral est calculé pour l’instant ; canton, commune et Église s’y ajoutent et forment en général la plus grande part.",
+    noMunicipality:
+      "Sans commune de domicile, les impôts de la commune et de l’Église manquent dans les totaux.",
+    notes: "Bon à savoir",
+    noteYear:
+      "Tous les retraits en capital de la même année sont additionnés et imposés ensemble. Plus la somme est élevée, plus le taux l’est.",
+    noteYearJoint:
+      "Tous les retraits en capital de la même année sont additionnés et imposés ensemble, pour les couples mariés et les partenaires enregistrés ceux des deux. Plus la somme est élevée, plus le taux l’est.",
+    noteToday:
+      "Le calcul utilise les barèmes et les coefficients d’aujourd’hui, aussi pour les années à venir. Les deux changent d’année en année.",
+    noteVaries:
+      "Dans ta commune, les coefficients diffèrent selon le quartier. Le calcul utilise le premier que cite la liste officielle.",
+    noteEstimate:
+      "C’est une estimation. Seule la taxation de l’administration fiscale fait foi ; ton institution de prévoyance décide si un retrait en plusieurs parts est possible.",
+    source: "Sources : LIFD art. 36 et 38, barème {{year}}.",
+    sourceCanton: {
+      ZH: "Loi fiscale du canton de Zurich §§ 35 et 37, barème {{year}}.",
+    },
+    sourceMultipliers: {
+      ZH: "Coefficients {{year}} : Office de statistique du canton de Zurich.",
+    },
+    sourceDirectory:
+      "Communes : répertoire officiel de l’Office fédéral de la statistique, état au {{date}}.",
+  },
   deadlines: {
     kicker: "Délais",
     title: "Que faire, et jusqu’à quand",

@@ -59,12 +59,12 @@ func run(args []string) error {
 }
 
 func convert(from, to string, f func(io.Reader, io.Writer) error) (err error) {
-	in, err := os.Open(from)
+	in, err := os.Open(from) //nolint:gosec // the paths are the arguments of whoever runs it
 	if err != nil {
 		return err
 	}
 	defer func() { _ = in.Close() }()
-	file, err := os.Create(to)
+	file, err := os.Create(to) //nolint:gosec // as above
 	if err != nil {
 		return err
 	}

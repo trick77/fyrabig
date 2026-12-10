@@ -493,6 +493,83 @@ export const en = {
     source:
       "Sources: AHVG art. 21, 34, 34ter, 35, 39, 40 and 40a, AHVV art. 55ter and 56bis, AHV/IV leaflets 3.01 and 3.04. Amounts as of {{year}}.",
   },
+  taxes: {
+    kicker: "Taxes",
+    title: "What does taking capital cost?",
+    intro:
+      "Whoever takes savings from the pension fund, a vested benefits account or pillar 3a as capital pays tax on it once: to the Confederation, the canton, the municipality and the church, apart from all other income. What is paid out in the same year counts together. Here your plan stands next to taking everything in one year.",
+    where: "Residence and confession",
+    whereHint:
+      "You live in the canton of {{canton}}. The municipality sets the tax multiplier, the confession the church tax.",
+    municipality: "Municipality of residence",
+    confession: "Confession",
+    confessionOf: "Confession of {{name}}",
+    choose: "Please choose",
+    confessions: {
+      reformed: "Protestant Reformed",
+      catholic: "Roman Catholic",
+      christ_catholic: "Christian Catholic",
+      none: "Other or none",
+    },
+    assets: "Savings and year of withdrawal",
+    assetsHint:
+      "Enter each pot you want to take as capital on its own, with the year it is paid out. Move the years and see what changes.",
+    asset: "Pot {{n}}",
+    kind: "Kind",
+    kinds: {
+      pk: "Pension fund",
+      fz: "Vested benefits",
+      "3a": "Pillar 3a",
+    },
+    label: "Name (optional)",
+    amount: "Amount, in francs",
+    year: "Year of payout",
+    invalidYear: "Please enter a year between {{min}} and {{max}}.",
+    add: "Add a pot",
+    remove: "Remove",
+    takeOver: "Take the capital from “Pension or capital”: {{amount}}",
+    compare: "The two ways side by side",
+    plan: "Your plan",
+    together: "Everything in one year",
+    sum: "All years together",
+    drawn: "Withdrawal",
+    federal: "Confederation",
+    canton: "Canton",
+    municipal: "Municipality",
+    church: "Church",
+    total: "Taxes",
+    open: "still open",
+    same: "Your plan takes everything in one year: there is no difference.",
+    less: "Your plan costs {{amount}} less in tax than taking everything in one year.",
+    more: "Your plan costs {{amount}} more in tax than taking everything in one year.",
+    empty:
+      "As soon as a pot has an amount and a year, the taxes are shown here.",
+    failed: "The taxes could not be worked out.",
+    noCanton:
+      "The tariff of the canton of {{canton}} is not in yet. Only the federal tax is worked out so far; canton, municipality and church come on top and are usually the larger part.",
+    noMunicipality:
+      "Without the municipality of residence, the municipality’s and the church’s taxes are missing from the sums.",
+    notes: "Good to know",
+    noteYear:
+      "All capital withdrawals of the same year are added up and taxed together. The higher the sum, the higher the rate.",
+    noteYearJoint:
+      "All capital withdrawals of the same year are added up and taxed together, for married couples and registered partners those of both. The higher the sum, the higher the rate.",
+    noteToday:
+      "This is worked out with today’s tariffs and multipliers, for future years too. Both change from year to year.",
+    noteVaries:
+      "In your municipality the multipliers differ by district. This is worked out with the first one the official list names.",
+    noteEstimate:
+      "This is an estimate. The tax office’s assessment is what counts; whether savings can be taken in several parts is up to your pension institution.",
+    source: "Sources: DBG Art. 36 and 38, tariff {{year}}.",
+    sourceCanton: {
+      ZH: "Tax Act of the canton of Zurich §§ 35 and 37, tariff {{year}}.",
+    },
+    sourceMultipliers: {
+      ZH: "Multipliers {{year}}: Statistical Office of the canton of Zurich.",
+    },
+    sourceDirectory:
+      "Municipalities: official directory of the Federal Statistical Office, as of {{date}}.",
+  },
   deadlines: {
     kicker: "Deadlines",
     title: "What to do by when",

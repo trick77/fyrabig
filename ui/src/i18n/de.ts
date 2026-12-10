@@ -501,6 +501,85 @@ export const de = {
   },
   // The rules behind these texts and where they were read: see
   // backend/internal/deadlines. Read 2026-12.
+  // The rules behind these texts and where they were read: see
+  // backend/internal/tax.
+  taxes: {
+    kicker: "Steuern",
+    title: "Was kostet der Kapitalbezug?",
+    intro:
+      "Wer Guthaben aus Pensionskasse, Freizügigkeit oder Säule 3a als Kapital bezieht, zahlt darauf einmal Steuern: an Bund, Kanton, Gemeinde und Kirche, getrennt vom übrigen Einkommen. Was im selben Jahr ausbezahlt wird, zählt zusammen. Hier steht dein Plan neben dem Bezug von allem im selben Jahr.",
+    where: "Wohnort und Konfession",
+    whereHint:
+      "Du wohnst im Kanton {{canton}}. Die Gemeinde bestimmt den Steuerfuss, die Konfession die Kirchensteuer.",
+    municipality: "Wohngemeinde",
+    confession: "Konfession",
+    confessionOf: "Konfession von {{name}}",
+    choose: "Bitte wählen",
+    confessions: {
+      reformed: "Evangelisch-reformiert",
+      catholic: "Römisch-katholisch",
+      christ_catholic: "Christkatholisch",
+      none: "Andere oder keine",
+    },
+    assets: "Guthaben und Bezugsjahr",
+    assetsHint:
+      "Erfasse jedes Guthaben einzeln, das du als Kapital beziehen willst, mit dem Jahr der Auszahlung. Verschiebe die Jahre und sieh, was sich ändert.",
+    asset: "Guthaben {{n}}",
+    kind: "Art",
+    kinds: {
+      pk: "Pensionskasse",
+      fz: "Freizügigkeit",
+      "3a": "Säule 3a",
+    },
+    label: "Bezeichnung (freiwillig)",
+    amount: "Betrag, in Franken",
+    year: "Jahr der Auszahlung",
+    invalidYear: "Bitte ein Jahr zwischen {{min}} und {{max}} angeben.",
+    add: "Guthaben hinzufügen",
+    remove: "Entfernen",
+    takeOver: "Kapital aus «Rente oder Kapital» übernehmen: {{amount}}",
+    compare: "Die zwei Wege nebeneinander",
+    plan: "Dein Plan",
+    together: "Alles im selben Jahr",
+    sum: "Alle Jahre zusammen",
+    drawn: "Bezug",
+    federal: "Bund",
+    canton: "Kanton",
+    municipal: "Gemeinde",
+    church: "Kirche",
+    total: "Steuern",
+    open: "noch offen",
+    same: "Dein Plan zieht alles im selben Jahr: Es gibt keinen Unterschied.",
+    less: "Dein Plan kostet {{amount}} weniger Steuern als der Bezug von allem im selben Jahr.",
+    more: "Dein Plan kostet {{amount}} mehr Steuern als der Bezug von allem im selben Jahr.",
+    empty:
+      "Sobald ein Guthaben einen Betrag und ein Jahr hat, stehen hier die Steuern.",
+    failed: "Die Steuern konnten nicht berechnet werden.",
+    noCanton:
+      "Für den Kanton {{canton}} ist der Tarif noch nicht hinterlegt. Gerechnet ist erst die Bundessteuer; Kanton, Gemeinde und Kirche kommen dazu und sind meist der grössere Teil.",
+    noMunicipality:
+      "Ohne Wohngemeinde fehlen die Steuern von Gemeinde und Kirche in den Summen.",
+    notes: "Gut zu wissen",
+    noteYear:
+      "Alle Kapitalbezüge desselben Jahres werden zusammengezählt und gemeinsam besteuert. Je höher die Summe, desto höher der Satz.",
+    noteYearJoint:
+      "Alle Kapitalbezüge desselben Jahres werden zusammengezählt und gemeinsam besteuert, bei Ehepaaren und eingetragenen Partnern die von beiden. Je höher die Summe, desto höher der Satz.",
+    noteToday:
+      "Gerechnet ist mit den Tarifen und Steuerfüssen von heute, auch für künftige Jahre. Beides ändert sich von Jahr zu Jahr.",
+    noteVaries:
+      "In deiner Gemeinde gelten je nach Ortsteil verschiedene Steuerfüsse. Gerechnet ist mit dem ersten, den die amtliche Liste nennt.",
+    noteEstimate:
+      "Das ist eine Schätzung. Verbindlich rechnet das Steueramt; ob ein Bezug in mehreren Teilen möglich ist, regelt deine Vorsorgeeinrichtung.",
+    source: "Quellen: DBG Art. 36 und 38, Tarif {{year}}.",
+    sourceCanton: {
+      ZH: "Steuergesetz des Kantons Zürich §§ 35 und 37, Tarif {{year}}.",
+    },
+    sourceMultipliers: {
+      ZH: "Steuerfüsse {{year}}: Statistisches Amt des Kantons Zürich.",
+    },
+    sourceDirectory:
+      "Gemeinden: Amtliches Gemeindeverzeichnis des Bundesamts für Statistik, Stand {{date}}.",
+  },
   deadlines: {
     kicker: "Fristen",
     title: "Was bis wann zu tun ist",

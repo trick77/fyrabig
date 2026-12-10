@@ -31,11 +31,14 @@ import { Overview } from "./overview/Overview";
 import { Pension, patched } from "./pension/Pension";
 import { Ahv } from "./ahv/Ahv";
 import { patched as patchedAhv } from "./ahv/model";
+import { Taxes } from "./taxes/Taxes";
+import { NO_INPUTS } from "./taxes/model";
 
 type View =
   | "overview"
   | "ahv"
   | "pension"
+  | "taxes"
   | "deadlines"
   | "talk"
   | "account"
@@ -54,6 +57,7 @@ const PATHS: Record<View, string> = {
   overview: "/",
   ahv: "/ahv",
   pension: "/pension",
+  taxes: "/taxes",
   deadlines: "/deadlines",
   talk: TALK_PATH,
   account: "/account",
@@ -316,6 +320,14 @@ export default function App() {
         completed,
         pension: alone(p.pension),
         ahv: alone(p.ahv),
+        tax:
+          p.tax && !paired(answers)
+            ? {
+                ...p.tax,
+                partnerConfession: undefined,
+                assets: p.tax.assets.filter((x) => x.owner !== "partner"),
+              }
+            : p.tax,
       };
     });
     if (stored) {
@@ -471,8 +483,11 @@ export default function App() {
             >
               {t("menu.pensions")}
             </button>
-            {/* Named so the household sees what is coming; nothing behind it yet. */}
-            <button className="soon" disabled>
+            <button
+              className={shown === "taxes" ? "on" : ""}
+              aria-current={shown === "taxes" ? "page" : undefined}
+              onClick={() => go("taxes")}
+            >
               {t("menu.taxes")}
             </button>
             <button
@@ -618,6 +633,20 @@ export default function App() {
               return JSON.stringify(pension) === JSON.stringify(p.pension)
                 ? null
                 : { ...p, pension };
+            })
+          }
+          onNewer={refresh}
+        />
+      )}
+      {ready && shown === "taxes" && (
+        <Taxes
+          profile={profile}
+          onChange={(change) =>
+            save((p) => {
+              const tax = change(p.tax ?? NO_INPUTS);
+              return JSON.stringify(tax) === JSON.stringify(p.tax)
+                ? null
+                : { ...p, tax };
             })
           }
           onNewer={refresh}

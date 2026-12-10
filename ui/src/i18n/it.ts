@@ -494,6 +494,82 @@ export const it = {
     source:
       "Fonti: LAVS art. 21, 34, 34ter, 35, 39, 40 e 40a, OAVS art. 55ter e 56bis, promemoria 3.01 e 3.04 dell’AVS/AI. Importi: stato {{year}}.",
   },
+  taxes: {
+    kicker: "Imposte",
+    title: "Quanto costa il prelievo in capitale?",
+    intro:
+      "Chi preleva in capitale un avere della cassa pensione, di un conto di libero passaggio o del pilastro 3a paga una volta un’imposta: a Confederazione, Cantone, Comune e Chiesa, separatamente dagli altri redditi. Ciò che è versato nello stesso anno viene sommato. Qui il tuo piano sta accanto al prelievo di tutto nello stesso anno.",
+    where: "Domicilio e confessione",
+    whereHint:
+      "Abiti nel Cantone {{canton}}. Il Comune determina il moltiplicatore d’imposta, la confessione l’imposta di culto.",
+    municipality: "Comune di domicilio",
+    confession: "Confessione",
+    confessionOf: "Confessione di {{name}}",
+    choose: "Da scegliere",
+    confessions: {
+      reformed: "Evangelica riformata",
+      catholic: "Cattolica romana",
+      christ_catholic: "Cattolica cristiana",
+      none: "Altra o nessuna",
+    },
+    assets: "Averi e anno del prelievo",
+    assetsHint:
+      "Inserisci separatamente ogni avere che vuoi prelevare in capitale, con l’anno del versamento. Sposta gli anni e guarda che cosa cambia.",
+    asset: "Avere {{n}}",
+    kind: "Tipo",
+    kinds: {
+      pk: "Cassa pensione",
+      fz: "Libero passaggio",
+      "3a": "Pilastro 3a",
+    },
+    label: "Denominazione (facoltativa)",
+    amount: "Importo, in franchi",
+    year: "Anno del versamento",
+    invalidYear: "Indica un anno tra {{min}} e {{max}}.",
+    add: "Aggiungi un avere",
+    remove: "Rimuovi",
+    takeOver: "Riprendi il capitale da «Rendita o capitale»: {{amount}}",
+    compare: "Le due vie a confronto",
+    plan: "Il tuo piano",
+    together: "Tutto nello stesso anno",
+    sum: "Tutti gli anni insieme",
+    drawn: "Prelievo",
+    federal: "Confederazione",
+    canton: "Cantone",
+    municipal: "Comune",
+    church: "Chiesa",
+    total: "Imposte",
+    open: "ancora aperto",
+    same: "Il tuo piano preleva tutto nello stesso anno: non c’è differenza.",
+    less: "Il tuo piano costa {{amount}} di imposte in meno rispetto al prelievo di tutto nello stesso anno.",
+    more: "Il tuo piano costa {{amount}} di imposte in più rispetto al prelievo di tutto nello stesso anno.",
+    empty: "Appena un avere ha un importo e un anno, qui figurano le imposte.",
+    failed: "Non è stato possibile calcolare le imposte.",
+    noCanton:
+      "La tariffa del Cantone {{canton}} non è ancora registrata. Per ora è calcolata solo l’imposta federale; Cantone, Comune e Chiesa si aggiungono e sono di solito la parte maggiore.",
+    noMunicipality:
+      "Senza il Comune di domicilio, le imposte del Comune e della Chiesa mancano nei totali.",
+    notes: "Buono a sapersi",
+    noteYear:
+      "Tutti i prelievi in capitale dello stesso anno vengono sommati e tassati insieme. Più alta è la somma, più alta è l’aliquota.",
+    noteYearJoint:
+      "Tutti i prelievi in capitale dello stesso anno vengono sommati e tassati insieme, per i coniugi e i partner registrati quelli di entrambi. Più alta è la somma, più alta è l’aliquota.",
+    noteToday:
+      "Il calcolo usa le tariffe e i moltiplicatori di oggi, anche per gli anni futuri. Entrambi cambiano di anno in anno.",
+    noteVaries:
+      "Nel tuo Comune i moltiplicatori variano secondo il quartiere. Il calcolo usa il primo indicato dall’elenco ufficiale.",
+    noteEstimate:
+      "È una stima. Fa stato la tassazione dell’autorità fiscale; se un prelievo in più parti è possibile lo decide il tuo istituto di previdenza.",
+    source: "Fonti: LIFD art. 36 e 38, tariffa {{year}}.",
+    sourceCanton: {
+      ZH: "Legge tributaria del Cantone di Zurigo §§ 35 e 37, tariffa {{year}}.",
+    },
+    sourceMultipliers: {
+      ZH: "Moltiplicatori {{year}}: Ufficio di statistica del Cantone di Zurigo.",
+    },
+    sourceDirectory:
+      "Comuni: elenco ufficiale dell’Ufficio federale di statistica, stato al {{date}}.",
+  },
   deadlines: {
     kicker: "Termini",
     title: "Che cosa fare, ed entro quando",

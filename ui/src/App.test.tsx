@@ -187,7 +187,7 @@ describe("coming back", () => {
       "aria-current",
       "page",
     );
-    expect(nav.getByRole("button", { name: "Steuern" })).toBeDisabled();
+    expect(nav.getByRole("button", { name: "Steuern" })).toBeEnabled();
     expect(
       screen.getByText("Reglement der Pensionskasse (Maria)"),
     ).toBeVisible();

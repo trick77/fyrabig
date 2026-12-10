@@ -5,6 +5,7 @@
 import type { AhvInputs } from "../ahv/model";
 import type { Language } from "../i18n";
 import type { PensionInputs } from "../pension/model";
+import type { TaxInputs } from "../taxes/model";
 
 export type GroupId = "me" | "partner" | "shared";
 
@@ -46,6 +47,9 @@ export interface Profile {
   pension?: PensionInputs;
   // The entries for the AHV pension; unset until something is entered.
   ahv?: AhvInputs;
+  // Where the household lives and what it draws as capital when; unset
+  // until something is entered.
+  tax?: TaxInputs;
 }
 
 export const EMPTY: Profile = {

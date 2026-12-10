@@ -3,6 +3,7 @@ import { setFetcher } from "../api";
 import type { Deadlines } from "../deadlines/model";
 import { type Profile, EMPTY } from "../entry/questions";
 import type { Comparison } from "../pension/model";
+import type { Municipality, Taxes } from "../taxes/model";
 
 // A stand-in for the profile API: one document in memory, as the server
 // keeps one row, with the same revision check.
@@ -31,6 +32,11 @@ export interface FakeServer {
   // And for GET /api/deadlines.
   deadlines: Omit<Deadlines, "revision" | "today">;
   failDeadlines: boolean;
+  // And for GET /api/taxes.
+  taxes: Omit<Taxes, "revision">;
+  failTaxes: boolean;
+  // What GET /api/municipalities answers for each canton; false fails it.
+  municipalities: Record<string, Municipality[]> | false;
   // The one account it knows, null for none, and whether this browser holds
   // its session: without it everything but the sign-in answers 401.
   account: { email: string; password: string; code: string } | null;
@@ -80,6 +86,9 @@ export function fakeServer(start: Profile = EMPTY, guest = false): FakeServer {
     failForecast: false,
     deadlines: {},
     failDeadlines: false,
+    taxes: { cantonal: false, municipal: false, editions: { federal: 2027 } },
+    failTaxes: false,
+    municipalities: {},
   };
   const failed = (status: number) =>
     new Response(JSON.stringify({ error: "nope" }), { status });
@@ -180,6 +189,20 @@ export function fakeServer(start: Profile = EMPTY, guest = false): FakeServer {
         revision: server.profile.revision,
         today: "2026-12",
         ...server.deadlines,
+      });
+    }
+    if (url === "/api/taxes") {
+      if (server.failTaxes) return failed(500);
+      return Response.json({
+        revision: server.profile.revision,
+        ...server.taxes,
+      });
+    }
+    if (url.startsWith("/api/municipalities?canton=")) {
+      if (!server.municipalities) return failed(500);
+      return Response.json({
+        asOf: "2026-01-01",
+        municipalities: server.municipalities[url.split("=")[1]] ?? [],
       });
     }
     switch (init?.method) {
