@@ -52,7 +52,9 @@ func TestAtTheReferenceAge(t *testing.T) {
 	}
 	check(t, p, []string{
 		"ahv_earliest 2029-04",
-		"ahv_register 2030-12..2031-01",
+		// Three to four months before March 2031, the month he turns 65.
+		"ahv_register 2030-11..2030-12",
+		"ahv_contributions 2031-03",
 		"ahv_reference 2031-04",
 		"ahv_defer 2032-03",
 	})
@@ -79,6 +81,7 @@ func TestDeferred(t *testing.T) {
 	p := List(man(ahv.Late, 24, 18), false, before)
 	check(t, p, []string{
 		"ahv_earliest 2029-04",
+		"ahv_contributions 2031-03",
 		"ahv_reference 2031-04",
 		"ahv_defer 2032-03",
 		"ahv_call 2032-09",
@@ -91,6 +94,7 @@ func TestDeferredToTheEnd(t *testing.T) {
 	p := List(man(ahv.Late, 24, 60), false, before)
 	check(t, p, []string{
 		"ahv_earliest 2029-04",
+		"ahv_contributions 2031-03",
 		"ahv_reference 2031-04",
 		"ahv_defer 2032-03",
 		"ahv_call 2036-03",
@@ -104,6 +108,7 @@ func TestBornOnTheFirst(t *testing.T) {
 	s.Birth = day(1966, time.May, 1)
 	check(t, List(s, false, before), []string{
 		"ahv_earliest 2029-06",
+		"ahv_contributions 2031-05",
 		"ahv_reference 2031-06",
 		"ahv_defer 2032-05",
 		"ahv_call 2032-05",
@@ -132,7 +137,8 @@ func TestTransitionalGeneration(t *testing.T) {
 	}
 	check(t, p, []string{
 		"3a_earliest 2023-03",
-		"ahv_register 2027-12..2028-01",
+		"ahv_register 2027-11..2027-12",
+		"ahv_contributions 2028-03",
 		"3a_due 2028-03",
 		"ahv_reference 2028-04",
 		"3a_latest 2033-03",
@@ -154,7 +160,8 @@ func TestFundAndVestedBenefits(t *testing.T) {
 		"fund_earliest 2024-03",
 		"fz_earliest 2026-03",
 		"ahv_earliest 2029-04",
-		"ahv_register 2030-12..2031-01",
+		"ahv_register 2030-11..2030-12",
+		"ahv_contributions 2031-03",
 		"fz_due 2031-03",
 		"ahv_reference 2031-04",
 		"ahv_defer 2032-03",
@@ -164,25 +171,46 @@ func TestFundAndVestedBenefits(t *testing.T) {
 }
 
 func TestPast(t *testing.T) {
-	past := func(now time.Time) map[string]bool {
-		res := map[string]bool{}
-		for _, e := range List(man(ahv.Early, 15, 60), false, now).Dates {
-			res[e.Code] = e.Past
+	past := func(now time.Time) map[string]string {
+		res := map[string]string{}
+		s := man(ahv.Early, 15, 60)
+		s.Pillar3a = true
+		for _, e := range List(s, false, now).Dates {
+			res[e.Code] = e.State
 		}
 		return res
 	}
-	// The running month is not over, a span only once its last month is.
+	// The running month is not over, a span only once its last month is. What opened stays open.
 	got := past(day(2029, time.October, 31))
-	if !got[AHVEarliest] || got[AHVRegister] || got[AHVApply] {
+	if got[AHVEarliest] != Since || got[AHVRegister] != "" || got[AHVApply] != "" {
 		t.Errorf("October 2029: %v", got)
 	}
 	got = past(day(2029, time.November, 1))
-	if !got[AHVRegister] || got[AHVApply] {
+	if got[AHVRegister] != Over || got[AHVApply] != "" || got[AHVStart] != "" {
 		t.Errorf("November 2029: %v", got)
 	}
+	// The pension runs from its first month on.
 	got = past(day(2030, time.January, 1))
-	if !got[AHVApply] || got[AHVStart] {
+	if got[AHVApply] != Over || got[AHVStart] != Reached || got[AHVReference] != "" {
 		t.Errorf("January 2030: %v", got)
+	}
+	// February 2031 is the last month to register an early draw, for March; then that is over too.
+	got = past(day(2031, time.February, 28))
+	if got[AHVEarliest] != Since || got[Pillar3aEarliest] != Since {
+		t.Errorf("February 2031: %v", got)
+	}
+	got = past(day(2031, time.March, 1))
+	if got[AHVEarliest] != Over || got[AHVContributions] != "" || got[Pillar3aDue] != Reached {
+		t.Errorf("March 2031: %v", got)
+	}
+	got = past(day(2031, time.April, 1))
+	if got[AHVContributions] != Over || got[AHVReference] != Reached || got[Pillar3aEarliest] != Since {
+		t.Errorf("April 2031: %v", got)
+	}
+	// Five years on, the tied pension can no longer be deferred: what opened is over.
+	got = past(day(2036, time.April, 1))
+	if got[Pillar3aEarliest] != Over || got[Pillar3aLatest] != Over {
+		t.Errorf("April 2036: %v", got)
 	}
 }
 

@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"time"
+	_ "time/tzdata" // the zone data for zurich, whatever the machine has installed
 
 	"github.com/trick77/ship/kit/httpx"
 
@@ -132,6 +133,16 @@ func (a *API) ahv(w http.ResponseWriter, r *http.Request) {
 	httpx.WriteJSON(w, http.StatusOK, f)
 }
 
+// zurich is the time zone the deadlines are read in: the household's, wherever the server runs. The zone data is
+// compiled in (time/tzdata), the image has none.
+var zurich = func() *time.Location {
+	loc, err := time.LoadLocation("Europe/Zurich")
+	if err != nil {
+		panic(err)
+	}
+	return loc
+}()
+
 // Deadlines is what the people of the stored profile have to do by when, with the revision it was read from.
 type Deadlines struct {
 	Revision int64 `json:"revision"`
@@ -154,7 +165,8 @@ func (a *API) deadlines(w http.ResponseWriter, r *http.Request) {
 		in = *p.AHV
 	}
 	ans := p.Answers
-	now := a.now()
+	// The month turns when it does for the household, not for the server's clock.
+	now := a.now().In(zurich)
 	joint := ans.Household == "married" || ans.Household == "registered"
 	person := func(birth, sex string, entered *ahv.Person, has func(*Groups) []string) *deadlines.Person {
 		ticked := func(g *Groups, code string) bool { return g != nil && slices.Contains(has(g), code) }
@@ -163,7 +175,8 @@ func (a *API) deadlines(w http.ResponseWriter, r *http.Request) {
 			Fund:     ticked(ans.Inventory, "pk"),
 			Pillar3a: ticked(ans.Inventory, "3a"),
 			Vested:   ticked(ans.Inventory, "fz"),
-			Forecast: ticked(ans.Docs, "ahv_forecast"),
+			// Its figure entered on the AHV page, the forecast is at hand, ticked or not.
+			Forecast: ticked(ans.Docs, "ahv_forecast") || entered != nil && entered.Pension > 0,
 		}, joint, now)
 	}
 	d := Deadlines{

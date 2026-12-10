@@ -411,11 +411,49 @@ func TestDeadlines(t *testing.T) {
 	if got := dated(d.Me, deadlines.Pillar3aEarliest); got != "2026-03" {
 		t.Errorf("3a from %q, want 2026-03", got)
 	}
-	if first := d.Me.Dates[0]; first.Code != deadlines.FundEarliest || !first.Past {
-		t.Errorf("first entry %+v, want the fund's earliest month, past", first)
+	if first := d.Me.Dates[0]; first.Code != deadlines.FundEarliest || first.State != deadlines.Since {
+		t.Errorf("first entry %+v, want the fund's earliest month, open since", first)
 	}
 	if !reflect.DeepEqual(d.Me.Open, []string{deadlines.FundCapital}) {
 		t.Errorf("open %v", d.Me.Open)
+	}
+}
+
+func TestDeadlinesKnowTheForecastByItsFigure(t *testing.T) {
+	h, _ := rig(t)
+	// Not ticked among the documents, but its pension is entered on the AHV page: nothing to order.
+	save(t, h, `{"answers":{"birth":"1966-03-15","sex":"male","household":"single","docs":{"me":[]}},
+		"ahv":{"me":{"pension":2000,"early":24,"late":60}}}`)
+	if d := getDeadlines(t, h); len(d.Me.Open) != 0 {
+		t.Errorf("open %v, want nothing", d.Me.Open)
+	}
+	save(t, h, `{"answers":{"birth":"1966-03-15","sex":"male","household":"single","docs":{"me":[]}},
+		"ahv":{"me":{"pension":0,"early":24,"late":60}}}`)
+	if d := getDeadlines(t, h); !reflect.DeepEqual(d.Me.Open, []string{deadlines.AHVForecast}) {
+		t.Errorf("open %v, want the forecast", d.Me.Open)
+	}
+}
+
+func TestDeadlinesTurnTheMonthInSwissTime(t *testing.T) {
+	st, err := store.Open(t.Context(), filepath.Join(t.TempDir(), store.FileName))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = st.Close() })
+	mux := http.NewServeMux()
+	// Half past midnight on 1 January in Switzerland, still December for a server on UTC.
+	api := &API{Store: st, Now: func() time.Time { return time.Date(2029, 12, 31, 23, 30, 0, 0, time.UTC) }}
+	api.Register(mux)
+	save(t, mux, `{"answers":{"birth":"1966-03-15","sex":"male","household":"single"},
+		"ahv":{"me":{"pension":2000,"early":15,"late":60,"choice":"early"}}}`)
+	d := getDeadlines(t, mux)
+	if d.Today != "2030-01" {
+		t.Errorf("today %q, want 2030-01", d.Today)
+	}
+	for _, e := range d.Me.Dates {
+		if e.Code == deadlines.AHVApply && e.State != deadlines.Over {
+			t.Errorf("the last day to register was 31 December: %+v", e)
+		}
 	}
 }
 
@@ -426,7 +464,7 @@ func TestDeadlinesOfACouple(t *testing.T) {
 		"partnerBirth":"1970-07-01","partnerSex":"female",
 		"inventory":{"me":["pk"],"partner":["fz"],"shared":["home"]},
 		"docs":{"me":["ahv_forecast"],"partner":[],"shared":[]}},
-		"ahv":{"partner":{"pension":1800,"early":24,"late":24,"choice":"late"}}}`)
+		"ahv":{"partner":{"pension":0,"early":24,"late":24,"choice":"late"}}}`)
 	d := getDeadlines(t, h)
 	if d.Me == nil || d.Partner == nil {
 		t.Fatalf("got %+v", d)
