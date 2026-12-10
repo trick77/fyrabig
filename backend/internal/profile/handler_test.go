@@ -8,10 +8,13 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/trick77/fyrabig/backend/internal/ahv"
+	"github.com/trick77/fyrabig/backend/internal/deadlines"
 	"github.com/trick77/fyrabig/backend/internal/store"
 )
 
@@ -361,6 +364,112 @@ func TestAHVWaitsForThePartner(t *testing.T) {
 	f := getAHV(t, h)
 	if f.Me == nil || len(f.Me.Variants) != 3 || f.Partner != nil || f.Household != nil {
 		t.Errorf("got %+v", f)
+	}
+}
+
+func getDeadlines(t *testing.T, h http.Handler) Deadlines {
+	t.Helper()
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/deadlines", nil))
+	if w.Code != http.StatusOK {
+		t.Fatalf("deadlines: status=%d body=%s", w.Code, w.Body)
+	}
+	var d Deadlines
+	if err := json.Unmarshal(w.Body.Bytes(), &d); err != nil {
+		t.Fatal(err)
+	}
+	return d
+}
+
+// dated answers the month of the entry with that code, "" when the list has none.
+func dated(p *deadlines.Person, code string) string {
+	for _, e := range p.Dates {
+		if e.Code == code {
+			return e.Month
+		}
+	}
+	return ""
+}
+
+func TestDeadlines(t *testing.T) {
+	h, _ := rig(t)
+	if d := getDeadlines(t, h); d.Me != nil || d.Partner != nil || d.Today != "2026-12" {
+		t.Fatalf("fresh installation: %+v", d)
+	}
+
+	// Alone, everything is ticked under me; the fund's earliest month is over.
+	save(t, h, `{"answers":{"birth":"1966-03-15","sex":"male","household":"single",
+		"inventory":{"me":["pk","3a"]},"docs":{"me":["ahv_forecast"]}},
+		"ahv":{"me":{"pension":2000,"early":15,"late":60,"choice":"early"}}}`)
+	d := getDeadlines(t, h)
+	if d.Revision != 1 || d.Partner != nil || d.Me == nil || d.Me.Draw != ahv.Early {
+		t.Fatalf("alone: %+v", d)
+	}
+	if got := dated(d.Me, deadlines.AHVApply); got != "2029-12" {
+		t.Errorf("apply by %q, want 2029-12", got)
+	}
+	if got := dated(d.Me, deadlines.Pillar3aEarliest); got != "2026-03" {
+		t.Errorf("3a from %q, want 2026-03", got)
+	}
+	if first := d.Me.Dates[0]; first.Code != deadlines.FundEarliest || !first.Past {
+		t.Errorf("first entry %+v, want the fund's earliest month, past", first)
+	}
+	if !reflect.DeepEqual(d.Me.Open, []string{deadlines.FundCapital}) {
+		t.Errorf("open %v", d.Me.Open)
+	}
+}
+
+func TestDeadlinesOfACouple(t *testing.T) {
+	h, _ := rig(t)
+	// Each one's own ticks count: he has a fund and the forecast, she vested benefits and no forecast.
+	save(t, h, `{"answers":{"birth":"1966-03-15","sex":"male","household":"married",
+		"partnerBirth":"1970-07-01","partnerSex":"female",
+		"inventory":{"me":["pk"],"partner":["fz"],"shared":["home"]},
+		"docs":{"me":["ahv_forecast"],"partner":[],"shared":[]}},
+		"ahv":{"partner":{"pension":1800,"early":24,"late":24,"choice":"late"}}}`)
+	d := getDeadlines(t, h)
+	if d.Me == nil || d.Partner == nil {
+		t.Fatalf("got %+v", d)
+	}
+	if !reflect.DeepEqual(d.Me.Open, []string{deadlines.FundCapital, deadlines.FundConsent}) {
+		t.Errorf("me: open %v", d.Me.Open)
+	}
+	if !reflect.DeepEqual(d.Partner.Open, []string{deadlines.AHVForecast, deadlines.VestedConsent}) {
+		t.Errorf("partner: open %v", d.Partner.Open)
+	}
+	// 65 in July 2035, deferred by two years.
+	if d.Partner.Draw != ahv.Late || dated(d.Partner, deadlines.AHVStart) != "2037-08" {
+		t.Errorf("partner: %+v", d.Partner)
+	}
+	if dated(d.Me, deadlines.VestedDue) != "" || dated(d.Partner, deadlines.FundEarliest) != "" {
+		t.Errorf("the other one's assets are listed: me %+v partner %+v", d.Me.Dates, d.Partner.Dates)
+	}
+}
+
+func TestDeadlinesWithoutAPartner(t *testing.T) {
+	h, _ := rig(t)
+	// Unmarried: no consent. A partner whose sex is not asked yet has no list.
+	save(t, h, `{"answers":{"birth":"1966-03-15","sex":"male","household":"unmarried","partnerBirth":"1970-07-01",
+		"inventory":{"me":["pk"],"partner":["pk"]}}}`)
+	d := getDeadlines(t, h)
+	if d.Partner != nil || !reflect.DeepEqual(d.Me.Open, []string{deadlines.AHVForecast, deadlines.FundCapital}) {
+		t.Errorf("got partner %+v, me open %v", d.Partner, d.Me.Open)
+	}
+	// Alone again: the former partner's answers stay in the document and count for nothing.
+	save(t, h, `{"answers":{"birth":"1966-03-15","sex":"male","household":"single","partnerBirth":"1970-07-01",
+		"partnerSex":"female"}}`)
+	if d := getDeadlines(t, h); d.Partner != nil {
+		t.Errorf("alone, yet a partner: %+v", d.Partner)
+	}
+}
+
+func TestDeadlinesStoreFailureIs500(t *testing.T) {
+	mux := http.NewServeMux()
+	(&API{Store: broken{}}).Register(mux)
+	w := httptest.NewRecorder()
+	mux.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/deadlines", nil))
+	if w.Code != http.StatusInternalServerError {
+		t.Errorf("status=%d, want 500", w.Code)
 	}
 }
 

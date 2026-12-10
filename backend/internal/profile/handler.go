@@ -12,6 +12,7 @@ import (
 	"github.com/trick77/ship/kit/httpx"
 
 	"github.com/trick77/fyrabig/backend/internal/ahv"
+	"github.com/trick77/fyrabig/backend/internal/deadlines"
 	"github.com/trick77/fyrabig/backend/internal/pension"
 	"github.com/trick77/fyrabig/backend/internal/store"
 )
@@ -40,6 +41,7 @@ func (a *API) Register(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/profile", a.delete)
 	mux.HandleFunc("GET /api/pension", a.pension)
 	mux.HandleFunc("GET /api/ahv", a.ahv)
+	mux.HandleFunc("GET /api/deadlines", a.deadlines)
 }
 
 // Comparison is the pension comparison of the stored profile, with the revision it was worked out from: the client
@@ -128,6 +130,51 @@ func (a *API) ahv(w http.ResponseWriter, r *http.Request) {
 		f.Total = &total
 	}
 	httpx.WriteJSON(w, http.StatusOK, f)
+}
+
+// Deadlines is what the people of the stored profile have to do by when, with the revision it was read from.
+type Deadlines struct {
+	Revision int64 `json:"revision"`
+	// Today is the month the list was read in (YYYY-MM): what lies before it is marked as past.
+	Today   string            `json:"today"`
+	Me      *deadlines.Person `json:"me,omitempty"`
+	Partner *deadlines.Person `json:"partner,omitempty"`
+}
+
+// deadlines answers each person's dates. Whoever's date of birth or sex the conversation has not asked yet is left
+// out.
+func (a *API) deadlines(w http.ResponseWriter, r *http.Request) {
+	p, err := a.load(r.Context())
+	if err != nil {
+		httpx.ServerError(w, r, err, "could not read the profile")
+		return
+	}
+	in := ahv.Inputs{}
+	if p.AHV != nil {
+		in = *p.AHV
+	}
+	ans := p.Answers
+	now := a.now()
+	joint := ans.Household == "married" || ans.Household == "registered"
+	person := func(birth, sex string, entered *ahv.Person, has func(*Groups) []string) *deadlines.Person {
+		ticked := func(g *Groups, code string) bool { return g != nil && slices.Contains(has(g), code) }
+		return deadlines.List(&deadlines.Subject{
+			Subject:  *subject(birth, sex, entered),
+			Fund:     ticked(ans.Inventory, "pk"),
+			Pillar3a: ticked(ans.Inventory, "3a"),
+			Vested:   ticked(ans.Inventory, "fz"),
+			Forecast: ticked(ans.Docs, "ahv_forecast"),
+		}, joint, now)
+	}
+	d := Deadlines{
+		Revision: p.Revision,
+		Today:    now.Format("2006-01"),
+		Me:       person(ans.Birth, ans.Sex, in.Me, func(g *Groups) []string { return g.Me }),
+	}
+	if ans.Household != "" && ans.Household != "single" {
+		d.Partner = person(ans.PartnerBirth, ans.PartnerSex, in.Partner, func(g *Groups) []string { return g.Partner })
+	}
+	httpx.WriteJSON(w, http.StatusOK, d)
 }
 
 // subject is a person for the AHV calculation. Without a date of birth or sex it comes back unknown rather than
