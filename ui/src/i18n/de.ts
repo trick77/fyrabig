@@ -13,6 +13,8 @@ export const de = {
   },
   footer: {
     note: "Deine Angaben bleiben in dieser Installation.",
+    draft:
+      "Ohne Konto bleiben deine Antworten in diesem Browser; gespeichert werden sie erst mit einem Konto.",
     reset: "Neu beginnen",
     confirm: "Alle Angaben löschen und von vorne beginnen?",
     yes: "Ja, alles löschen",
@@ -29,6 +31,73 @@ export const de = {
       "Deine Angaben wurden inzwischen an einem anderen Ort geändert. Du siehst jetzt den aktuellen Stand; deine letzte Eingabe wurde nicht gespeichert.",
     dismiss: "Meldung schliessen",
     retry: "Noch einmal versuchen",
+    expired: "Du bist nicht mehr angemeldet. Bitte melde dich neu an.",
+    failed: "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+  },
+  account: {
+    signIn: "Anmelden",
+    signOut: "Abmelden",
+    email: "E-Mail-Adresse",
+    password: "Passwort",
+    newPassword: "Neues Passwort",
+    repeat: "Passwort wiederholen",
+    current: "Bisheriges Passwort",
+    code: "Wiederherstellungscode",
+    passwordRule: "Mindestens 10 Zeichen.",
+    register: {
+      lead: "Das war die letzte Frage. Danke, {{name}}.",
+      why: "Bis hierher liegen deine Antworten nur in diesem Browser. Leg jetzt ein Konto an: Dann bleiben sie gespeichert, und du kommst von jedem Gerät zu deinem Stand.",
+      noMail:
+        "Die Adresse ist dein Anmeldename. fyrabig schickt dir nie eine E-Mail.",
+      go: "Konto anlegen",
+    },
+    recoveryCode: {
+      title: "Dein Wiederherstellungscode",
+      renewed:
+        "Dein Passwort ist geändert. Der bisherige Code gilt nicht mehr, das ist der neue.",
+      text: "Mit diesem Code setzt du ein neues Passwort, falls du deines vergisst. Einen anderen Weg zurück in dein Konto gibt es nicht: fyrabig verschickt keine E-Mails.",
+      once: "Er wird nur dieses eine Mal angezeigt. Schreib ihn auf oder leg ihn in deinem Passwortmanager ab.",
+      go: "Ich habe ihn notiert",
+    },
+    login: {
+      title: "Anmelden",
+      forgot: "Passwort vergessen?",
+      fresh: "Noch kein Konto?",
+      start: "Zuerst ein paar Fragen beantworten",
+    },
+    recover: {
+      title: "Neues Passwort setzen",
+      text: "Dazu brauchst du den Wiederherstellungscode, den du beim Anlegen des Kontos notiert hast.",
+      go: "Passwort setzen",
+      back: "Zurück zur Anmeldung",
+    },
+    manage: {
+      title: "Konto",
+      as: "Du bist angemeldet als {{email}}.",
+      change: "Passwort ändern",
+      changed:
+        "Dein Passwort ist geändert. Auf anderen Geräten bist du jetzt abgemeldet.",
+      remove: "Konto löschen",
+      removeText:
+        "Löscht dein Konto und alle Angaben darin. Das lässt sich nicht rückgängig machen.",
+      removePassword: "Passwort zur Bestätigung",
+      removeGo: "Konto und alle Angaben löschen",
+    },
+    err: {
+      email: "Das ist keine E-Mail-Adresse.",
+      short: "Das Passwort braucht mindestens 10 Zeichen.",
+      long: "Das Passwort ist zu lang.",
+      mismatch: "Die beiden Passwörter stimmen nicht überein.",
+      invalid: "Diese Eingabe wurde nicht angenommen. Bitte prüfe sie.",
+      taken: "Für diese Adresse gibt es schon ein Konto.",
+      credentials: "E-Mail-Adresse oder Passwort stimmen nicht.",
+      code: "E-Mail-Adresse oder Code stimmen nicht.",
+      wrong: "Das Passwort stimmt nicht.",
+      throttled:
+        "Zu viele Versuche. Bitte warte einen Moment und versuche es noch einmal.",
+      closed: "Neue Konten können hier nicht angelegt werden.",
+      failed: "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+    },
   },
   common: {
     next: "Weiter",

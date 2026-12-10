@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { questionText, shown } from "./format";
 import { Input } from "./Inputs";
@@ -25,6 +25,9 @@ interface Props {
   onAnswer: (key: Key, value: Value) => void;
   onEdit: (key: Key) => void;
   onDone: () => void;
+  // What the finished conversation ends with in place of the way to the
+  // overview: without an account there is none to go to yet.
+  closing?: ReactNode;
 }
 
 // How far down the screen the current question sits: always the same place,
@@ -135,7 +138,9 @@ export function Entry(props: Props) {
         );
       }
     }
-    if (!act) {
+    if (!act && props.closing) {
+      lines.push(<Fragment key="closing">{props.closing}</Fragment>);
+    } else if (!act) {
       lines.push(
         <p key="done" className="bot q" data-lead>
           {t("done.text", { name: a.name })}

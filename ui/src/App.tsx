@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ApiError, ConflictError, api } from "./api";
+import { Account } from "./account/Account";
+import { Login } from "./account/Login";
+import { Recover } from "./account/Recover";
+import { RecoveryCode } from "./account/RecoveryCode";
+import { Register } from "./account/Register";
+import { clearDraft, loadDraft, storeDraft } from "./account/draft";
+import { type Session, ApiError, ConflictError, api, onSignedOut } from "./api";
 import { Deadlines } from "./deadlines/Deadlines";
 import { Entry } from "./entry/Entry";
 import {
@@ -20,11 +26,19 @@ import { Pension, patched } from "./pension/Pension";
 import { Ahv } from "./ahv/Ahv";
 import { patched as patchedAhv } from "./ahv/model";
 
-type View = "overview" | "ahv" | "pension" | "deadlines" | "talk";
+type View =
+  | "overview"
+  | "ahv"
+  | "pension"
+  | "deadlines"
+  | "talk"
+  | "account"
+  | "login"
+  | "recover";
 // The pages behind the menu's "pensions", first pillar first.
 const PENSIONS = ["ahv", "pension"] as const;
-// What went wrong with the last save, as a key of the catalog's status texts.
-type Notice = "saveFailed" | "refused" | "conflict";
+// What went wrong, as a key of the catalog's status texts.
+type Notice = "saveFailed" | "refused" | "conflict" | "expired" | "failed";
 
 // "/" is wherever the household stands: the overview once the conversation
 // is finished, the conversation until then.
@@ -35,13 +49,30 @@ const PATHS: Record<View, string> = {
   pension: "/pension",
   deadlines: "/deadlines",
   talk: TALK_PATH,
+  account: "/account",
+  login: "/login",
+  recover: "/recover",
 };
 const viewOf = (path: string): View =>
   (Object.keys(PATHS) as View[]).find((v) => PATHS[v] === path) ?? "overview";
+// The pages of someone who is not signed in.
+const outside = (v: View) => v === "login" || v === "recover";
+// Until the server says otherwise.
+const NOBODY: Session = { signedIn: false, registration: true };
+const signedOutNow = (err: unknown) =>
+  err instanceof ApiError && err.status === 401;
 
 export default function App() {
   const { t, i18n } = useTranslation();
   const [load, setLoad] = useState<"loading" | "failed" | "ready">("loading");
+  const [session, setSession] = useState<Session>(NOBODY);
+  // A recovery code just issued: it is shown before anything else.
+  const [code, setCode] = useState<{ code: string; renewed: boolean } | null>(
+    null,
+  );
+  // Whether saves go to the server or stay in this browser. Not the state: a
+  // queued save asks when its turn comes.
+  const signed = useRef(false);
   const [profile, setProfile] = useState<Profile>(EMPTY);
   const [view, setView] = useState<View>(() => viewOf(location.pathname));
   const [editing, setEditing] = useState<Key | null>(null);
@@ -88,17 +119,25 @@ export default function App() {
     });
   }, []);
 
+  // fetchProfile asks who is signed in and brings their profile: the
+  // account's from the server, or the conversation this browser keeps until
+  // there is an account.
   const fetchProfile = useCallback(async () => {
     setLoad("loading");
     try {
-      let p = await api.profile();
+      const s = await api.session();
+      signed.current = s.signedIn;
+      setSession(s);
+      let p = s.signedIn ? await api.profile() : loadDraft();
       // A language chosen while this was on its way, or after it failed,
       // is the newer wish: it goes into the profile, not the other way round.
       const pick = picked.current;
       if (!pick) {
         if (isLanguage(p.language)) setLanguage(p.language);
       } else if (p.started && p.language !== pick) {
-        p = await api.save({ ...p, language: pick });
+        p = { ...p, language: pick };
+        if (s.signedIn) p = await api.save(p);
+        else storeDraft(p);
       }
       // Stored as finished by a version that asked less: the open question
       // comes first, the next save stores it so.
@@ -112,10 +151,13 @@ export default function App() {
       setResumed(p.started && !!active(p.answers, null));
       // "/" means the overview only once there is one. Pinned here, so the
       // last answer does not swap the conversation's closing line away.
-      if (!p.completed) setView("talk");
+      if (!p.completed) {
+        setView((v) => (outside(v) || v === "account" ? v : "talk"));
+      }
       setLoad("ready");
-    } catch {
-      setLoad("failed");
+    } catch (err) {
+      // Signed out between the two requests: the sign-in page says so.
+      setLoad(signedOutNow(err) ? "ready" : "failed");
     }
   }, []);
 
@@ -123,6 +165,26 @@ export default function App() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the first load
     void fetchProfile();
   }, [fetchProfile]);
+
+  // The server no longer knows this browser's session: nothing of the
+  // account stays on the page, and the sign-in says why it is there.
+  useEffect(() => {
+    onSignedOut(() => {
+      if (!signed.current) return;
+      signed.current = false;
+      generation.current++;
+      latest.current = EMPTY;
+      setProfile(EMPTY);
+      setSession((s) => ({ signedIn: false, registration: s.registration }));
+      setCode(null);
+      setEditing(null);
+      setConfirming(false);
+      history.replaceState(null, "", PATHS.login);
+      setView("login");
+      setNotice("expired");
+    });
+    return () => onSignedOut(() => {});
+  }, []);
 
   useEffect(() => {
     const back = () => {
@@ -148,9 +210,15 @@ export default function App() {
       let next: Profile | null = null;
       try {
         next = change(latest.current);
-        if (next) adopt(await api.save(next));
+        if (next && signed.current) adopt(await api.save(next));
+        else if (next) {
+          storeDraft(next);
+          adopt(next);
+        }
         return true;
       } catch (err) {
+        // The sign-in page is up and says so.
+        if (signedOutNow(err)) return false;
         if (err instanceof ConflictError) {
           if (next && sameDocument(next, err.stored)) {
             // Our own save, stored before its response got lost.
@@ -240,7 +308,9 @@ export default function App() {
     // back. The queue itself never rejects, or the saves after it would not
     // run.
     const done = queue.current.then(async () => {
-      const empty = await api.reset();
+      let empty = EMPTY;
+      if (signed.current) empty = await api.reset();
+      else clearDraft();
       // Within the queue's turn: an answer clicked while this was on its way
       // must not land in the emptied profile.
       generation.current++;
@@ -250,8 +320,8 @@ export default function App() {
     queue.current = done.catch(() => undefined);
     try {
       await done;
-    } catch {
-      setNotice("saveFailed");
+    } catch (err) {
+      if (!signedOutNow(err)) setNotice("saveFailed");
       return;
     }
     setResumed(false);
@@ -261,9 +331,71 @@ export default function App() {
     window.scrollTo(0, 0);
   };
 
-  // Until the conversation is finished there is nothing else to show.
-  const shown: View = profile.completed ? view : "talk";
+  // enter is the moment this browser is signed in: what it kept of a
+  // conversation without an account goes, the account's profile counts.
+  const enter = () => {
+    clearDraft();
+    generation.current++;
+    history.replaceState(null, "", "/");
+    setView("overview");
+    setNotice(null);
+    setEditing(null);
+    void fetchProfile();
+  };
+
+  // issued is enter with a recovery code to show first.
+  const issued = (fresh: string, renewed: boolean) => {
+    setCode({ code: fresh, renewed });
+    enter();
+  };
+
+  // left is the page once the server has ended the session: nothing of the
+  // account stays on it, and a save still queued is dropped.
+  const left = (to: View) => {
+    signed.current = false;
+    generation.current++;
+    adopt(EMPTY);
+    setSession((s) => ({ signedIn: false, registration: s.registration }));
+    setConfirming(false);
+    setEditing(null);
+    setResumed(false);
+    setNotice(null);
+    history.replaceState(null, "", PATHS[to]);
+    setView(to);
+    window.scrollTo(0, 0);
+  };
+
+  const signOut = async () => {
+    setNotice(null);
+    // Behind the saves still on their way: they belong to the account.
+    const done = queue.current.then(() => api.signOut());
+    queue.current = done.catch(() => undefined);
+    try {
+      await done;
+    } catch {
+      setNotice("failed");
+      return;
+    }
+    left("login");
+  };
+
+  const guest = !session.signedIn;
+  let shown: View;
+  if (guest) {
+    // Without an account there is the conversation, where one may be opened,
+    // and the sign-in.
+    shown = outside(view) ? view : session.registration ? "talk" : "login";
+  } else if (view === "account") {
+    shown = view;
+  } else if (!profile.completed) {
+    // Until the conversation is finished there is nothing else to show.
+    shown = "talk";
+  } else {
+    shown = outside(view) ? "overview" : view;
+  }
   const pensions = (PENSIONS as readonly View[]).includes(shown);
+  // A recovery code waiting to be noted stands before every page.
+  const ready = load === "ready" && !code;
   // An answer that no longer applies cannot be changed (questions.active).
   const edit =
     editing && visible(profile.answers).some((q) => q.key === editing)
@@ -274,7 +406,7 @@ export default function App() {
     <div className="page">
       <header className="top">
         <div className="mark">{t("title")}</div>
-        {profile.completed && (
+        {!guest && !code && profile.completed && (
           <nav className="menu" aria-label={t("menu.label")}>
             <button
               className={shown === "overview" ? "on" : ""}
@@ -323,10 +455,24 @@ export default function App() {
             </button>
           ))}
         </div>
+        {ready && guest && shown === "talk" && (
+          <button className="signin" onClick={() => go("login")}>
+            {t("account.signIn")}
+          </button>
+        )}
       </header>
 
-      {load === "loading" && <p className="status">{t("status.loading")}</p>}
-      {load === "failed" && (
+      {code && (
+        <RecoveryCode
+          code={code.code}
+          renewed={code.renewed}
+          onDone={() => setCode(null)}
+        />
+      )}
+      {!code && load === "loading" && (
+        <p className="status">{t("status.loading")}</p>
+      )}
+      {!code && load === "failed" && (
         <div className="status" role="alert">
           <p>{t("status.loadFailed")}</p>
           <button className="go" onClick={() => void fetchProfile()}>
@@ -334,7 +480,24 @@ export default function App() {
           </button>
         </div>
       )}
-      {load === "ready" && shown === "talk" && (
+      {ready && shown === "login" && (
+        <Login
+          registration={session.registration}
+          onDone={enter}
+          onRecover={() => go("recover")}
+          onConversation={() => go("talk")}
+        />
+      )}
+      {ready && shown === "recover" && (
+        <Recover
+          onDone={(fresh) => issued(fresh, true)}
+          onBack={() => go("login")}
+        />
+      )}
+      {ready && shown === "account" && (
+        <Account email={session.email ?? ""} onDeleted={() => left("talk")} />
+      )}
+      {ready && shown === "talk" && (
         <Entry
           profile={profile}
           editing={edit}
@@ -343,16 +506,25 @@ export default function App() {
           onAnswer={(k, v) => void onAnswer(k, v)}
           onEdit={(k) => go("talk", k)}
           onDone={() => go("overview")}
+          closing={
+            guest && (
+              <Register
+                profile={profile}
+                onDone={(fresh) => issued(fresh, false)}
+                onSignIn={() => go("login")}
+              />
+            )
+          }
         />
       )}
-      {load === "ready" && shown === "overview" && (
+      {ready && shown === "overview" && (
         <Overview
           answers={profile.answers}
           onEdit={(k) => go("talk", k)}
           onPension={() => go("pension")}
         />
       )}
-      {load === "ready" && pensions && (
+      {ready && pensions && (
         <nav className="tabs" aria-label={t("menu.pensions")}>
           {PENSIONS.map((v) => (
             <button
@@ -366,7 +538,7 @@ export default function App() {
           ))}
         </nav>
       )}
-      {load === "ready" && shown === "ahv" && (
+      {ready && shown === "ahv" && (
         <Ahv
           profile={profile}
           onChange={(change) =>
@@ -380,7 +552,7 @@ export default function App() {
           onNewer={refresh}
         />
       )}
-      {load === "ready" && shown === "pension" && (
+      {ready && shown === "pension" && (
         <Pension
           profile={profile}
           onChange={(change) =>
@@ -396,7 +568,7 @@ export default function App() {
           onNewer={refresh}
         />
       )}
-      {load === "ready" && shown === "deadlines" && (
+      {ready && shown === "deadlines" && (
         <Deadlines
           profile={profile}
           onAhv={() => go("ahv")}
@@ -404,9 +576,20 @@ export default function App() {
         />
       )}
 
-      {load === "ready" && (
+      {/* The sign-in has nothing to say about answers, and nothing to reset. */}
+      {ready && (!guest || shown === "talk") && (
         <footer>
-          <span>{t("footer.note")}</span>
+          <span>{t(guest ? "footer.draft" : "footer.note")}</span>
+          {!guest && (
+            <>
+              <button onClick={() => go("account")}>
+                {t("account.manage.title")}
+              </button>
+              <button onClick={() => void signOut()}>
+                {t("account.signOut")}
+              </button>
+            </>
+          )}
           {confirming ? (
             <span role="alertdialog" aria-label={t("footer.confirm")}>
               {t("footer.confirm")}{" "}
