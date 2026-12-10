@@ -16,6 +16,8 @@ export const en = {
   },
   footer: {
     note: "Your details stay in this installation.",
+    draft:
+      "Without an account your answers stay in this browser; they are saved only once you have one.",
     reset: "Start over",
     confirm: "Delete all details and start from the beginning?",
     yes: "Yes, delete everything",
@@ -32,6 +34,72 @@ export const en = {
       "Your details were changed somewhere else in the meantime. You now see the current state; your last entry was not saved.",
     dismiss: "Close message",
     retry: "Try again",
+    expired: "You are no longer signed in. Please sign in again.",
+    failed: "That did not work. Please try again.",
+  },
+  account: {
+    signIn: "Sign in",
+    signOut: "Sign out",
+    email: "Email address",
+    password: "Password",
+    newPassword: "New password",
+    repeat: "Repeat password",
+    current: "Current password",
+    code: "Recovery code",
+    passwordRule: "At least 10 characters.",
+    register: {
+      lead: "That was the last question. Thank you, {{name}}.",
+      why: "So far your answers are in this browser only. Create an account now: then they stay saved, and you reach your overview from any device.",
+      noMail:
+        "The address is your sign-in name. fyrabig never sends you an email.",
+      go: "Create account",
+    },
+    recoveryCode: {
+      title: "Your recovery code",
+      renewed:
+        "Your password is changed. The previous code no longer works, this is the new one.",
+      text: "With this code you set a new password if you forget yours. There is no other way back into your account: fyrabig sends no emails.",
+      once: "It is shown this one time only. Write it down or keep it in your password manager.",
+      go: "I have noted it",
+    },
+    login: {
+      title: "Sign in",
+      forgot: "Forgot your password?",
+      fresh: "No account yet?",
+      start: "Answer a few questions first",
+    },
+    recover: {
+      title: "Set a new password",
+      text: "You need the recovery code you noted when you created the account.",
+      go: "Set password",
+      back: "Back to sign-in",
+    },
+    manage: {
+      title: "Account",
+      as: "You are signed in as {{email}}.",
+      change: "Change password",
+      changed:
+        "Your password is changed. You are now signed out on other devices.",
+      remove: "Delete account",
+      removeText:
+        "Deletes your account and everything in it. This cannot be undone.",
+      removePassword: "Password to confirm",
+      removeGo: "Delete account and all details",
+    },
+    err: {
+      email: "That is not an email address.",
+      short: "The password needs at least 10 characters.",
+      long: "The password is too long.",
+      mismatch: "The two passwords do not match.",
+      invalid: "This entry was not accepted. Please check it.",
+      taken: "There is already an account for this address.",
+      credentials: "Email address or password is wrong.",
+      code: "Email address or code is wrong.",
+      wrong: "The password is wrong.",
+      throttled: "Too many attempts. Please wait a moment and try again.",
+      closed: "New accounts cannot be created here.",
+      failed: "That did not work. Please try again.",
+    },
   },
   common: {
     next: "Continue",

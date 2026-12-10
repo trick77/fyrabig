@@ -813,6 +813,130 @@ nav.tabs + .overview {
   color: var(--color-muted);
 }
 
+/* The way to the sign-in, for who already has an account. */
+.signin {
+  font-size: 13px;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.link {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Sign-in, recovery, account: one narrow column of text and fields. */
+.sheet {
+  max-width: 460px;
+  padding: 56px 0 120px;
+  animation: appear 0.5s ease both;
+}
+.sheet h1 {
+  font: 500 clamp(30px, 4.4vw, 40px) / 1.1 var(--font-serif);
+  letter-spacing: -0.02em;
+  margin: 0 0 22px;
+}
+.sheet h2 {
+  font: 500 22px/1.2 var(--font-serif);
+  margin: 0 0 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-ink);
+}
+.sheet section {
+  margin-top: 56px;
+}
+.sheet > p,
+.sheet section > p {
+  font: 400 17px/1.6 var(--font-serif);
+  color: var(--color-ink-soft);
+  margin: 0 0 16px;
+}
+.sheet > p.small,
+.sheet section > p.small {
+  font: 13px/1.55 var(--font-sans);
+  color: var(--color-muted);
+  margin: 14px 0 0;
+}
+.sheet p.done {
+  font: 15px/1.55 var(--font-sans);
+  color: var(--color-accent);
+  margin: 16px 0 0;
+}
+.sheet .code {
+  font:
+    600 clamp(19px, 5.6vw, 26px) / 1.3 ui-monospace,
+    "SF Mono",
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 0.04em;
+  color: var(--color-ink);
+  background: var(--color-raised);
+  border: 1px solid var(--color-rule);
+  border-left: 3px solid var(--color-accent);
+  padding: 18px 20px;
+  margin: 24px 0;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+.sheet .code + p {
+  margin-bottom: 26px;
+}
+
+.form .line {
+  margin: 0 0 20px;
+}
+.form label {
+  display: block;
+  font-size: 13px;
+  color: var(--color-muted);
+  margin-bottom: 2px;
+}
+.form input {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  border: 0;
+  border-bottom: 1px solid var(--color-ink);
+  border-radius: 0;
+  background: transparent;
+  font: 500 19px/1.7 var(--font-serif);
+  padding: 0 2px;
+  outline: none;
+}
+.form input:focus {
+  border-bottom: 2px solid var(--color-accent);
+  margin-bottom: -1px;
+}
+.form .small {
+  margin: 6px 0 0;
+}
+.form .err {
+  font-size: 14px;
+  color: var(--color-warn);
+  margin: 0 0 16px;
+}
+.form .go {
+  margin-top: 6px;
+}
+.form .go:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.go.grave {
+  background: transparent;
+  color: var(--color-ink);
+  border-color: var(--color-ink);
+}
+.go.grave:hover {
+  background: var(--color-ink);
+  color: #fff;
+}
+.ctl .form {
+  margin-top: 10px;
+}
+
 footer {
   border-top: 1px solid var(--color-rule);
   padding: 16px 0 40px;

@@ -15,6 +15,8 @@ export const fr = {
   },
   footer: {
     note: "Tes données restent dans cette installation.",
+    draft:
+      "Sans compte, tes réponses restent dans ce navigateur ; elles ne sont enregistrées qu’avec un compte.",
     reset: "Recommencer",
     confirm: "Effacer toutes les données et recommencer au début ?",
     yes: "Oui, tout effacer",
@@ -31,6 +33,72 @@ export const fr = {
       "Tes données ont été modifiées ailleurs entre-temps. Tu vois maintenant l’état actuel ; ta dernière saisie n’a pas été enregistrée.",
     dismiss: "Fermer le message",
     retry: "Réessayer",
+    expired: "Tu n’es plus connecté. Connecte-toi à nouveau.",
+    failed: "Cela n’a pas fonctionné. Réessaie, s’il te plaît.",
+  },
+  account: {
+    signIn: "Se connecter",
+    signOut: "Se déconnecter",
+    email: "Adresse e-mail",
+    password: "Mot de passe",
+    newPassword: "Nouveau mot de passe",
+    repeat: "Répéter le mot de passe",
+    current: "Mot de passe actuel",
+    code: "Code de récupération",
+    passwordRule: "Au moins 10 caractères.",
+    register: {
+      lead: "C’était la dernière question. Merci, {{name}}.",
+      why: "Jusqu’ici, tes réponses ne sont que dans ce navigateur. Crée maintenant un compte : elles restent alors enregistrées, et tu retrouves ta situation depuis n’importe quel appareil.",
+      noMail:
+        "L’adresse est ton identifiant. fyrabig ne t’envoie jamais d’e-mail.",
+      go: "Créer le compte",
+    },
+    recoveryCode: {
+      title: "Ton code de récupération",
+      renewed:
+        "Ton mot de passe est modifié. L’ancien code n’est plus valable, voici le nouveau.",
+      text: "Avec ce code, tu définis un nouveau mot de passe si tu oublies le tien. Il n’y a pas d’autre moyen de revenir dans ton compte : fyrabig n’envoie pas d’e-mails.",
+      once: "Il n’est affiché que cette seule fois. Note-le ou range-le dans ton gestionnaire de mots de passe.",
+      go: "Je l’ai noté",
+    },
+    login: {
+      title: "Se connecter",
+      forgot: "Mot de passe oublié ?",
+      fresh: "Pas encore de compte ?",
+      start: "Répondre d’abord à quelques questions",
+    },
+    recover: {
+      title: "Définir un nouveau mot de passe",
+      text: "Il te faut le code de récupération que tu as noté en créant le compte.",
+      go: "Définir le mot de passe",
+      back: "Retour à la connexion",
+    },
+    manage: {
+      title: "Compte",
+      as: "Tu es connecté en tant que {{email}}.",
+      change: "Modifier le mot de passe",
+      changed:
+        "Ton mot de passe est modifié. Tu es maintenant déconnecté sur les autres appareils.",
+      remove: "Supprimer le compte",
+      removeText:
+        "Supprime ton compte et toutes les données qu’il contient. C’est irréversible.",
+      removePassword: "Mot de passe pour confirmer",
+      removeGo: "Supprimer le compte et toutes les données",
+    },
+    err: {
+      email: "Ce n’est pas une adresse e-mail.",
+      short: "Le mot de passe doit compter au moins 10 caractères.",
+      long: "Le mot de passe est trop long.",
+      mismatch: "Les deux mots de passe ne correspondent pas.",
+      invalid: "Cette saisie n’a pas été acceptée. Vérifie-la, s’il te plaît.",
+      taken: "Il existe déjà un compte pour cette adresse.",
+      credentials: "L’adresse e-mail ou le mot de passe est incorrect.",
+      code: "L’adresse e-mail ou le code est incorrect.",
+      wrong: "Le mot de passe est incorrect.",
+      throttled: "Trop de tentatives. Attends un instant, puis réessaie.",
+      closed: "Il n’est pas possible de créer de nouveaux comptes ici.",
+      failed: "Cela n’a pas fonctionné. Réessaie, s’il te plaît.",
+    },
   },
   common: {
     next: "Continuer",

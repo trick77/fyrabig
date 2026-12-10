@@ -33,18 +33,38 @@ export class ConflictError extends Error {
   }
 }
 
+// Who the browser is signed in as, and whether someone without an account
+// may open one here.
+export interface Session {
+  signedIn: boolean;
+  email?: string;
+  registration: boolean;
+}
+
+// Called when the server no longer knows the session a request came with:
+// it ran out, or the password was changed on another device.
+let signedOut: () => void = () => {};
+export function onSignedOut(f: () => void): void {
+  signedOut = f;
+}
+
+const PROFILE = "/api/profile";
+
 async function send(
   method: string,
   body?: unknown,
-  path = "/api/profile",
+  path = PROFILE,
+  // A 401 here answers the credentials sent, not a session.
+  attempt = false,
 ): Promise<Response> {
   const res = await fetcher(path, {
     method,
     headers: body === undefined ? {} : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (res.status === 409)
+  if (res.status === 409 && path === PROFILE)
     throw new ConflictError((await res.json()) as Profile);
+  if (res.status === 401 && !attempt) signedOut();
   if (!res.ok) {
     let message = res.statusText;
     try {
@@ -57,8 +77,54 @@ async function send(
   return res;
 }
 
+const SESSION = "/api/session";
+const ACCOUNT = "/api/account";
+
 export const api = {
-  // An installation without a profile answers an empty one, never a 404.
+  session: async (): Promise<Session> =>
+    (await (await send("GET", undefined, SESSION)).json()) as Session,
+  signIn: async (email: string, password: string): Promise<Session> =>
+    (await (
+      await send("POST", { email, password }, SESSION, true)
+    ).json()) as Session,
+  signOut: async (): Promise<void> => {
+    await send("DELETE", undefined, SESSION);
+  },
+  // Opens the account with what the conversation gathered in this browser;
+  // the answer is the recovery code, shown this once.
+  register: async (
+    email: string,
+    password: string,
+    profile: Profile,
+  ): Promise<string> =>
+    (
+      (await (
+        await send("POST", { email, password, profile }, ACCOUNT)
+      ).json()) as { recovery: string }
+    ).recovery,
+  // A new password for the recovery code; the answer is the next code.
+  recover: async (
+    email: string,
+    code: string,
+    password: string,
+  ): Promise<string> =>
+    (
+      (await (
+        await send(
+          "POST",
+          { email, code, password },
+          `${ACCOUNT}/recover`,
+          true,
+        )
+      ).json()) as { recovery: string }
+    ).recovery,
+  changePassword: async (current: string, password: string): Promise<void> => {
+    await send("POST", { current, password }, `${ACCOUNT}/password`);
+  },
+  deleteAccount: async (password: string): Promise<void> => {
+    await send("DELETE", { password }, ACCOUNT);
+  },
+  // An account without a profile answers an empty one, never a 404.
   profile: async (): Promise<Profile> =>
     (await (await send("GET")).json()) as Profile,
   // The whole document each time, with the revision it was made from; the

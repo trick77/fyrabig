@@ -31,10 +31,35 @@ export interface FakeServer {
   // And for GET /api/deadlines.
   deadlines: Omit<Deadlines, "revision" | "today">;
   failDeadlines: boolean;
+  // The one account it knows, null for none, and whether this browser holds
+  // its session: without it everything but the sign-in answers 401.
+  account: { email: string; password: string; code: string } | null;
+  signedIn: boolean;
+  // Whether someone without an account may open one.
+  registration: boolean;
+  // Answer the tries at a password or code with 429.
+  throttled: boolean;
 }
 
-export function fakeServer(start: Profile = EMPTY): FakeServer {
+// The account a signed-in test is signed in as.
+export const JAN = {
+  email: "jan@example.com",
+  password: "correct horse",
+  code: "7K2QD-0A1BC-9XYZ8-MN4PQ",
+};
+// The recovery code the stand-in hands out next.
+export const NEXT_CODE = "5T3RS-6W7VH-2J8GF-1E0DC";
+
+// fakeServer answers as the server does for a browser signed in as JAN;
+// guest starts it without an account and without a session.
+export function fakeServer(start: Profile = EMPTY, guest = false): FakeServer {
+  const json = (init?: RequestInit) =>
+    JSON.parse(init?.body as string) as Record<string, string>;
   const server: FakeServer = {
+    account: guest ? null : { ...JAN },
+    signedIn: !guest,
+    registration: true,
+    throttled: false,
     profile: start,
     saved: [],
     fail: 0,
@@ -53,6 +78,67 @@ export function fakeServer(start: Profile = EMPTY): FakeServer {
     new Response(JSON.stringify({ error: "nope" }), { status });
   setFetcher(async (url, init) => {
     if (server.fail) return failed(server.fail);
+    const method = init?.method ?? "GET";
+    const none = () => new Response(null, { status: 204 });
+    const acc = server.account;
+    if (url === "/api/session") {
+      if (method === "DELETE") {
+        server.signedIn = false;
+        return none();
+      }
+      if (method === "POST") {
+        if (server.throttled) return failed(429);
+        const sent = json(init);
+        if (acc?.email !== sent.email || acc.password !== sent.password)
+          return failed(401);
+        server.signedIn = true;
+      }
+      return Response.json({
+        signedIn: server.signedIn,
+        email: server.signedIn ? acc?.email : undefined,
+        registration: server.registration,
+      });
+    }
+    if (url === "/api/account" && method === "POST") {
+      if (!server.registration) return failed(403);
+      const sent = JSON.parse(init?.body as string) as {
+        email: string;
+        password: string;
+        profile: Profile;
+      };
+      if (acc?.email === sent.email) return failed(409);
+      server.account = {
+        email: sent.email,
+        password: sent.password,
+        code: NEXT_CODE,
+      };
+      server.profile = { ...sent.profile, revision: 1 };
+      server.signedIn = true;
+      return Response.json({ recovery: NEXT_CODE }, { status: 201 });
+    }
+    if (url === "/api/account/recover") {
+      if (server.throttled) return failed(429);
+      const sent = json(init);
+      if (acc?.email !== sent.email || acc.code !== sent.code)
+        return failed(401);
+      server.account = { ...acc, password: sent.password, code: NEXT_CODE };
+      server.signedIn = true;
+      return Response.json({ recovery: NEXT_CODE });
+    }
+    if (!server.signedIn || !acc) return failed(401);
+    if (url === "/api/account/password") {
+      const sent = json(init);
+      if (acc.password !== sent.current) return failed(403);
+      acc.password = sent.password;
+      return none();
+    }
+    if (url === "/api/account") {
+      if (acc.password !== json(init).password) return failed(403);
+      server.account = null;
+      server.signedIn = false;
+      server.profile = EMPTY;
+      return none();
+    }
     if (url === "/api/pension") {
       server.compared++;
       if (server.failCompare) return failed(500);

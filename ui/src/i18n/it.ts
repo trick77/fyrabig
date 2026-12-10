@@ -15,6 +15,8 @@ export const it = {
   },
   footer: {
     note: "I tuoi dati restano in questa installazione.",
+    draft:
+      "Senza conto le tue risposte restano in questo browser; vengono salvate solo con un conto.",
     reset: "Ricominciare",
     confirm: "Cancellare tutti i dati e ricominciare da capo?",
     yes: "Sì, cancella tutto",
@@ -31,6 +33,72 @@ export const it = {
       "Nel frattempo i tuoi dati sono stati modificati altrove. Ora vedi lo stato attuale; il tuo ultimo dato non è stato salvato.",
     dismiss: "Chiudere il messaggio",
     retry: "Riprova",
+    expired: "Non sei più connesso. Accedi di nuovo.",
+    failed: "Non ha funzionato. Riprova, per favore.",
+  },
+  account: {
+    signIn: "Accedi",
+    signOut: "Esci",
+    email: "Indirizzo e-mail",
+    password: "Password",
+    newPassword: "Nuova password",
+    repeat: "Ripeti la password",
+    current: "Password attuale",
+    code: "Codice di recupero",
+    passwordRule: "Almeno 10 caratteri.",
+    register: {
+      lead: "Era l’ultima domanda. Grazie, {{name}}.",
+      why: "Finora le tue risposte sono solo in questo browser. Crea ora un conto: così restano salvate e ritrovi la tua situazione da qualsiasi dispositivo.",
+      noMail:
+        "L’indirizzo è il tuo nome d’accesso. fyrabig non ti invia mai e-mail.",
+      go: "Crea il conto",
+    },
+    recoveryCode: {
+      title: "Il tuo codice di recupero",
+      renewed:
+        "La tua password è stata cambiata. Il codice precedente non vale più, questo è quello nuovo.",
+      text: "Con questo codice imposti una nuova password se dimentichi la tua. Non c’è altro modo per rientrare nel tuo conto: fyrabig non invia e-mail.",
+      once: "Viene mostrato solo questa volta. Annotalo o conservalo nel tuo gestore di password.",
+      go: "L’ho annotato",
+    },
+    login: {
+      title: "Accedi",
+      forgot: "Password dimenticata?",
+      fresh: "Non hai ancora un conto?",
+      start: "Rispondi prima ad alcune domande",
+    },
+    recover: {
+      title: "Imposta una nuova password",
+      text: "Ti serve il codice di recupero che hai annotato quando hai creato il conto.",
+      go: "Imposta la password",
+      back: "Torna all’accesso",
+    },
+    manage: {
+      title: "Conto",
+      as: "Hai effettuato l’accesso come {{email}}.",
+      change: "Cambia la password",
+      changed:
+        "La tua password è stata cambiata. Sugli altri dispositivi ora sei disconnesso.",
+      remove: "Elimina il conto",
+      removeText:
+        "Elimina il tuo conto e tutti i dati che contiene. Non si può annullare.",
+      removePassword: "Password per conferma",
+      removeGo: "Elimina il conto e tutti i dati",
+    },
+    err: {
+      email: "Questo non è un indirizzo e-mail.",
+      short: "La password deve avere almeno 10 caratteri.",
+      long: "La password è troppo lunga.",
+      mismatch: "Le due password non coincidono.",
+      invalid: "Questo dato non è stato accettato. Controllalo, per favore.",
+      taken: "Per questo indirizzo esiste già un conto.",
+      credentials: "Indirizzo e-mail o password non corretti.",
+      code: "Indirizzo e-mail o codice non corretti.",
+      wrong: "La password non è corretta.",
+      throttled: "Troppi tentativi. Attendi un momento e riprova.",
+      closed: "Qui non è possibile creare nuovi conti.",
+      failed: "Non ha funzionato. Riprova, per favore.",
+    },
   },
   common: {
     next: "Avanti",
