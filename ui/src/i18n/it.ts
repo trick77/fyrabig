@@ -502,6 +502,9 @@ export const it = {
     where: "Domicilio e confessione",
     whereHint:
       "Abiti nel Cantone {{canton}}. Il Comune determina il moltiplicatore d’imposta, la confessione l’imposta di culto.",
+    whereOnly: "Domicilio",
+    whereOnlyHint:
+      "Abiti nel Cantone {{canton}}. Il Comune determina il moltiplicatore d’imposta. In questo Cantone non c’è imposta di culto.",
     municipality: "Comune di domicilio",
     confession: "Confessione",
     confessionOf: "Confessione di {{name}}",
@@ -552,6 +555,8 @@ export const it = {
       "La tariffa del Cantone {{canton}} non è ancora registrata. Per ora è calcolata solo l’imposta federale; Cantone, Comune e Chiesa si aggiungono e sono di solito la parte maggiore.",
     noMunicipality:
       "Senza il Comune di domicilio, le imposte del Comune e della Chiesa mancano nei totali.",
+    noCommune:
+      "Senza il Comune di domicilio, l’imposta comunale manca nei totali.",
     noConfession:
       "Finché manca una confessione, l’imposta di culto nei totali non è completa.",
     notes: "Buono a sapersi",
@@ -567,9 +572,19 @@ export const it = {
       "È una stima. Fa stato la tassazione dell’autorità fiscale; se un prelievo in più parti è possibile lo decide il tuo istituto di previdenza.",
     source: "Fonti: LIFD art. 36 e 38, tariffa {{year}}.",
     sourceCanton: {
+      AG: "Legge tributaria del Cantone di Argovia §§ 43 e 45, tariffa {{year}}.",
+      BE: "Legge tributaria del Cantone di Berna art. 44, tariffa {{year}}.",
+      GE: "Legge sull’imposizione delle persone fisiche del Cantone di Ginevra (LIPP) art. 41 e 45, tariffa {{year}}.",
+      SG: "Legge tributaria del Cantone di San Gallo art. 52, stato {{year}}.",
+      VD: "Legge sulle imposte dirette cantonali del Cantone di Vaud (LI) art. 47 e 49, tariffa {{year}}.",
       ZH: "Legge tributaria del Cantone di Zurigo §§ 35 e 37, tariffa {{year}}.",
     },
     sourceMultipliers: {
+      AG: "Moltiplicatori {{year}}: Ufficio cantonale delle contribuzioni di Argovia.",
+      BE: "Moltiplicatori {{year}}: Amministrazione delle contribuzioni del Cantone di Berna.",
+      GE: "Centesimi addizionali comunali {{year}}: Cantone di Ginevra, Service des affaires communales.",
+      SG: "Moltiplicatori {{year}}: Ufficio cantonale delle contribuzioni di San Gallo.",
+      VD: "Moltiplicatori comunali {{year}}: Statistique Vaud.",
       ZH: "Moltiplicatori {{year}}: Ufficio di statistica del Cantone di Zurigo.",
     },
     sourceDirectory:

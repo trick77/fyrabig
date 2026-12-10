@@ -507,6 +507,9 @@ export const fr = {
     where: "Domicile et confession",
     whereHint:
       "Tu habites dans le canton de {{canton}}. La commune détermine le coefficient d’impôt, la confession l’impôt ecclésiastique.",
+    whereOnly: "Domicile",
+    whereOnlyHint:
+      "Tu habites dans le canton de {{canton}}. La commune détermine le coefficient d’impôt. Il n’y a pas d’impôt ecclésiastique dans ce canton.",
     municipality: "Commune de domicile",
     confession: "Confession",
     confessionOf: "Confession de {{name}}",
@@ -558,6 +561,8 @@ export const fr = {
       "Le barème du canton de {{canton}} n’est pas encore enregistré. Seul l’impôt fédéral est calculé pour l’instant ; canton, commune et Église s’y ajoutent et forment en général la plus grande part.",
     noMunicipality:
       "Sans commune de domicile, les impôts de la commune et de l’Église manquent dans les totaux.",
+    noCommune:
+      "Sans commune de domicile, l’impôt communal manque dans les totaux.",
     noConfession:
       "Tant qu’une confession manque, l’impôt ecclésiastique n’est pas complet dans les totaux.",
     notes: "Bon à savoir",
@@ -573,9 +578,19 @@ export const fr = {
       "C’est une estimation. Seule la taxation de l’administration fiscale fait foi ; ton institution de prévoyance décide si un retrait en plusieurs parts est possible.",
     source: "Sources : LIFD art. 36 et 38, barème {{year}}.",
     sourceCanton: {
+      AG: "Loi fiscale du canton d’Argovie §§ 43 et 45, barème {{year}}.",
+      BE: "Loi sur les impôts du canton de Berne art. 44, barème {{year}}.",
+      GE: "Loi sur l’imposition des personnes physiques du canton de Genève (LIPP) art. 41 et 45, barème {{year}}.",
+      SG: "Loi fiscale du canton de Saint-Gall art. 52, état {{year}}.",
+      VD: "Loi sur les impôts directs cantonaux du canton de Vaud (LI) art. 47 et 49, barème {{year}}.",
       ZH: "Loi fiscale du canton de Zurich §§ 35 et 37, barème {{year}}.",
     },
     sourceMultipliers: {
+      AG: "Coefficients {{year}} : Administration fiscale du canton d’Argovie.",
+      BE: "Quotités d’impôt {{year}} : Intendance des impôts du canton de Berne.",
+      GE: "Centimes additionnels communaux {{year}} : canton de Genève, Service des affaires communales.",
+      SG: "Coefficients {{year}} : Administration fiscale du canton de Saint-Gall.",
+      VD: "Coefficients communaux {{year}} : Statistique Vaud.",
       ZH: "Coefficients {{year}} : Office de statistique du canton de Zurich.",
     },
     sourceDirectory:

@@ -358,7 +358,7 @@ describe("taxes", () => {
       editions: { federal: 2027 },
     };
     federal.together = federal.plan;
-    // Bern's tariff is not in.
+    // The server has no tariff for the canton.
     const server = await open({ ...COUPLE, tax: ENTERED }, federal);
     expect(
       await screen.findByText(
@@ -451,6 +451,44 @@ describe("taxes", () => {
     expect(
       group("Maria").getByRole("button", { name: "Guthaben hinzufügen" }),
     ).toBeDisabled();
+  });
+
+  it("asks for no confession where the churches levy no tax", async () => {
+    const geneva = {
+      ...COUPLE,
+      answers: { ...COUPLE.answers, canton: "GE" },
+      tax: { assets: ENTERED.assets },
+    };
+    // Without a commune yet: its tax alone is missing.
+    const server = await open(geneva, {
+      ...WORKED,
+      municipal: false,
+      churchless: true,
+    });
+    expect(
+      await screen.findByText(
+        "Ohne Wohngemeinde fehlt die Gemeindesteuer in den Summen.",
+      ),
+    ).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Wohnort" })).toBeVisible();
+    expect(
+      screen.getByText(/Eine Kirchensteuer gibt es in diesem Kanton nicht/),
+    ).toBeVisible();
+    expect(screen.queryByLabelText(/Konfession/)).toBeNull();
+    const first = () =>
+      within(way("Dein Plan").getByRole("region", { name: "2029" }));
+    expect(first().queryByText("Kirche")).toBeNull();
+    expect(first().getAllByText("noch offen")).toHaveLength(1);
+    server.taxes = { ...WORKED, churchless: true };
+    fireEvent.click(
+      group("Jan").getByRole("button", { name: "Guthaben hinzufügen" }),
+    );
+    await waitFor(() => expect(first().queryByText("noch offen")).toBeNull());
+    expect(
+      screen.getByText(
+        /Gesetz über die Besteuerung der natürlichen Personen des Kantons Genf \(LIPP\) Art. 41 und 45, Tarif 2026. Gemeindezuschläge 2026: Kanton Genf/,
+      ),
+    ).toBeVisible();
   });
 
   it("plans one person without names, taxed alone", async () => {
