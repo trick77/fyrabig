@@ -1,4 +1,4 @@
-// Command server runs the app: the profile API and the UI.
+// Command server runs the app: sign-in, the profile API and the UI.
 package main
 
 import (
@@ -6,6 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"log/slog"
+	"net/http"
 	"os"
 	"path/filepath"
 	"time"
@@ -15,6 +16,7 @@ import (
 	"github.com/trick77/ship/kit/run"
 	"github.com/trick77/ship/kit/version"
 
+	"github.com/trick77/fyrabig/backend/internal/account"
 	"github.com/trick77/fyrabig/backend/internal/app"
 	"github.com/trick77/fyrabig/backend/internal/profile"
 	"github.com/trick77/fyrabig/backend/internal/store"
@@ -64,10 +66,27 @@ func serve(cfg app.Config) error {
 	if err != nil {
 		return err
 	}
-	api := &profile.API{Store: st}
+	key, err := account.LoadKey(cfg.DataDir)
+	if err != nil {
+		return fmt.Errorf("session key: %w", err)
+	}
+	accounts, err := account.New(account.Options{
+		Store:          st,
+		Key:            key,
+		Open:           cfg.Registration,
+		Document:       profile.Document,
+		TrustedProxies: cfg.TrustedProxies,
+	})
+	if err != nil {
+		return err
+	}
+	profiles := &profile.API{Store: st}
 	srv := httpx.NewServer(cfg.Addr, app.Build(app.Routes{
-		UI:    ui,
-		API:   api.Register,
+		UI: ui,
+		API: func(mux *http.ServeMux) {
+			accounts.Register(mux)
+			profiles.Register(mux, accounts.Require)
+		},
 		Hosts: cfg.Hosts,
 		Ready: []httpx.Check{{Name: "db", Run: st.Ping}},
 	}))

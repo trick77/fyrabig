@@ -8,6 +8,8 @@ import (
 	"strings"
 
 	"github.com/trick77/ship/kit/httpx"
+
+	"github.com/trick77/fyrabig/backend/internal/account"
 )
 
 // Routes are the handlers Build mounts; nil ones are left out (tests).
@@ -48,10 +50,10 @@ func Build(rt Routes) http.Handler {
 	)
 }
 
-// knownHost refuses a request whose Host is neither a loopback name nor one of hosts. Without a sign-in the same-
-// origin rule is all that keeps another site's script from the profile, and DNS rebinding gets around it: a page on
-// a foreign name that then resolves to this machine is same-origin with it. Such a request still carries the foreign
-// name in Host.
+// knownHost refuses a request whose Host is neither a loopback name nor one of hosts. A page on a foreign name that
+// then resolves to this machine (DNS rebinding) is same-origin with it and could register, sign in and read as its
+// own visitor; such a request still carries the foreign name in Host. It also keeps the session cookie honest: one
+// set under a loopback name is not marked Secure (account.API), and no other name may pass for one.
 func knownHost(hosts []string) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -59,11 +61,8 @@ func knownHost(hosts []string) func(http.Handler) http.Handler {
 			if h, _, err := net.SplitHostPort(name); err == nil {
 				name = h
 			}
-			// "localhost." is localhost: a browser sends the fully qualified form as typed.
-			name = strings.TrimSuffix(strings.ToLower(strings.Trim(name, "[]")), ".")
-			ip := net.ParseIP(name)
-			local := name == "localhost" || (ip != nil && ip.IsLoopback())
-			if !local && !slices.ContainsFunc(hosts, func(h string) bool { return strings.EqualFold(h, name) }) {
+			name = account.Hostname(name)
+			if !account.LocalHost(r.Host) && !slices.ContainsFunc(hosts, func(h string) bool { return strings.EqualFold(h, name) }) {
 				httpx.WriteError(w, http.StatusMisdirectedRequest, "unknown host; set BACKEND_HOSTS")
 				return
 			}

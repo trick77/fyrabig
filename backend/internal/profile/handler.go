@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"slices"
 	"strings"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/trick77/ship/kit/httpx"
 
+	"github.com/trick77/fyrabig/backend/internal/account"
 	"github.com/trick77/fyrabig/backend/internal/ahv"
 	"github.com/trick77/fyrabig/backend/internal/deadlines"
 	"github.com/trick77/fyrabig/backend/internal/pension"
@@ -23,27 +25,36 @@ const maxBody = 64 << 10
 
 // Store is what the handlers need of the database (store.Store).
 type Store interface {
-	Profile(ctx context.Context) (store.ProfileRow, bool, error)
-	SaveProfile(ctx context.Context, doc string, from int64, now time.Time) (rev int64, ok bool, err error)
-	DeleteProfile(ctx context.Context, now time.Time) (rev int64, err error)
+	Profile(ctx context.Context, account int64) (store.ProfileRow, bool, error)
+	SaveProfile(ctx context.Context, account int64, doc string, from int64, now time.Time) (rev int64, ok bool, err error)
+	DeleteProfile(ctx context.Context, account int64, now time.Time) (rev int64, err error)
 }
 
-// API serves the profile.
+// API serves the profile of the account that is signed in.
 type API struct {
 	Store Store
 	// Now stamps a save; nil means time.Now.
 	Now func() time.Time
 }
 
-// Register mounts the profile's routes on mux.
-func (a *API) Register(mux *http.ServeMux) {
-	mux.HandleFunc("GET /api/profile", a.get)
-	mux.HandleFunc("PUT /api/profile", a.put)
-	mux.HandleFunc("DELETE /api/profile", a.delete)
-	mux.HandleFunc("GET /api/pension", a.pension)
-	mux.HandleFunc("GET /api/ahv", a.ahv)
-	mux.HandleFunc("GET /api/deadlines", a.deadlines)
+// Register mounts the profile's routes on mux, each behind guard: the sign-in, which puts the account on the request
+// (account.API.Require). There is no profile without an account.
+func (a *API) Register(mux *http.ServeMux, guard func(http.Handler) http.Handler) {
+	for pattern, h := range map[string]http.HandlerFunc{
+		"GET /api/profile":    a.get,
+		"PUT /api/profile":    a.put,
+		"DELETE /api/profile": a.delete,
+		"GET /api/pension":    a.pension,
+		"GET /api/ahv":        a.ahv,
+		"GET /api/deadlines":  a.deadlines,
+	} {
+		mux.Handle(pattern, guard(h))
+	}
 }
+
+// errNoAccount is a route mounted without its guard: a programmer error, answered as a 500 rather than with
+// somebody's profile.
+var errNoAccount = errors.New("no account on the request")
 
 // Comparison is the pension comparison of the stored profile, with the revision it was worked out from: the client
 // can tell an answer that is older than what it shows.
@@ -215,7 +226,11 @@ func (a *API) get(w http.ResponseWriter, r *http.Request) {
 
 func (a *API) load(ctx context.Context) (Profile, error) {
 	var p Profile
-	row, ok, err := a.Store.Profile(ctx)
+	id, ok := account.ID(ctx)
+	if !ok {
+		return p, errNoAccount
+	}
+	row, ok, err := a.Store.Profile(ctx, id)
 	if err != nil || !ok {
 		return p, err
 	}
@@ -226,13 +241,8 @@ func (a *API) load(ctx context.Context) (Profile, error) {
 	return p, nil
 }
 
-// put replaces the profile with the request's and answers it as stored. The request names the revision it was made
-// from; when the stored one has moved on, the answer is 409 with the stored profile, for the client to show.
-func (a *API) put(w http.ResponseWriter, r *http.Request) {
-	var raw json.RawMessage
-	if !httpx.DecodeJSON(w, r, &raw, maxBody) {
-		return
-	}
+// Parse reads a profile as a client sends it and reports what is wrong with it.
+func Parse(raw json.RawMessage) (Profile, error) {
 	// Strict: a field this version does not know is a client out of step with the server, not something to drop
 	// silently from the household's data.
 	dec := json.NewDecoder(bytes.NewReader(raw))
@@ -240,23 +250,57 @@ func (a *API) put(w http.ResponseWriter, r *http.Request) {
 	var p Profile
 	// null decodes into anything without an error, and would be stored as an empty profile.
 	if err := dec.Decode(&p); err != nil || !bytes.HasPrefix(bytes.TrimSpace(raw), []byte("{")) {
-		httpx.WriteError(w, http.StatusBadRequest, "malformed profile")
-		return
+		return p, errors.New("malformed profile")
 	}
 	p.Normalize()
 	if err := p.Validate(); err != nil {
-		httpx.WriteError(w, http.StatusBadRequest, strings.ReplaceAll(err.Error(), "\n", "; "))
+		return p, errors.New(strings.ReplaceAll(err.Error(), "\n", "; "))
+	}
+	return p, nil
+}
+
+// document is the profile as the store holds it. The revision is the row's own column; the document does not repeat
+// it.
+func (p Profile) document() (string, error) {
+	p.Revision = 0
+	doc, err := json.Marshal(p)
+	return string(doc), err
+}
+
+// Document answers the profile a registration brings as it is stored. It comes from a browser that had no account
+// yet and so no revision to name: whatever it says there is dropped.
+func Document(raw json.RawMessage) (string, error) {
+	p, err := Parse(raw)
+	if err != nil {
+		return "", err
+	}
+	return p.document()
+}
+
+// put replaces the profile with the request's and answers it as stored. The request names the revision it was made
+// from; when the stored one has moved on, the answer is 409 with the stored profile, for the client to show.
+func (a *API) put(w http.ResponseWriter, r *http.Request) {
+	var raw json.RawMessage
+	if !httpx.DecodeJSON(w, r, &raw, maxBody) {
+		return
+	}
+	p, err := Parse(raw)
+	if err != nil {
+		httpx.WriteError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	id, ok := account.ID(r.Context())
+	if !ok {
+		httpx.ServerError(w, r, errNoAccount, "could not save the profile")
 		return
 	}
 	from := p.Revision
-	// The revision is the row's own column; the document does not repeat it.
-	p.Revision = 0
-	doc, err := json.Marshal(p)
+	doc, err := p.document()
 	if err != nil {
 		httpx.ServerError(w, r, err, "could not save the profile")
 		return
 	}
-	rev, ok, err := a.Store.SaveProfile(r.Context(), string(doc), from, a.now())
+	rev, ok, err := a.Store.SaveProfile(r.Context(), id, doc, from, a.now())
 	if err != nil {
 		httpx.ServerError(w, r, err, "could not save the profile")
 		return
@@ -277,7 +321,12 @@ func (a *API) put(w http.ResponseWriter, r *http.Request) {
 // delete starts over and answers the empty profile, at the revision the next save has to name: the count goes on
 // (store.DeleteProfile).
 func (a *API) delete(w http.ResponseWriter, r *http.Request) {
-	rev, err := a.Store.DeleteProfile(r.Context(), a.now())
+	id, ok := account.ID(r.Context())
+	if !ok {
+		httpx.ServerError(w, r, errNoAccount, "could not delete the profile")
+		return
+	}
+	rev, err := a.Store.DeleteProfile(r.Context(), id, a.now())
 	if err != nil {
 		httpx.ServerError(w, r, err, "could not delete the profile")
 		return

@@ -31,6 +31,22 @@ func TestLoadConfig(t *testing.T) {
 	}
 }
 
+func TestLoadConfigAccounts(t *testing.T) {
+	cfg, err := LoadConfig(vars(nil))
+	if err != nil || !cfg.Registration || cfg.TrustedProxies != 0 {
+		t.Errorf("defaults: %+v err=%v, want registration open and no proxy trusted", cfg, err)
+	}
+	cfg, err = LoadConfig(vars(map[string]string{"BACKEND_REGISTRATION": "closed", "BACKEND_TRUSTED_PROXIES": "1"}))
+	if err != nil || cfg.Registration || cfg.TrustedProxies != 1 {
+		t.Errorf("set: %+v err=%v", cfg, err)
+	}
+	for name, value := range map[string]string{"BACKEND_REGISTRATION": "off", "BACKEND_TRUSTED_PROXIES": "-1"} {
+		if _, err := LoadConfig(vars(map[string]string{name: value})); err == nil || !strings.Contains(err.Error(), name) {
+			t.Errorf("%s=%s: err=%v, want the variable named", name, value, err)
+		}
+	}
+}
+
 func echo(s string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, s) })
 }

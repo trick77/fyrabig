@@ -16,11 +16,22 @@ func open(t *testing.T) *Store {
 	return st
 }
 
-// save stores doc from revision from and fails the test unless the store answers rev and ok.
-func save(t *testing.T, st *Store, doc string, from, rev int64, ok bool) {
+var at = time.Date(2026, 12, 9, 10, 0, 0, 0, time.FixedZone("CET", 3600))
+
+// account registers email without a profile and returns its id.
+func account(t *testing.T, st *Store, email string) int64 {
 	t.Helper()
-	at := time.Date(2026, 12, 9, 10, 0, 0, 0, time.FixedZone("CET", 3600))
-	gotRev, gotOK, err := st.SaveProfile(t.Context(), doc, from, at)
+	id, ok, err := st.CreateAccount(t.Context(), NewAccount{Email: email, PasswordHash: "p", RecoveryHash: "r"}, at)
+	if err != nil || !ok {
+		t.Fatalf("create %s: ok=%v err=%v", email, ok, err)
+	}
+	return id
+}
+
+// save stores doc from revision from and fails the test unless the store answers rev and ok.
+func save(t *testing.T, st *Store, id int64, doc string, from, rev int64, ok bool) {
+	t.Helper()
+	gotRev, gotOK, err := st.SaveProfile(t.Context(), id, doc, from, at)
 	if err != nil || gotOK != ok || gotRev != rev {
 		t.Fatalf("save %s from %d: rev=%d ok=%v err=%v, want rev=%d ok=%v", doc, from, gotRev, gotOK, err, rev, ok)
 	}
@@ -32,60 +43,167 @@ func TestProfileRoundTrip(t *testing.T) {
 	if err := st.Ping(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if _, ok, err := st.Profile(ctx); err != nil || ok {
-		t.Fatalf("empty database: ok=%v err=%v, want no profile", ok, err)
+	id := account(t, st, "jan@example.com")
+	if _, ok, err := st.Profile(ctx, id); err != nil || ok {
+		t.Fatalf("new account: ok=%v err=%v, want no profile", ok, err)
 	}
-	save(t, st, `{"language":"de"}`, 0, 1, true)
-	save(t, st, `{"language":"fr"}`, 1, 2, true)
-	row, ok, err := st.Profile(ctx)
+	save(t, st, id, `{"language":"de"}`, 0, 1, true)
+	save(t, st, id, `{"language":"fr"}`, 1, 2, true)
+	row, ok, err := st.Profile(ctx, id)
 	if err != nil || !ok {
 		t.Fatalf("ok=%v err=%v, want the saved profile", ok, err)
 	}
 	if row.Doc != `{"language":"fr"}` || row.Revision != 2 || row.UpdatedAt != "2026-12-09T09:00:00Z" {
 		t.Fatalf("got %+v, want the second document at revision 2 and the time in UTC", row)
 	}
-	rev, err := st.DeleteProfile(ctx, time.Now())
+	rev, err := st.DeleteProfile(ctx, id, time.Now())
 	if err != nil || rev != 3 {
 		t.Fatalf("delete: rev=%d err=%v, want the count to go on at 3", rev, err)
 	}
-	row, ok, err = st.Profile(ctx)
+	row, ok, err = st.Profile(ctx, id)
 	if err != nil || !ok || row.Doc != EmptyDoc || row.Revision != 3 {
 		t.Fatalf("after delete: %+v ok=%v err=%v, want the empty document at revision 3", row, ok, err)
 	}
 }
 
+func TestProfilesAreApart(t *testing.T) {
+	st := open(t)
+	ctx := t.Context()
+	jan, eva := account(t, st, "jan@example.com"), account(t, st, "eva@example.com")
+	save(t, st, jan, `{"n":"jan"}`, 0, 1, true)
+	// Eva's first save starts from nothing, whatever Jan stored.
+	save(t, st, eva, `{"n":"stale"}`, 1, 0, false)
+	save(t, st, eva, `{"n":"eva"}`, 0, 1, true)
+	if _, err := st.DeleteProfile(ctx, eva, at); err != nil {
+		t.Fatal(err)
+	}
+	row, ok, err := st.Profile(ctx, jan)
+	if err != nil || !ok || row.Doc != `{"n":"jan"}` || row.Revision != 1 {
+		t.Fatalf("jan: %+v ok=%v err=%v, want his own untouched", row, ok, err)
+	}
+}
+
 func TestDeleteNothing(t *testing.T) {
 	st := open(t)
-	if rev, err := st.DeleteProfile(t.Context(), time.Now()); err != nil || rev != 0 {
+	id := account(t, st, "jan@example.com")
+	if rev, err := st.DeleteProfile(t.Context(), id, time.Now()); err != nil || rev != 0 {
 		t.Fatalf("rev=%d err=%v, want 0 and no error", rev, err)
 	}
-	if _, ok, err := st.Profile(t.Context()); err != nil || ok {
+	if _, ok, err := st.Profile(t.Context(), id); err != nil || ok {
 		t.Fatalf("ok=%v err=%v, want still no profile", ok, err)
 	}
 }
 
 func TestSaveRefusesAnOlderCopy(t *testing.T) {
 	st := open(t)
+	id := account(t, st, "jan@example.com")
 	// Nothing stored: only a save that knows so goes in.
-	save(t, st, `{"n":"stale"}`, 3, 0, false)
-	save(t, st, `{"n":1}`, 0, 1, true)
-	save(t, st, `{"n":2}`, 1, 2, true)
+	save(t, st, id, `{"n":"stale"}`, 3, 0, false)
+	save(t, st, id, `{"n":1}`, 0, 1, true)
+	save(t, st, id, `{"n":2}`, 1, 2, true)
 	// A copy loaded before the second save, and one that believes nothing is stored.
-	save(t, st, `{"n":"stale"}`, 1, 0, false)
-	save(t, st, `{"n":"stale"}`, 0, 0, false)
-	row, _, err := st.Profile(t.Context())
+	save(t, st, id, `{"n":"stale"}`, 1, 0, false)
+	save(t, st, id, `{"n":"stale"}`, 0, 0, false)
+	row, _, err := st.Profile(t.Context(), id)
 	if err != nil || row.Doc != `{"n":2}` || row.Revision != 2 {
 		t.Fatalf("got %+v err=%v, want the second save untouched", row, err)
 	}
 	// Starting over does not start the count over: two saves later the row would be back at revision 2, and the
 	// copy from before, still holding 2, would pass for current.
-	if _, err := st.DeleteProfile(t.Context(), time.Now()); err != nil {
+	if _, err := st.DeleteProfile(t.Context(), id, time.Now()); err != nil {
 		t.Fatal(err)
 	}
-	save(t, st, `{"n":"new"}`, 3, 4, true)
-	save(t, st, `{"n":"new"}`, 4, 5, true)
-	save(t, st, `{"n":"stale"}`, 2, 0, false)
-	save(t, st, `{"n":"stale"}`, 0, 0, false)
+	save(t, st, id, `{"n":"new"}`, 3, 4, true)
+	save(t, st, id, `{"n":"new"}`, 4, 5, true)
+	save(t, st, id, `{"n":"stale"}`, 2, 0, false)
+	save(t, st, id, `{"n":"stale"}`, 0, 0, false)
+}
+
+func TestCreateAccount(t *testing.T) {
+	st := open(t)
+	ctx := t.Context()
+	id, ok, err := st.CreateAccount(ctx, NewAccount{Email: "jan@example.com", PasswordHash: "p1", RecoveryHash: "r1",
+		Doc: `{"language":"de"}`}, at)
+	if err != nil || !ok {
+		t.Fatalf("ok=%v err=%v", ok, err)
+	}
+	// The profile it brought is its first save.
+	row, ok, err := st.Profile(ctx, id)
+	if err != nil || !ok || row.Doc != `{"language":"de"}` || row.Revision != 1 {
+		t.Fatalf("profile: %+v ok=%v err=%v", row, ok, err)
+	}
+	a, ok, err := st.AccountByEmail(ctx, "jan@example.com")
+	if err != nil || !ok || a.ID != id || a.PasswordHash != "p1" || a.RecoveryHash != "r1" || a.SessionEpoch != 0 ||
+		a.CreatedAt != "2026-12-09T09:00:00Z" {
+		t.Fatalf("by email: %+v ok=%v err=%v", a, ok, err)
+	}
+	if b, ok, err := st.Account(ctx, id); err != nil || !ok || b != a {
+		t.Fatalf("by id: %+v ok=%v err=%v", b, ok, err)
+	}
+	// The same email again: refused, and nothing of the second try is stored.
+	_, ok, err = st.CreateAccount(ctx, NewAccount{Email: "jan@example.com", PasswordHash: "p2", RecoveryHash: "r2",
+		Doc: `{"language":"fr"}`}, at)
+	if err != nil || ok {
+		t.Fatalf("taken: ok=%v err=%v, want refused", ok, err)
+	}
+	if a, _, _ := st.AccountByEmail(ctx, "jan@example.com"); a.PasswordHash != "p1" {
+		t.Fatalf("the first account's password was replaced: %+v", a)
+	}
+	if _, ok, err := st.AccountByEmail(ctx, "nobody@example.com"); err != nil || ok {
+		t.Fatalf("unknown: ok=%v err=%v", ok, err)
+	}
+}
+
+func TestSetPassword(t *testing.T) {
+	st := open(t)
+	ctx := t.Context()
+	id := account(t, st, "jan@example.com")
+	// A changed password keeps the recovery hash and ends the sessions.
+	epoch, ok, err := st.SetPassword(ctx, id, 0, "p2", "")
+	if err != nil || !ok || epoch != 1 {
+		t.Fatalf("change: epoch=%d ok=%v err=%v", epoch, ok, err)
+	}
+	if a, _, _ := st.Account(ctx, id); a.PasswordHash != "p2" || a.RecoveryHash != "r" || a.SessionEpoch != 1 {
+		t.Fatalf("after change: %+v", a)
+	}
+	// A recovery replaces both.
+	if epoch, ok, err = st.SetPassword(ctx, id, 1, "p3", "r3"); err != nil || !ok || epoch != 2 {
+		t.Fatalf("recover: epoch=%d ok=%v err=%v", epoch, ok, err)
+	}
+	if a, _, _ := st.Account(ctx, id); a.PasswordHash != "p3" || a.RecoveryHash != "r3" {
+		t.Fatalf("after recovery: %+v", a)
+	}
+	// One that started from before the last change does nothing: a recovery code is spent once.
+	if _, ok, err = st.SetPassword(ctx, id, 1, "p4", "r4"); err != nil || ok {
+		t.Fatalf("stale: ok=%v err=%v, want refused", ok, err)
+	}
+	if a, _, _ := st.Account(ctx, id); a.PasswordHash != "p3" {
+		t.Fatalf("a stale change went through: %+v", a)
+	}
+}
+
+func TestDeleteAccount(t *testing.T) {
+	st := open(t)
+	ctx := t.Context()
+	jan, eva := account(t, st, "jan@example.com"), account(t, st, "eva@example.com")
+	save(t, st, jan, `{"n":"jan"}`, 0, 1, true)
+	save(t, st, eva, `{"n":"eva"}`, 0, 1, true)
+	if err := st.DeleteAccount(ctx, jan); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok, err := st.Account(ctx, jan); err != nil || ok {
+		t.Fatalf("account: ok=%v err=%v, want gone", ok, err)
+	}
+	if _, ok, err := st.Profile(ctx, jan); err != nil || ok {
+		t.Fatalf("profile: ok=%v err=%v, want gone with the account", ok, err)
+	}
+	if _, ok, _ := st.Profile(ctx, eva); !ok {
+		t.Fatal("eva's profile went with jan's account")
+	}
+	// The email is free again, the id is not given out a second time.
+	if again := account(t, st, "jan@example.com"); again == jan || again == eva {
+		t.Fatalf("id %d was reused", again)
+	}
 }
 
 func TestOpenKeepsData(t *testing.T) {
@@ -94,14 +212,15 @@ func TestOpenKeepsData(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	save(t, st, `{}`, 0, 1, true)
+	id := account(t, st, "jan@example.com")
+	save(t, st, id, `{}`, 0, 1, true)
 	_ = st.Close()
 	st, err = Open(t.Context(), path)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer func() { _ = st.Close() }()
-	if _, ok, err := st.Profile(t.Context()); err != nil || !ok {
+	if _, ok, err := st.Profile(t.Context(), id); err != nil || !ok {
 		t.Fatalf("reopened: ok=%v err=%v, want the profile kept", ok, err)
 	}
 }
@@ -112,10 +231,20 @@ func TestOpenFailsOnUnusablePath(t *testing.T) {
 	}
 }
 
-func TestSaveFailsOnClosedDatabase(t *testing.T) {
+func TestFailsOnClosedDatabase(t *testing.T) {
 	st := open(t)
 	_ = st.Close()
-	if _, _, err := st.SaveProfile(t.Context(), `{}`, 0, time.Now()); err == nil {
-		t.Fatal("want an error from a closed database")
+	ctx := t.Context()
+	if _, _, err := st.SaveProfile(ctx, 1, `{}`, 0, time.Now()); err == nil {
+		t.Error("save: want an error from a closed database")
+	}
+	if _, _, err := st.CreateAccount(ctx, NewAccount{Email: "jan@example.com"}, at); err == nil {
+		t.Error("create: want an error from a closed database")
+	}
+	if _, _, err := st.SetPassword(ctx, 1, 0, "p", ""); err == nil {
+		t.Error("set password: want an error from a closed database")
+	}
+	if err := st.DeleteAccount(ctx, 1); err == nil {
+		t.Error("delete: want an error from a closed database")
 	}
 }

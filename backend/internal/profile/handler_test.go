@@ -13,10 +13,31 @@ import (
 	"testing"
 	"time"
 
+	"github.com/trick77/fyrabig/backend/internal/account"
 	"github.com/trick77/fyrabig/backend/internal/ahv"
 	"github.com/trick77/fyrabig/backend/internal/deadlines"
 	"github.com/trick77/fyrabig/backend/internal/store"
 )
+
+// owner is the account every request of these tests is signed in as: the first one a fresh store gives out.
+const owner int64 = 1
+
+// signedIn stands in for the sign-in: it puts owner on the request, as account.API.Require does.
+func signedIn(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		next.ServeHTTP(w, r.WithContext(account.WithID(r.Context(), owner)))
+	})
+}
+
+// seed registers owner in a fresh store.
+func seed(t *testing.T, st *store.Store) {
+	t.Helper()
+	id, ok, err := st.CreateAccount(t.Context(), store.NewAccount{Email: "jan@example.com", PasswordHash: "p",
+		RecoveryHash: "r"}, time.Now())
+	if err != nil || !ok || id != owner {
+		t.Fatalf("account: id=%d ok=%v err=%v", id, ok, err)
+	}
+}
 
 func rig(t *testing.T) (http.Handler, *store.Store) {
 	t.Helper()
@@ -25,9 +46,10 @@ func rig(t *testing.T) (http.Handler, *store.Store) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = st.Close() })
+	seed(t, st)
 	mux := http.NewServeMux()
 	api := &API{Store: st, Now: func() time.Time { return time.Date(2026, 12, 9, 8, 0, 0, 0, time.UTC) }}
-	api.Register(mux)
+	api.Register(mux, signedIn)
 	return mux, st
 }
 
@@ -56,7 +78,7 @@ func TestPutThenGet(t *testing.T) {
 	if w.Code != http.StatusOK {
 		t.Fatalf("put: status=%d body=%s", w.Code, w.Body)
 	}
-	row, ok, err := st.Profile(t.Context())
+	row, ok, err := st.Profile(t.Context(), owner)
 	if err != nil || !ok || row.UpdatedAt != "2026-12-09T08:00:00Z" || row.Revision != 1 {
 		t.Fatalf("stored: %+v ok=%v err=%v", row, ok, err)
 	}
@@ -101,7 +123,7 @@ func TestPutRefuses(t *testing.T) {
 			t.Errorf("%s: status=%d, want %d (%s)", name, w.Code, tc.want, w.Body)
 		}
 	}
-	if _, ok, _ := st.Profile(t.Context()); ok {
+	if _, ok, _ := st.Profile(t.Context(), owner); ok {
 		t.Error("a refused profile was stored")
 	}
 	w := call(h, http.MethodPut, `{"language":"xx","answers":{"canton":"XX"}}`)
@@ -140,29 +162,126 @@ func TestDeleteNothing(t *testing.T) {
 // broken fails every call, or serves a document that is not a profile.
 type broken struct{ doc string }
 
-func (b broken) Profile(context.Context) (store.ProfileRow, bool, error) {
+func (b broken) Profile(context.Context, int64) (store.ProfileRow, bool, error) {
 	if b.doc != "" {
 		return store.ProfileRow{Doc: b.doc}, true, nil
 	}
 	return store.ProfileRow{}, false, errors.New("disk gone")
 }
-func (broken) SaveProfile(context.Context, string, int64, time.Time) (int64, bool, error) {
+func (broken) SaveProfile(context.Context, int64, string, int64, time.Time) (int64, bool, error) {
 	return 0, false, errors.New("disk gone")
 }
-func (broken) DeleteProfile(context.Context, time.Time) (int64, error) {
+func (broken) DeleteProfile(context.Context, int64, time.Time) (int64, error) {
 	return 0, errors.New("disk gone")
 }
 
 // moved refuses every save as made from an older copy, and cannot say what is stored either.
 type moved struct{ broken }
 
-func (moved) SaveProfile(context.Context, string, int64, time.Time) (int64, bool, error) {
+func (moved) SaveProfile(context.Context, int64, string, int64, time.Time) (int64, bool, error) {
 	return 0, false, nil
+}
+
+func TestWithoutTheGuardNothingIsServed(t *testing.T) {
+	_, st := rig(t)
+	mux := http.NewServeMux()
+	// Mounted bare, by mistake: no route may fall back to somebody's profile.
+	(&API{Store: st}).Register(mux, func(h http.Handler) http.Handler { return h })
+	for _, c := range []struct{ method, path, body string }{
+		{http.MethodGet, "/api/profile", ""},
+		{http.MethodPut, "/api/profile", `{"language":"de"}`},
+		{http.MethodDelete, "/api/profile", ""},
+		{http.MethodGet, "/api/pension", ""},
+		{http.MethodGet, "/api/ahv", ""},
+		{http.MethodGet, "/api/deadlines", ""},
+	} {
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, httptest.NewRequest(c.method, c.path, strings.NewReader(c.body)))
+		if w.Code != http.StatusInternalServerError {
+			t.Errorf("%s %s: status=%d, want 500", c.method, c.path, w.Code)
+		}
+	}
+	if _, ok, _ := st.Profile(t.Context(), owner); ok {
+		t.Error("a request without an account wrote a profile")
+	}
+}
+
+func TestBehindTheSignIn(t *testing.T) {
+	_, st := rig(t)
+	accounts, err := account.New(account.Options{
+		Store: st, Key: []byte("0123456789abcdef0123456789abcdef"), Open: true, Document: Document,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	mux := http.NewServeMux()
+	accounts.Register(mux)
+	(&API{Store: st}).Register(mux, accounts.Require)
+	do := func(cookie *http.Cookie, method, path, body string) *httptest.ResponseRecorder {
+		r := httptest.NewRequest(method, path, strings.NewReader(body))
+		if cookie != nil {
+			r.AddCookie(cookie)
+		}
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, r)
+		return w
+	}
+	for _, c := range []struct{ method, path, body string }{
+		{http.MethodGet, "/api/profile", ""},
+		{http.MethodPut, "/api/profile", `{"language":"de"}`},
+		{http.MethodDelete, "/api/profile", ""},
+		{http.MethodGet, "/api/pension", ""},
+		{http.MethodGet, "/api/ahv", ""},
+		{http.MethodGet, "/api/deadlines", ""},
+	} {
+		if w := do(nil, c.method, c.path, c.body); w.Code != http.StatusUnauthorized {
+			t.Errorf("%s %s without a session: status=%d, want 401", c.method, c.path, w.Code)
+		}
+	}
+
+	// Two households: each registers with its conversation and reads back its own, never the other's.
+	register := func(email, name string) *http.Cookie {
+		t.Helper()
+		w := do(nil, http.MethodPost, "/api/account", fmt.Sprintf(
+			`{"email":%q,"password":"correct horse","profile":{"language":"de","started":true,"answers":{"name":%q}}}`,
+			email, name))
+		if w.Code != http.StatusCreated || len(w.Result().Cookies()) != 1 {
+			t.Fatalf("register %s: status=%d body=%s", email, w.Code, w.Body)
+		}
+		return w.Result().Cookies()[0]
+	}
+	ida, eva := register("ida@example.com", "Ida"), register("eva@example.com", "Eva")
+	for cookie, name := range map[*http.Cookie]string{ida: "Ida", eva: "Eva"} {
+		w := do(cookie, http.MethodGet, "/api/profile", "")
+		var p Profile
+		if err := json.Unmarshal(w.Body.Bytes(), &p); err != nil || w.Code != http.StatusOK || p.Answers.Name != name || p.Revision != 1 {
+			t.Errorf("%s: status=%d body=%s err=%v", name, w.Code, w.Body, err)
+		}
+	}
+	if w := do(ida, http.MethodDelete, "/api/profile", ""); w.Code >= 300 {
+		t.Fatalf("ida starts over: status=%d body=%s", w.Code, w.Body)
+	}
+	if w := do(eva, http.MethodGet, "/api/profile", ""); !strings.Contains(w.Body.String(), `"name":"Eva"`) {
+		t.Errorf("eva after ida started over: %s", w.Body)
+	}
+}
+
+func TestDocument(t *testing.T) {
+	// What a registration brings: validated like a save, the revision it claims dropped.
+	doc, err := Document(json.RawMessage(`{"revision":7,"language":"fr","started":true,"answers":{"name":" Jan "}}`))
+	if err != nil || strings.Contains(doc, "revision\":7") || !strings.Contains(doc, `"name":"Jan"`) {
+		t.Errorf("doc=%s err=%v", doc, err)
+	}
+	for _, bad := range []string{`null`, `[]`, `{"language":"xx"}`, `{"unknown":1}`} {
+		if _, err := Document(json.RawMessage(bad)); err == nil {
+			t.Errorf("%s: want an error", bad)
+		}
+	}
 }
 
 func TestConflictWithUnreadableStoreIs500(t *testing.T) {
 	mux := http.NewServeMux()
-	(&API{Store: moved{}}).Register(mux)
+	(&API{Store: moved{}}).Register(mux, signedIn)
 	if w := call(mux, http.MethodPut, `{"language":"de"}`); w.Code != http.StatusInternalServerError {
 		t.Errorf("status=%d, want 500", w.Code)
 	}
@@ -250,7 +369,7 @@ func TestPensionOfACoupleOnly(t *testing.T) {
 
 func TestPensionStoreFailureIs500(t *testing.T) {
 	mux := http.NewServeMux()
-	(&API{Store: broken{}}).Register(mux)
+	(&API{Store: broken{}}).Register(mux, signedIn)
 	if w := getPension(mux); w.Code != http.StatusInternalServerError {
 		t.Errorf("status=%d, want 500", w.Code)
 	}
@@ -440,10 +559,11 @@ func TestDeadlinesTurnTheMonthInSwissTime(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = st.Close() })
+	seed(t, st)
 	mux := http.NewServeMux()
 	// Half past midnight on 1 January in Switzerland, still December for a server on UTC.
 	api := &API{Store: st, Now: func() time.Time { return time.Date(2029, 12, 31, 23, 30, 0, 0, time.UTC) }}
-	api.Register(mux)
+	api.Register(mux, signedIn)
 	save(t, mux, `{"answers":{"birth":"1966-03-15","sex":"male","household":"single"},
 		"ahv":{"me":{"pension":2000,"early":15,"late":60,"choice":"early"}}}`)
 	d := getDeadlines(t, mux)
@@ -503,7 +623,7 @@ func TestDeadlinesWithoutAPartner(t *testing.T) {
 
 func TestDeadlinesStoreFailureIs500(t *testing.T) {
 	mux := http.NewServeMux()
-	(&API{Store: broken{}}).Register(mux)
+	(&API{Store: broken{}}).Register(mux, signedIn)
 	w := httptest.NewRecorder()
 	mux.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/deadlines", nil))
 	if w.Code != http.StatusInternalServerError {
@@ -513,7 +633,7 @@ func TestDeadlinesStoreFailureIs500(t *testing.T) {
 
 func TestAHVStoreFailureIs500(t *testing.T) {
 	mux := http.NewServeMux()
-	(&API{Store: broken{}}).Register(mux)
+	(&API{Store: broken{}}).Register(mux, signedIn)
 	w := httptest.NewRecorder()
 	mux.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/ahv", nil))
 	if w.Code != http.StatusInternalServerError {
@@ -524,7 +644,7 @@ func TestAHVStoreFailureIs500(t *testing.T) {
 func TestStoreFailureIs500(t *testing.T) {
 	for name, b := range map[string]broken{"failing": {}, "corrupt": {doc: "not json"}} {
 		mux := http.NewServeMux()
-		(&API{Store: b}).Register(mux)
+		(&API{Store: b}).Register(mux, signedIn)
 		for _, m := range []string{http.MethodGet, http.MethodPut, http.MethodDelete} {
 			if name == "corrupt" && m != http.MethodGet {
 				continue
