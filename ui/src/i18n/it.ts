@@ -541,6 +541,9 @@ export const it = {
     total: "Imposte",
     open: "ancora aperto",
     same: "Il tuo piano preleva tutto nello stesso anno: non c’è differenza.",
+    equal:
+      "Il tuo piano costa le stesse imposte del prelievo di tutto nello stesso anno.",
+    noDirectory: "Non è stato possibile caricare i comuni.",
     less: "Il tuo piano costa {{amount}} di imposte in meno rispetto al prelievo di tutto nello stesso anno.",
     more: "Il tuo piano costa {{amount}} di imposte in più rispetto al prelievo di tutto nello stesso anno.",
     empty: "Appena un avere ha un importo e un anno, qui figurano le imposte.",

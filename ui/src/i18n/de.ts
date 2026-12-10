@@ -500,8 +500,6 @@ export const de = {
       "Quellen: AHVG Art. 21, 34, 34ter, 35, 39, 40 und 40a, AHVV Art. 55ter und 56bis, Merkblätter 3.01 und 3.04 der AHV/IV. Beträge Stand {{year}}.",
   },
   // The rules behind these texts and where they were read: see
-  // backend/internal/deadlines. Read 2026-12.
-  // The rules behind these texts and where they were read: see
   // backend/internal/tax.
   taxes: {
     kicker: "Steuern",
@@ -550,6 +548,9 @@ export const de = {
     total: "Steuern",
     open: "noch offen",
     same: "Dein Plan zieht alles im selben Jahr: Es gibt keinen Unterschied.",
+    equal:
+      "Dein Plan kostet gleich viel Steuern wie der Bezug von allem im selben Jahr.",
+    noDirectory: "Die Gemeinden konnten nicht geladen werden.",
     less: "Dein Plan kostet {{amount}} weniger Steuern als der Bezug von allem im selben Jahr.",
     more: "Dein Plan kostet {{amount}} mehr Steuern als der Bezug von allem im selben Jahr.",
     empty:
@@ -580,6 +581,8 @@ export const de = {
     sourceDirectory:
       "Gemeinden: Amtliches Gemeindeverzeichnis des Bundesamts für Statistik, Stand {{date}}.",
   },
+  // The rules behind these texts and where they were read: see
+  // backend/internal/deadlines. Read 2026-12.
   deadlines: {
     kicker: "Fristen",
     title: "Was bis wann zu tun ist",

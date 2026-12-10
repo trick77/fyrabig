@@ -21,6 +21,7 @@ import {
   MAX_LABEL,
   NO_INPUTS,
   YEAR,
+  added,
 } from "./model";
 
 // A change to the entries as they are stored when its turn comes, not as
@@ -58,19 +59,39 @@ export function Taxes({ profile, onChange, onNewer }: Props) {
     profile.revision,
     onNewer,
   );
-  const directory = useDirectory(canton);
+  const places = useDirectory(canton);
+  const directory = places.list;
   // What pension or capital has as the part drawn as capital, to take over.
   const funds = useResult(api.comparison, profile.revision, onNewer);
 
-  const setAsset = (index: number, change: Partial<Asset>) =>
+  // By the pot's own number, not its place: the list a change meets when
+  // its turn comes may have lost or gained pots since this render.
+  const setAsset = (id: number, change: Partial<Asset>) =>
     onChange((s) => ({
       ...s,
-      assets: s.assets.map((x, i) => (i === index ? { ...x, ...change } : x)),
+      assets: s.assets.map((x) => (x.id === id ? { ...x, ...change } : x)),
     }));
-  const add = (asset: Asset) =>
-    onChange((s) => ({ ...s, assets: [...s.assets, asset] }));
-  const remove = (index: number) =>
-    onChange((s) => ({ ...s, assets: s.assets.filter((_, i) => i !== index) }));
+  const remove = (id: number) =>
+    onChange((s) => ({ ...s, assets: s.assets.filter((x) => x.id !== id) }));
+  const hasFund = (s: TaxInputs, who: Owner) =>
+    s.assets.some((x) => x.owner === who && x.kind === "pk");
+  const add = (who: Owner) =>
+    onChange((s) =>
+      added(s, {
+        owner: who,
+        // Most have one pension fund, and then pots of the third pillar.
+        kind: hasFund(s, who) ? "3a" : "pk",
+        amount: 0,
+        year: 0,
+      }),
+    );
+  // Once: a second click finds the pension fund's pot there.
+  const takeOver = (who: Owner, amount: number) =>
+    onChange((s) =>
+      hasFund(s, who)
+        ? s
+        : added(s, { owner: who, kind: "pk", amount, year: 0 }),
+    );
 
   return (
     <main className="overview pension taxes">
@@ -95,6 +116,12 @@ export function Taxes({ profile, onChange, onNewer }: Props) {
             onChange((s) => ({ ...s, municipality: Number(v) || undefined }))
           }
         />
+        {places.failed && (
+          <div className="hint" role="alert">
+            {t("taxes.noDirectory")}{" "}
+            <button onClick={places.retry}>{t("status.retry")}</button>
+          </div>
+        )}
       </div>
       <div className="people">
         {people.map((who) => {
@@ -129,48 +156,28 @@ export function Taxes({ profile, onChange, onNewer }: Props) {
       <p className="hint">{t("taxes.assetsHint")}</p>
       <div className="people">
         {people.map((who) => {
-          const own = inputs.assets
-            .map((asset, index) => ({ asset, index }))
-            .filter((x) => x.asset.owner === who);
+          const own = inputs.assets.filter((x) => x.owner === who);
           const capital = funds.current?.[who]?.variants[1]?.capital ?? 0;
-          const hasFund = own.some((x) => x.asset.kind === "pk");
           return (
             <fieldset className="person" key={who}>
               {title(who) && <legend>{title(who)}</legend>}
-              {own.map(({ asset, index }, n) => (
+              {own.map((asset, n) => (
                 <AssetForm
-                  key={index}
+                  key={asset.id}
                   name={t("taxes.asset", { n: n + 1 })}
                   asset={asset}
-                  onChange={(change) => setAsset(index, change)}
-                  onRemove={() => remove(index)}
+                  onChange={(change) => setAsset(asset.id, change)}
+                  onRemove={() => void remove(asset.id)}
                 />
               ))}
               <p className="more">
-                <button
-                  className="pick"
-                  onClick={() =>
-                    void add({
-                      owner: who,
-                      kind: hasFund ? "3a" : "pk",
-                      amount: 0,
-                      year: 0,
-                    })
-                  }
-                >
+                <button className="pick" onClick={() => void add(who)}>
                   {t("taxes.add")}
                 </button>
-                {capital > 0 && !hasFund && (
+                {capital > 0 && !hasFund(inputs, who) && (
                   <button
                     className="pick"
-                    onClick={() =>
-                      void add({
-                        owner: who,
-                        kind: "pk",
-                        amount: capital,
-                        year: 0,
-                      })
-                    }
+                    onClick={() => void takeOver(who, capital)}
                   >
                     {t("taxes.takeOver", { amount: francs(loc, capital) })}
                   </button>
@@ -267,19 +274,31 @@ export function Taxes({ profile, onChange, onNewer }: Props) {
 
   function difference(r: Result): string {
     const saved = (r.together?.total ?? 0) - (r.plan?.total ?? 0);
-    if (saved === 0) return t("taxes.same");
+    // Equal sums are not one year: people taxed apart, or amounts at the
+    // top of the tariff, cost the same however they are spread.
+    if (r.plan?.years.length === 1) return t("taxes.same");
+    if (saved === 0) return t("taxes.equal");
     return t(saved > 0 ? "taxes.less" : "taxes.more", {
       amount: francs(loc, Math.abs(saved)),
     });
   }
 }
 
-// useDirectory loads the municipalities of the canton; null until they are
-// here, and when they cannot be had: the page then offers none to choose.
-function useDirectory(canton: string): Directory | null {
+// useDirectory loads the municipalities of the canton: list is null until
+// they are here, and when they cannot be had. The rest of the page stands
+// without them.
+function useDirectory(canton: string): {
+  list: Directory | null;
+  failed: boolean;
+  retry: () => void;
+} {
   const [loaded, setLoaded] = useState<{ canton: string; d: Directory } | null>(
     null,
   );
+  const [attempt, setAttempt] = useState(0);
+  // A failure belongs to the load it happened in.
+  const load = `${canton}-${attempt}`;
+  const [failedLoad, setFailedLoad] = useState("");
   useEffect(() => {
     if (!canton) return;
     let gone = false;
@@ -289,13 +308,17 @@ function useDirectory(canton: string): Directory | null {
         if (!gone) setLoaded({ canton, d });
       })
       .catch(() => {
-        // Without the list nothing is chosen; the rest of the page stands.
+        if (!gone) setFailedLoad(load);
       });
     return () => {
       gone = true;
     };
-  }, [canton]);
-  return loaded?.canton === canton ? loaded.d : null;
+  }, [canton, load]);
+  return {
+    list: loaded?.canton === canton ? loaded.d : null,
+    failed: failedLoad === load,
+    retry: () => setAttempt((n) => n + 1),
+  };
 }
 
 interface ChoiceProps {

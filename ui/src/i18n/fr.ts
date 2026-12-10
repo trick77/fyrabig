@@ -546,6 +546,9 @@ export const fr = {
     total: "Impôts",
     open: "encore ouvert",
     same: "Ton plan retire tout la même année : il n’y a pas de différence.",
+    equal:
+      "Ton plan coûte autant d’impôts que le retrait de tout la même année.",
+    noDirectory: "Les communes n’ont pas pu être chargées.",
     less: "Ton plan coûte {{amount}} d’impôts de moins que le retrait de tout la même année.",
     more: "Ton plan coûte {{amount}} d’impôts de plus que le retrait de tout la même année.",
     empty:

@@ -37,6 +37,8 @@ export interface FakeServer {
   failTaxes: boolean;
   // What GET /api/municipalities answers for each canton; false fails it.
   municipalities: Record<string, Municipality[]> | false;
+  // How often they were asked for.
+  listed: number;
   // The one account it knows, null for none, and whether this browser holds
   // its session: without it everything but the sign-in answers 401.
   account: { email: string; password: string; code: string } | null;
@@ -89,6 +91,7 @@ export function fakeServer(start: Profile = EMPTY, guest = false): FakeServer {
     taxes: { cantonal: false, municipal: false, editions: { federal: 2027 } },
     failTaxes: false,
     municipalities: {},
+    listed: 0,
   };
   const failed = (status: number) =>
     new Response(JSON.stringify({ error: "nope" }), { status });
@@ -199,6 +202,7 @@ export function fakeServer(start: Profile = EMPTY, guest = false): FakeServer {
       });
     }
     if (url.startsWith("/api/municipalities?canton=")) {
+      server.listed++;
       if (!server.municipalities) return failed(500);
       return Response.json({
         asOf: "2026-01-01",
