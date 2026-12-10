@@ -32,6 +32,8 @@ export const de = {
     dismiss: "Meldung schliessen",
     retry: "Noch einmal versuchen",
     expired: "Du bist nicht mehr angemeldet. Bitte melde dich neu an.",
+    noSession:
+      "Die Anmeldung hat geklappt, aber dein Browser hat sie nicht behalten. Unter dieser Adresse geht das nur über HTTPS.",
     failed: "Das hat nicht geklappt. Bitte versuche es noch einmal.",
   },
   account: {
@@ -74,6 +76,7 @@ export const de = {
     manage: {
       title: "Konto",
       as: "Du bist angemeldet als {{email}}.",
+      back: "Zurück zu deinen Angaben",
       change: "Passwort ändern",
       changed:
         "Dein Passwort ist geändert. Auf anderen Geräten bist du jetzt abgemeldet.",
@@ -90,6 +93,8 @@ export const de = {
       mismatch: "Die beiden Passwörter stimmen nicht überein.",
       invalid: "Diese Eingabe wurde nicht angenommen. Bitte prüfe sie.",
       taken: "Für diese Adresse gibt es schon ein Konto.",
+      draft:
+        "Deine Antworten aus dem Gespräch wurden nicht angenommen. Bitte beginne das Gespräch neu, unten auf der Seite.",
       credentials: "E-Mail-Adresse oder Passwort stimmen nicht.",
       code: "E-Mail-Adresse oder Code stimmen nicht.",
       wrong: "Das Passwort stimmt nicht.",

@@ -39,6 +39,9 @@ export interface FakeServer {
   registration: boolean;
   // Answer the tries at a password or code with 429.
   throttled: boolean;
+  // False for a browser that drops the session cookie (a Secure one over
+  // plain HTTP): the sign-in is accepted and the next request has no session.
+  keeps: boolean;
 }
 
 // The account a signed-in test is signed in as.
@@ -60,6 +63,7 @@ export function fakeServer(start: Profile = EMPTY, guest = false): FakeServer {
     signedIn: !guest,
     registration: true,
     throttled: false,
+    keeps: true,
     profile: start,
     saved: [],
     fail: 0,
@@ -91,7 +95,7 @@ export function fakeServer(start: Profile = EMPTY, guest = false): FakeServer {
         const sent = json(init);
         if (acc?.email !== sent.email || acc.password !== sent.password)
           return failed(401);
-        server.signedIn = true;
+        server.signedIn = server.keeps;
       }
       return Response.json({
         signedIn: server.signedIn,
@@ -113,7 +117,7 @@ export function fakeServer(start: Profile = EMPTY, guest = false): FakeServer {
         code: NEXT_CODE,
       };
       server.profile = { ...sent.profile, revision: 1 };
-      server.signedIn = true;
+      server.signedIn = server.keeps;
       return Response.json({ recovery: NEXT_CODE }, { status: 201 });
     }
     if (url === "/api/account/recover") {
@@ -122,7 +126,7 @@ export function fakeServer(start: Profile = EMPTY, guest = false): FakeServer {
       if (acc?.email !== sent.email || acc.code !== sent.code)
         return failed(401);
       server.account = { ...acc, password: sent.password, code: NEXT_CODE };
-      server.signedIn = true;
+      server.signedIn = server.keeps;
       return Response.json({ recovery: NEXT_CODE });
     }
     if (!server.signedIn || !acc) return failed(401);

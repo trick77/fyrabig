@@ -38,7 +38,8 @@ type View =
 // The pages behind the menu's "pensions", first pillar first.
 const PENSIONS = ["ahv", "pension"] as const;
 // What went wrong, as a key of the catalog's status texts.
-type Notice = "saveFailed" | "refused" | "conflict" | "expired" | "failed";
+type Notice =
+  "saveFailed" | "refused" | "conflict" | "expired" | "noSession" | "failed";
 
 // "/" is wherever the household stands: the overview once the conversation
 // is finished, the conversation until then.
@@ -73,6 +74,8 @@ export default function App() {
   // Whether saves go to the server or stay in this browser. Not the state: a
   // queued save asks when its turn comes.
   const signed = useRef(false);
+  // Set by a sign-in the server accepted, until the session is asked for.
+  const entering = useRef(false);
   const [profile, setProfile] = useState<Profile>(EMPTY);
   const [view, setView] = useState<View>(() => viewOf(location.pathname));
   const [editing, setEditing] = useState<Key | null>(null);
@@ -128,6 +131,19 @@ export default function App() {
       const s = await api.session();
       signed.current = s.signedIn;
       setSession(s);
+      const expected = entering.current;
+      entering.current = false;
+      if (s.signedIn) {
+        // What this browser kept of a conversation without an account goes:
+        // the account's profile counts.
+        clearDraft();
+      } else if (expected) {
+        // The server signed this browser in and the browser did not keep
+        // the cookie: it is for HTTPS only under every name but localhost.
+        history.replaceState(null, "", PATHS.login);
+        setView("login");
+        setNotice("noSession");
+      }
       let p = s.signedIn ? await api.profile() : loadDraft();
       // A language chosen while this was on its way, or after it failed,
       // is the newer wish: it goes into the profile, not the other way round.
@@ -176,9 +192,10 @@ export default function App() {
       latest.current = EMPTY;
       setProfile(EMPTY);
       setSession((s) => ({ signedIn: false, registration: s.registration }));
-      setCode(null);
+      // A recovery code not yet noted stays up: it exists nowhere else.
       setEditing(null);
       setConfirming(false);
+      setResumed(false);
       history.replaceState(null, "", PATHS.login);
       setView("login");
       setNotice("expired");
@@ -331,10 +348,10 @@ export default function App() {
     window.scrollTo(0, 0);
   };
 
-  // enter is the moment this browser is signed in: what it kept of a
-  // conversation without an account goes, the account's profile counts.
+  // enter follows a sign-in the server accepted: the account's profile is
+  // fetched, and fetchProfile checks the browser really holds the session.
   const enter = () => {
-    clearDraft();
+    entering.current = true;
     generation.current++;
     history.replaceState(null, "", "/");
     setView("overview");
@@ -495,7 +512,11 @@ export default function App() {
         />
       )}
       {ready && shown === "account" && (
-        <Account email={session.email ?? ""} onDeleted={() => left("talk")} />
+        <Account
+          email={session.email ?? ""}
+          onBack={() => go(profile.completed ? "overview" : "talk")}
+          onDeleted={() => left("talk")}
+        />
       )}
       {ready && shown === "talk" && (
         <Entry

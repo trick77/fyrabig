@@ -34,6 +34,8 @@ export const it = {
     dismiss: "Chiudere il messaggio",
     retry: "Riprova",
     expired: "Non sei più connesso. Accedi di nuovo.",
+    noSession:
+      "L’accesso è riuscito, ma il tuo browser non l’ha conservato. A questo indirizzo funziona solo con HTTPS.",
     failed: "Non ha funzionato. Riprova, per favore.",
   },
   account: {
@@ -76,6 +78,7 @@ export const it = {
     manage: {
       title: "Conto",
       as: "Hai effettuato l’accesso come {{email}}.",
+      back: "Torna ai tuoi dati",
       change: "Cambia la password",
       changed:
         "La tua password è stata cambiata. Sugli altri dispositivi ora sei disconnesso.",
@@ -92,6 +95,8 @@ export const it = {
       mismatch: "Le due password non coincidono.",
       invalid: "Questo dato non è stato accettato. Controllalo, per favore.",
       taken: "Per questo indirizzo esiste già un conto.",
+      draft:
+        "Le tue risposte del colloquio non sono state accettate. Ricomincia il colloquio, in fondo alla pagina.",
       credentials: "Indirizzo e-mail o password non corretti.",
       code: "Indirizzo e-mail o codice non corretti.",
       wrong: "La password non è corretta.",

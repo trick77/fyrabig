@@ -34,6 +34,8 @@ export const fr = {
     dismiss: "Fermer le message",
     retry: "Réessayer",
     expired: "Tu n’es plus connecté. Connecte-toi à nouveau.",
+    noSession:
+      "La connexion a réussi, mais ton navigateur ne l’a pas conservée. À cette adresse, cela ne fonctionne qu’en HTTPS.",
     failed: "Cela n’a pas fonctionné. Réessaie, s’il te plaît.",
   },
   account: {
@@ -76,6 +78,7 @@ export const fr = {
     manage: {
       title: "Compte",
       as: "Tu es connecté en tant que {{email}}.",
+      back: "Retour à tes données",
       change: "Modifier le mot de passe",
       changed:
         "Ton mot de passe est modifié. Tu es maintenant déconnecté sur les autres appareils.",
@@ -92,6 +95,8 @@ export const fr = {
       mismatch: "Les deux mots de passe ne correspondent pas.",
       invalid: "Cette saisie n’a pas été acceptée. Vérifie-la, s’il te plaît.",
       taken: "Il existe déjà un compte pour cette adresse.",
+      draft:
+        "Tes réponses de l’entretien n’ont pas été acceptées. Recommence l’entretien, en bas de la page.",
       credentials: "L’adresse e-mail ou le mot de passe est incorrect.",
       code: "L’adresse e-mail ou le code est incorrect.",
       wrong: "Le mot de passe est incorrect.",
