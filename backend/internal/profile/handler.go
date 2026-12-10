@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -72,8 +73,8 @@ func (a *API) pension(w http.ResponseWriter, r *http.Request) {
 type Forecast struct {
 	Revision int64 `json:"revision"`
 	ahv.Result
-	// Fund is what the pension funds pay a year in the mix the household chose under pension or capital, as far as
-	// statements are entered; nil without any.
+	// Fund is what the pension funds pay a year in the mix the household chose under pension or capital; nil until
+	// everyone's statement is entered.
 	Fund *int64 `json:"fund,omitempty"`
 	// Total is the household's AHV pensions and Fund together, a year; nil unless both are there.
 	Total *int64 `json:"total,omitempty"`
@@ -108,15 +109,18 @@ func (a *API) ahv(w http.ResponseWriter, r *http.Request) {
 			funds.Partner = nil
 		}
 		c := pension.Compare(funds)
-		for _, person := range []*pension.PersonResult{c.Me, c.Partner} {
-			if person == nil {
-				continue
+		people := []*pension.PersonResult{c.Me}
+		if !alone {
+			people = append(people, c.Partner)
+		}
+		// Everyone's or none: a sum that leaves one statement out would read as the household's.
+		if !slices.Contains(people, nil) {
+			var fund int64
+			for _, person := range people {
+				// The mix is the middle one of the three variants.
+				fund += person.Variants[1].Pension
 			}
-			if f.Fund == nil {
-				f.Fund = new(int64)
-			}
-			// The mix is the middle one of the three variants.
-			*f.Fund += person.Variants[1].Pension
+			f.Fund = &fund
 		}
 	}
 	if f.Household != nil && f.Fund != nil {

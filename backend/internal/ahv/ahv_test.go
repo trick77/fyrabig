@@ -258,6 +258,29 @@ func TestHouseholdNeedsEveryone(t *testing.T) {
 	}
 }
 
+func TestCeilingIsNeverExceededByRounding(t *testing.T) {
+	// 1900 * 3780 / 4000 = 1795.5 and 2100 * 3780 / 4000 = 1984.5: both rounded up would make 3781.
+	a := subject(born(1960, time.March, 15), false, 1900, "")
+	b := subject(born(1960, time.March, 15), false, 2100, "")
+	h := Compare(a, b, true, 2026).Household
+	want := []Phase{{From: "2025-04", Me: 1796, Partner: 1984, Sum: 3780}}
+	if !reflect.DeepEqual(h.Phases, want) {
+		t.Errorf("phases %+v, want %+v", h.Phases, want)
+	}
+	// Two people with the same dates and pension are still two.
+	twin := Compare(subject(born(1960, time.March, 15), false, 2001, ""),
+		subject(born(1960, time.March, 15), false, 2001, ""), true, 2026).Household
+	if p := twin.Phases[0]; p.Me != 1890 || p.Partner != 1890 {
+		t.Errorf("twins: %+v", p)
+	}
+}
+
+func TestAmountsAfterTheNewestEditionRead(t *testing.T) {
+	if res := Compare(nil, nil, false, 2031); res.Year != 2027 || res.Maximum != 2560 {
+		t.Errorf("got year %d maximum %d, want the amounts named as of 2027", res.Year, res.Maximum)
+	}
+}
+
 func TestAmountsBeforeTheFirstKnownYear(t *testing.T) {
 	if res := Compare(nil, nil, false, 2020); res.Year != 2025 || res.Maximum != 2520 {
 		t.Errorf("got year %d maximum %d", res.Year, res.Maximum)
