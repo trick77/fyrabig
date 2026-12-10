@@ -29,7 +29,7 @@ describe("first visit", () => {
     expect(screen.getByText("Für dieses Gespräch")).toBeVisible();
     expect(screen.getByText("Dein Wohnkanton")).toBeVisible();
     expect(screen.getByText("AHV-Rentenvorausberechnung")).toBeVisible();
-    expect(screen.getByText("Neun kurze Fragen")).toBeVisible();
+    expect(screen.getByText("Ein paar kurze Fragen")).toBeVisible();
     expect(screen.queryByRole("navigation")).toBeNull();
     expect(screen.queryByText("Wie soll ich dich ansprechen?")).toBeNull();
     expect(screen.queryByRole("button", { name: "Neu beginnen" })).toBeNull();
