@@ -222,10 +222,6 @@ func (a *API) register(w http.ResponseWriter, r *http.Request) {
 		httpx.WriteError(w, http.StatusForbidden, "registration is closed")
 		return
 	}
-	if ok, wait := a.o.Signups.Take(a.caller(r), 1, 0); !ok {
-		httpx.TooManyRequests(w, wait)
-		return
-	}
 	var in struct {
 		Email    string          `json:"email"`
 		Password string          `json:"password"`
@@ -249,6 +245,12 @@ func (a *API) register(w http.ResponseWriter, r *http.Request) {
 			httpx.WriteError(w, http.StatusUnprocessableEntity, "profile: "+err.Error())
 			return
 		}
+	}
+	// Metered from here: what a typo costs is nothing, what costs is the hashing, an account, and learning
+	// whether an address has one.
+	if ok, wait := a.o.Signups.Take(a.caller(r), 1, 0); !ok {
+		httpx.TooManyRequests(w, wait)
+		return
 	}
 	hash, code, codeHash, err := a.secrets(in.Password)
 	if err != nil {

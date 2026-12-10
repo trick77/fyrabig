@@ -267,11 +267,17 @@ func TestRegistrationsAreMetered(t *testing.T) {
 		o.Signups = ratelimit.New(ratelimit.Options{Rate: 0.001, Burst: 2, Now: o.Now})
 	})
 	b := g.browser()
-	for i, want := range []int{http.StatusCreated, http.StatusBadRequest, http.StatusTooManyRequests} {
-		// A refused one counts too: what is metered is the tries.
+	for i, want := range []int{
+		http.StatusCreated, http.StatusBadRequest, http.StatusConflict, http.StatusTooManyRequests,
+	} {
 		email := fmt.Sprintf("n%d@example.com", i)
-		if i == 1 {
+		switch i {
+		case 1:
+			// A typo costs nothing.
 			email = "nobody"
+		case 2:
+			// Asking whether an address has an account does.
+			email = "n0@example.com"
 		}
 		w := b.do(http.MethodPost, "/api/account", creds(email, janPass, ""))
 		if w.Code != want {

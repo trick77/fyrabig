@@ -103,6 +103,22 @@ func TestLoadKey(t *testing.T) {
 	}
 }
 
+func TestWriteNew(t *testing.T) {
+	// The way the key is written where the filesystem has no hard links.
+	path := filepath.Join(t.TempDir(), keyFile)
+	if err := writeNew(path, []byte("first")); err != nil {
+		t.Fatal(err)
+	}
+	if err := writeNew(path, []byte("second")); !errors.Is(err, os.ErrExist) {
+		t.Errorf("err=%v, want the file that is there to stand", err)
+	}
+	got, err := os.ReadFile(path)
+	info, _ := os.Stat(path)
+	if err != nil || string(got) != "first" || info.Mode().Perm() != 0o600 {
+		t.Errorf("file: %q %v err=%v", got, info.Mode(), err)
+	}
+}
+
 func TestLoadKeyRefuses(t *testing.T) {
 	short := t.TempDir()
 	if err := os.WriteFile(filepath.Join(short, keyFile), []byte("cut off"), 0o600); err != nil {
