@@ -515,6 +515,81 @@ func TestRecover(t *testing.T) {
 	}
 }
 
+func TestANewCodeForThePassword(t *testing.T) {
+	g := newRig(t, nil)
+	b, old := g.registered()
+	body := func(email, code string) string {
+		return fmt.Sprintf(`{"email":%q,"code":%q,"password":"battery staple"}`, email, code)
+	}
+	for name, c := range map[string]struct {
+		caller *browser
+		body   string
+		status int
+	}{
+		"wrong password": {b, `{"password":"not the password"}`, http.StatusForbidden},
+		"not json":       {b, `{`, http.StatusBadRequest},
+		"not signed in":  {g.browser(), `{"password":"correct horse"}`, http.StatusUnauthorized},
+	} {
+		if w := c.caller.do(http.MethodPost, "/api/account/code", c.body); w.Code != c.status {
+			t.Errorf("%s: status=%d body=%s, want %d", name, w.Code, w.Body, c.status)
+		}
+	}
+	w := b.do(http.MethodPost, "/api/account/code", `{"password":"correct horse"}`)
+	if w.Code != http.StatusOK {
+		t.Fatalf("status=%d body=%s", w.Code, w.Body)
+	}
+	fresh := recovery(t, w)
+	if fresh == old || !codeShape.MatchString(fresh) {
+		t.Errorf("new code %q, old %q", fresh, old)
+	}
+	// The session goes on, the password stands, the code before is spent.
+	if w := b.do(http.MethodGet, guarded, ""); w.Code != http.StatusOK {
+		t.Errorf("the session that asked: status=%d, want 200", w.Code)
+	}
+	if w := g.browser().do(http.MethodPost, "/api/account/recover", body(janMail, old)); w.Code != http.StatusUnauthorized {
+		t.Errorf("the old code: status=%d, want 401", w.Code)
+	}
+	if w := signIn(g.browser(), janMail, janPass); w.Code != http.StatusOK {
+		t.Errorf("the password: status=%d, want 200", w.Code)
+	}
+	if w := g.browser().do(http.MethodPost, "/api/account/recover", body(janMail, fresh)); w.Code != http.StatusOK {
+		t.Errorf("the new code: status=%d, want 200", w.Code)
+	}
+}
+
+func TestSignOutEverywhere(t *testing.T) {
+	g := newRig(t, nil)
+	b, _ := g.registered()
+	other := g.browser()
+	if w := signIn(other, janMail, janPass); w.Code != http.StatusOK {
+		t.Fatalf("second browser: status=%d", w.Code)
+	}
+	kept := *b.cookie
+	if w := g.browser().do(http.MethodDelete, "/api/sessions", ""); w.Code != http.StatusUnauthorized {
+		t.Fatalf("not signed in: status=%d, want 401", w.Code)
+	}
+	if w := b.do(http.MethodDelete, "/api/sessions", ""); w.Code != http.StatusNoContent || b.cookie != nil {
+		t.Fatalf("status=%d cookie=%v, want 204 and the cookie cleared", w.Code, b.cookie)
+	}
+	// Every session is over: the other browser's, and a copy of the cookie this one held.
+	if w := other.do(http.MethodGet, guarded, ""); w.Code != http.StatusUnauthorized {
+		t.Errorf("the other browser: status=%d, want 401", w.Code)
+	}
+	copied := g.browser()
+	copied.cookie = &kept
+	if w := copied.do(http.MethodGet, guarded, ""); w.Code != http.StatusUnauthorized {
+		t.Errorf("a copy of the cookie: status=%d, want 401", w.Code)
+	}
+	// Asked again from a session that just ended: nothing to end, and no way in.
+	if w := copied.do(http.MethodDelete, "/api/sessions", ""); w.Code != http.StatusUnauthorized {
+		t.Errorf("asked again: status=%d, want 401", w.Code)
+	}
+	// The account is as it was.
+	if w := signIn(g.browser(), janMail, janPass); w.Code != http.StatusOK {
+		t.Errorf("sign in afterwards: status=%d, want 200", w.Code)
+	}
+}
+
 func TestDelete(t *testing.T) {
 	g := newRig(t, nil)
 	b, _ := g.registered()
@@ -575,7 +650,11 @@ func (f failing) AccountByEmail(context.Context, string) (store.AccountRow, bool
 func (f failing) SetPassword(context.Context, int64, int64, string, string) (int64, bool, error) {
 	return 0, false, errDisk
 }
-func (f failing) DeleteAccount(context.Context, int64) error { return errDisk }
+func (f failing) SetRecovery(context.Context, int64, int64, string) (bool, error) {
+	return false, errDisk
+}
+func (f failing) EndSessions(context.Context, int64, int64) (bool, error) { return false, errDisk }
+func (f failing) DeleteAccount(context.Context, int64) error              { return errDisk }
 
 func TestStoreFailureIs500(t *testing.T) {
 	// A real account to take the hashes and the cookie from.
@@ -597,7 +676,9 @@ func TestStoreFailureIs500(t *testing.T) {
 			fmt.Sprintf(`{"email":"jan@example.com","code":%q,"password":"battery staple"}`, code)},
 		"password": {failing{acc}, true, http.MethodPost, "/api/account/password",
 			`{"current":"correct horse","password":"battery staple"}`},
-		"delete": {failing{acc}, true, http.MethodDelete, "/api/account", `{"password":"correct horse"}`},
+		"delete":              {failing{acc}, true, http.MethodDelete, "/api/account", `{"password":"correct horse"}`},
+		"code":                {failing{acc}, true, http.MethodPost, "/api/account/code", `{"password":"correct horse"}`},
+		"sign out everywhere": {failing{acc}, true, http.MethodDelete, "/api/sessions", ""},
 	} {
 		broken := newRig(t, func(o *Options) { o.Store = c.st })
 		caller := broken.browser()

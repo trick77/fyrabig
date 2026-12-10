@@ -182,6 +182,52 @@ func TestSetPassword(t *testing.T) {
 	}
 }
 
+func TestSetRecovery(t *testing.T) {
+	st := open(t)
+	ctx := t.Context()
+	id := account(t, st, "jan@example.com")
+	if ok, err := st.SetRecovery(ctx, id, 0, "r2"); err != nil || !ok {
+		t.Fatalf("ok=%v err=%v", ok, err)
+	}
+	// The code alone is new: password and sessions stand.
+	if a, _, _ := st.Account(ctx, id); a.RecoveryHash != "r2" || a.PasswordHash != "p" || a.SessionEpoch != 0 {
+		t.Fatalf("after: %+v", a)
+	}
+	// From a session the password change ended, or for an account that is gone: nothing.
+	if ok, err := st.SetRecovery(ctx, id, 1, "r3"); err != nil || ok {
+		t.Fatalf("stale: ok=%v err=%v, want refused", ok, err)
+	}
+	if ok, err := st.SetRecovery(ctx, id+7, 0, "r3"); err != nil || ok {
+		t.Fatalf("no such account: ok=%v err=%v, want refused", ok, err)
+	}
+	if a, _, _ := st.Account(ctx, id); a.RecoveryHash != "r2" {
+		t.Fatalf("a refused change went through: %+v", a)
+	}
+}
+
+func TestEndSessions(t *testing.T) {
+	st := open(t)
+	ctx := t.Context()
+	jan, eva := account(t, st, "jan@example.com"), account(t, st, "eva@example.com")
+	if ok, err := st.EndSessions(ctx, jan, 0); err != nil || !ok {
+		t.Fatalf("ok=%v err=%v", ok, err)
+	}
+	// The epoch alone moved, and only Jan's.
+	if a, _, _ := st.Account(ctx, jan); a.SessionEpoch != 1 || a.PasswordHash != "p" || a.RecoveryHash != "r" {
+		t.Fatalf("jan after: %+v", a)
+	}
+	if a, _, _ := st.Account(ctx, eva); a.SessionEpoch != 0 {
+		t.Fatalf("eva after: %+v", a)
+	}
+	// A second browser asking from the epoch that just ended: they are ended already.
+	if ok, err := st.EndSessions(ctx, jan, 0); err != nil || ok {
+		t.Fatalf("stale: ok=%v err=%v, want refused", ok, err)
+	}
+	if a, _, _ := st.Account(ctx, jan); a.SessionEpoch != 1 {
+		t.Fatalf("counted twice: %+v", a)
+	}
+}
+
 func TestDeleteAccount(t *testing.T) {
 	st := open(t)
 	ctx := t.Context()
@@ -243,6 +289,12 @@ func TestFailsOnClosedDatabase(t *testing.T) {
 	}
 	if _, _, err := st.SetPassword(ctx, 1, 0, "p", ""); err == nil {
 		t.Error("set password: want an error from a closed database")
+	}
+	if _, err := st.SetRecovery(ctx, 1, 0, "r"); err == nil {
+		t.Error("set recovery: want an error from a closed database")
+	}
+	if _, err := st.EndSessions(ctx, 1, 0); err == nil {
+		t.Error("end sessions: want an error from a closed database")
 	}
 	if err := st.DeleteAccount(ctx, 1); err == nil {
 		t.Error("delete: want an error from a closed database")
