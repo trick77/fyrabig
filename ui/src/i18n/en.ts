@@ -330,4 +330,82 @@ export const en = {
       "Someone married or in a registered partnership needs the written consent of the spouse or partner for a payout as capital.",
     source: "Source: BVG art. 37 and 37a, as of 1 January 2025.",
   },
+  tabs: { ahv: "AHV", pension: "Pension fund" },
+  ahv: {
+    kicker: "Pensions",
+    title: "AHV: earlier or later?",
+    intro:
+      "The AHV retirement pension starts at the reference age. You can draw it up to two years earlier, then it is lower, or defer it by one to five years, then it is higher. Here the three times stand side by side. All amounts are before taxes.",
+    figures: "Figure from the pension forecast",
+    figuresHint:
+      "On request, the compensation office works out how high your retirement pension will probably be at the reference age. Enter the monthly pension as it is stated there.",
+    pension: "Retirement pension per month at the reference age, in francs",
+    early: "“Earlier” means: this many months before the reference age",
+    late: "“Later” means: this many months after the reference age",
+    reference: "Reference age: {{age}}. The pension starts in {{from}}.",
+    invalid: {
+      pension: "An amount per month in whole francs, at most {{max}}.",
+      months: "A number between {{min}} and {{max}}.",
+    },
+    transition:
+      "Women born from 1961 to 1969 have reduction rates of their own when drawing early and, when not, a pension supplement. Both depend on income and are not worked out here yet: you only see the pension at the reference age.",
+    former:
+      "For women born up to 1960 the reference age is 64 under the former law. Drawing earlier or later is not worked out for it.",
+    variants: "The three times",
+    empty:
+      "As soon as the monthly pension is entered, the times stand here side by side.",
+    failed: "The calculation could not be loaded.",
+    kind: {
+      early: "Earlier",
+      reference: "At the reference age",
+      late: "Later",
+    },
+    from: "Pension from",
+    atAge: "Age {{age}}",
+    age: "{{years}}",
+    ageMonths_one: "{{years}} years and {{count}} month",
+    ageMonths_other: "{{years}} years and {{count}} months",
+    reduction: "Reduction",
+    supplement: "Supplement",
+    monthly: "Pension per month",
+    yearly: "Pension per year, with the 13th pension",
+    even: "Catch-up point",
+    use: "Take for the sum",
+    used: "Chosen for the sum",
+    method:
+      "Catch-up point: the age from which the pension drawn later has paid more in total than the one drawn earlier. The comparison is always with the pension at the reference age. Counted are the monthly pensions, without inflation, interest or taxes.",
+    sum: "Added up",
+    sumEmpty:
+      "As soon as the monthly pension is entered for everyone, the sum stands here.",
+    sumHint: "With the time you chose above.",
+    sumHintPair:
+      "With the time you chose above for each of you. The table shows from when something changes.",
+    together: "Together per month",
+    capped:
+      "The two pensions of a married couple come to at most {{ceiling}} per month together (ceiling, as of {{year}}). As soon as both have reached the reference age or draw early, both are reduced in proportion, even if one of them defers. The supplement for deferring is added after that, the reduction for drawing early taken off after that.",
+    uncapped:
+      "Your two pensions together stay below the limit of {{ceiling}} per month from which a married couple’s pensions are reduced (ceiling, as of {{year}}).",
+    sumAhv: "AHV per year, with the 13th pension",
+    sumFund: "Pension fund per year, mixed way",
+    sumTotal: "Together per year",
+    fundMissing:
+      "The pension fund’s pension is added as soon as the figures are entered under “Pension fund”.",
+    notes: "Good to know",
+    noteEarly:
+      "Until the reference age, the pension drawn early is usually a little lower than shown here: as contribution years are still missing, the AHV pays a partial pension during that time. At the reference age the pension is worked out anew. Ask for a forecast of its own for drawing early.",
+    noteContrib:
+      "Whoever draws the pension early keeps paying AHV contributions until the reference age.",
+    noteDefer:
+      "A deferral has to be declared at the latest one year after the reference age. After that you can call the pension for any month; you do not fix a duration in advance.",
+    noteLow:
+      "For low average incomes the law provides lower reduction rates when drawing early. This is not taken into account here.",
+    noteCouple:
+      "As soon as both spouses have reached the reference age, the AHV splits the incomes of the years of marriage in half and works out both pensions anew. So take the amounts the forecast states for that time. With an incomplete contribution period the ceiling is lower; this is not taken into account here.",
+    noteTransition:
+      "The pension supplement for women born from 1961 to 1969 comes on top of the pension and is not subject to the ceiling. It is not included in the figures here.",
+    noteRates:
+      "The reduction and supplement rates are those in force today. The Federal Council reviews them at least every ten years.",
+    source:
+      "Sources: AHVG art. 21, 34, 34ter, 35, 39, 40 and 40a, AHVV art. 55ter and 56bis, AHV/IV leaflets 3.01 and 3.04. Amounts as of {{year}}.",
+  },
 } satisfies Catalog;

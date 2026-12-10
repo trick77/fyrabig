@@ -2,6 +2,7 @@
 // which question comes when, what an answer invalidates, how far along the
 // household is. The server holds the same codes (backend/internal/profile).
 
+import type { AhvInputs } from "../ahv/model";
 import type { Language } from "../i18n";
 import type { PensionInputs } from "../pension/model";
 
@@ -43,6 +44,8 @@ export interface Profile {
   answers: Answers;
   // The figures for pension or capital; unset until something is entered.
   pension?: PensionInputs;
+  // The entries for the AHV pension; unset until something is entered.
+  ahv?: AhvInputs;
 }
 
 export const EMPTY: Profile = {

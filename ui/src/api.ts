@@ -1,3 +1,4 @@
+import type { Forecast } from "./ahv/model";
 import type { Profile } from "./entry/questions";
 import type { Comparison } from "./pension/model";
 
@@ -69,4 +70,7 @@ export const api = {
   // Pension or capital, worked out by the server from the stored profile.
   comparison: async (): Promise<Comparison> =>
     (await (await send("GET", undefined, "/api/pension")).json()) as Comparison,
+  // The AHV pensions drawn earlier or later, worked out the same way.
+  forecast: async (): Promise<Forecast> =>
+    (await (await send("GET", undefined, "/api/ahv")).json()) as Forecast,
 };

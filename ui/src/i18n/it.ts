@@ -331,4 +331,82 @@ export const it = {
       "Chi è coniugato o vive in unione domestica registrata ha bisogno del consenso scritto del coniuge o del partner per il versamento in capitale.",
     source: "Fonte: LPP art. 37 e 37a, stato 1° gennaio 2025.",
   },
+  tabs: { ahv: "AVS", pension: "Cassa pensioni" },
+  ahv: {
+    kicker: "Previdenza",
+    title: "AVS: prima o dopo?",
+    intro:
+      "La rendita di vecchiaia dell’AVS inizia all’età di riferimento. Puoi anticiparla di due anni al massimo, e allora è più bassa, oppure rinviarla da uno a cinque anni, e allora è più alta. Qui i tre momenti stanno uno accanto all’altro. Tutti gli importi sono al lordo delle imposte.",
+    figures: "Importo del calcolo anticipato della rendita",
+    figuresHint:
+      "Su richiesta, la cassa di compensazione calcola a quanto ammonterà presumibilmente la tua rendita di vecchiaia all’età di riferimento. Riporta la rendita mensile così come vi figura.",
+    pension: "Rendita di vecchiaia al mese all’età di riferimento, in franchi",
+    early: "«Prima» significa: tanti mesi prima dell’età di riferimento",
+    late: "«Dopo» significa: tanti mesi dopo l’età di riferimento",
+    reference: "Età di riferimento: {{age}}. La rendita inizia a {{from}}.",
+    invalid: {
+      pension: "Un importo al mese in franchi interi, al massimo {{max}}.",
+      months: "Un numero tra {{min}} e {{max}}.",
+    },
+    transition:
+      "Le donne nate dal 1961 al 1969 hanno aliquote di riduzione proprie in caso di anticipo e, senza anticipo, un supplemento di rendita. Entrambi dipendono dal reddito e qui non sono ancora calcolati: vedi solo la rendita all’età di riferimento.",
+    former:
+      "Per le donne nate fino al 1960 vale l’età di riferimento di 64 anni del diritto anteriore. L’anticipo e il rinvio non sono calcolati in questo caso.",
+    variants: "I tre momenti",
+    empty:
+      "Non appena la rendita mensile è registrata, i momenti figurano qui uno accanto all’altro.",
+    failed: "Non è stato possibile caricare il calcolo.",
+    kind: {
+      early: "Prima",
+      reference: "All’età di riferimento",
+      late: "Dopo",
+    },
+    from: "Rendita da",
+    atAge: "Età {{age}}",
+    age: "{{years}}",
+    ageMonths_one: "{{years}} anni e {{count}} mese",
+    ageMonths_other: "{{years}} anni e {{count}} mesi",
+    reduction: "Riduzione",
+    supplement: "Supplemento",
+    monthly: "Rendita al mese",
+    yearly: "Rendita all’anno, con la 13a rendita",
+    even: "Punto di recupero",
+    use: "Prendere per la somma",
+    used: "Scelto per la somma",
+    method:
+      "Punto di recupero: l’età a partire dalla quale la rendita percepita più tardi ha versato in totale più di quella percepita prima. Il confronto è sempre con la rendita all’età di riferimento. Sono contate le rendite mensili, senza rincaro, interessi e imposte.",
+    sum: "Sommato",
+    sumEmpty:
+      "Non appena la rendita mensile è registrata per tutti, qui figura la somma.",
+    sumHint: "Con il momento che hai scelto sopra.",
+    sumHintPair:
+      "Con il momento che avete scelto sopra per ciascuno. La tabella mostra da quando cambia qualcosa.",
+    together: "Insieme al mese",
+    capped:
+      "Le due rendite di una coppia sposata ammontano insieme al massimo a {{ceiling}} al mese (limitazione, stato {{year}}). Non appena entrambi hanno raggiunto l’età di riferimento o anticipano la rendita, le due rendite sono ridotte in proporzione, anche se uno rinvia la propria. Il supplemento per il rinvio si aggiunge dopo, la riduzione per l’anticipo è dedotta dopo.",
+    uncapped:
+      "Le vostre due rendite restano insieme sotto il limite di {{ceiling}} al mese a partire dal quale le rendite di una coppia sposata sono ridotte (limitazione, stato {{year}}).",
+    sumAhv: "AVS all’anno, con la 13a rendita",
+    sumFund: "Cassa pensioni all’anno, via mista",
+    sumTotal: "Insieme all’anno",
+    fundMissing:
+      "La rendita della cassa pensioni si aggiunge non appena le cifre sono registrate sotto «Cassa pensioni».",
+    notes: "Buono a sapersi",
+    noteEarly:
+      "Fino all’età di riferimento la rendita anticipata è per lo più un po’ più bassa di quella indicata qui: poiché mancano ancora anni di contribuzione, in questo periodo l’AVS versa una rendita parziale. All’età di riferimento la rendita è ricalcolata. Chiedi un calcolo anticipato specifico per l’anticipo.",
+    noteContrib:
+      "Chi anticipa la rendita continua a pagare i contributi AVS fino all’età di riferimento.",
+    noteDefer:
+      "Il rinvio va annunciato al più tardi un anno dopo l’età di riferimento. In seguito puoi richiedere la rendita per qualsiasi mese; non fissi una durata in anticipo.",
+    noteLow:
+      "Per i redditi medi bassi la legge prevede aliquote di riduzione più basse in caso di anticipo. Qui non se ne tiene conto.",
+    noteCouple:
+      "Non appena entrambi i coniugi hanno raggiunto l’età di riferimento, l’AVS divide a metà i redditi degli anni di matrimonio e ricalcola le due rendite. Prendi quindi gli importi che il calcolo anticipato indica per questo periodo. Se la durata di contribuzione è incompleta, il limite è più basso; qui non se ne tiene conto.",
+    noteTransition:
+      "Il supplemento di rendita per le donne nate dal 1961 al 1969 si aggiunge alla rendita e non è soggetto alla limitazione. Non è compreso nelle cifre indicate qui.",
+    noteRates:
+      "Le aliquote di riduzione e di aumento sono quelle oggi in vigore. Il Consiglio federale le riesamina almeno ogni dieci anni.",
+    source:
+      "Fonti: LAVS art. 21, 34, 34ter, 35, 39, 40 e 40a, OAVS art. 55ter e 56bis, promemoria 3.01 e 3.04 dell’AVS/AI. Importi: stato {{year}}.",
+  },
 } satisfies Catalog;

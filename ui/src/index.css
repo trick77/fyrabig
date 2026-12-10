@@ -663,6 +663,92 @@ nav.menu button.soon {
   padding-bottom: 10px;
   border-bottom: 1px solid var(--color-rule);
 }
+/* The pages behind one menu entry. */
+nav.tabs {
+  display: flex;
+  gap: 8px;
+  padding-top: 22px;
+}
+nav.tabs button {
+  font-size: 14px;
+  padding: 5px 14px;
+  border: 1px solid var(--color-rule);
+  border-radius: 999px;
+  color: var(--color-ink-soft);
+}
+nav.tabs button.on {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-raised);
+}
+nav.tabs + .overview {
+  padding-top: 32px;
+}
+.pension .cols.one {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 320px;
+}
+.pension .way dd small {
+  display: block;
+  font: 13px/1.4 var(--font-sans);
+  color: var(--color-muted);
+}
+.pension .pick {
+  margin-top: 12px;
+  font-size: 13px;
+  padding: 5px 12px;
+  border: 1px solid var(--color-rule);
+  border-radius: 3px;
+  color: var(--color-ink-soft);
+}
+.pension .pick[aria-pressed="true"] {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: var(--color-accent-strong);
+}
+.pension .phases {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1px solid var(--color-ink);
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.pension .phases th,
+.pension .phases td {
+  text-align: right;
+  padding: 9px 0 9px 16px;
+  border-bottom: 1px solid var(--color-rule);
+}
+.pension .phases th:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+.pension .phases thead th,
+.pension .phases tbody th {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+.pension .phases td {
+  font: 500 17px/1.3 var(--font-serif);
+  white-space: nowrap;
+}
+.pension .sum {
+  margin: 18px 0 0;
+  max-width: 420px;
+}
+.pension .sum dt {
+  font-size: 13px;
+  color: var(--color-muted);
+  margin-top: 10px;
+}
+.pension .sum dd {
+  font: 500 20px/1.3 var(--font-serif);
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-rule);
+}
 .pension .pending {
   opacity: 0.45;
 }
@@ -796,6 +882,18 @@ footer button {
   }
   .pension .way h4 {
     margin-top: 22px;
+  }
+  /* Four columns on a phone: the amounts stay whole, the rest gives way. */
+  .pension .phases th,
+  .pension .phases td {
+    padding-left: 8px;
+  }
+  .pension .phases td {
+    font-size: 15px;
+  }
+  .pension .phases thead th,
+  .pension .phases tbody th {
+    font-size: 12px;
   }
   .cards {
     grid-template-columns: 1fr;
