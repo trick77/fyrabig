@@ -115,7 +115,7 @@ func TestVariants(t *testing.T) {
 	if res.Year != 2026 || res.Maximum != 2520 {
 		t.Errorf("year %d maximum %d, want 2026 and 2520", res.Year, res.Maximum)
 	}
-	wantHouse := &Household{Phases: []Phase{{From: "2031-04", Me: 2000}}, Monthly: 2000, Yearly: 26000}
+	wantHouse := &Household{Phases: []Phase{{From: "2031-04", Me: 2000, Sum: 2000}}, Monthly: 2000, Yearly: 26000}
 	if !reflect.DeepEqual(res.Household, wantHouse) {
 		t.Errorf("household\n got %+v\nwant %+v", res.Household, wantHouse)
 	}
@@ -150,7 +150,7 @@ func TestTransitionOnlyReferenceAge(t *testing.T) {
 		t.Errorf("variants: %+v", res.Me.Variants)
 	}
 	// The stored choice of an earlier draw does not count either.
-	if p := res.Household.Phases; len(p) != 1 || p[0] != (Phase{From: "2030-06", Me: 1800}) {
+	if p := res.Household.Phases; len(p) != 1 || p[0] != (Phase{From: "2030-06", Me: 1800, Sum: 1800}) {
 		t.Errorf("phases: %+v", p)
 	}
 }
@@ -164,8 +164,8 @@ func TestCeiling(t *testing.T) {
 		Ceiling: 3780,
 		Capped:  true,
 		Phases: []Phase{
-			{From: "2026-10", Me: 1935},
-			{From: "2035-02", Me: 1900, Partner: 1880},
+			{From: "2026-10", Me: 1935, Sum: 1935},
+			{From: "2035-02", Me: 1900, Partner: 1880, Sum: 3780},
 		},
 		Monthly: 3780,
 		Yearly:  49140,
@@ -177,7 +177,7 @@ func TestCeiling(t *testing.T) {
 	// From 2027 the minimum pension is 1280 francs, the ceiling 3840: 1935 * 3840 / 3850 = 1929.97 and
 	// 1915 * 3840 / 3850 = 1910.03.
 	res = Compare(man, woman, true, 2027)
-	last := Phase{From: "2035-02", Me: 1930, Partner: 1910}
+	last := Phase{From: "2035-02", Me: 1930, Partner: 1910, Sum: 3840}
 	if h := res.Household; h.Ceiling != 3840 || !h.Capped || h.Phases[len(h.Phases)-1] != last {
 		t.Errorf("2027: %+v", h)
 	}
@@ -209,10 +209,10 @@ func TestCeilingWithEarlyAndLate(t *testing.T) {
 	// April 2029, his reference age: reduction (5*2520 + 10*1890) * 8.5 % / 15 = 178.5, 179; 1890 - 179 = 1711.
 	// June 2031, she calls: all 36 months were capped, 1890 * 17.1 % = 323.19; 1890 + 323 = 2213.
 	want := []Phase{
-		{From: "2028-01", Me: 2306},
-		{From: "2028-06", Me: 1729},
-		{From: "2029-04", Me: 1711},
-		{From: "2031-06", Me: 1711, Partner: 2213},
+		{From: "2028-01", Me: 2306, Sum: 2306},
+		{From: "2028-06", Me: 1729, Sum: 1729},
+		{From: "2029-04", Me: 1711, Sum: 1711},
+		{From: "2031-06", Me: 1711, Partner: 2213, Sum: 3924},
 	}
 	if !reflect.DeepEqual(res.Household.Phases, want) {
 		t.Errorf("phases\n got %+v\nwant %+v", res.Household.Phases, want)
@@ -230,8 +230,8 @@ func TestDeferredBeforeTheSpouseIsEntitled(t *testing.T) {
 	he := subject(born(1960, time.February, 20), false, 2520, "")
 	res := Compare(she, he, true, 2026)
 	want := []Phase{
-		{From: "2025-03", Partner: 1890},
-		{From: "2026-03", Me: 2285, Partner: 1890},
+		{From: "2025-03", Partner: 1890, Sum: 1890},
+		{From: "2026-03", Me: 2285, Partner: 1890, Sum: 4175},
 	}
 	if !reflect.DeepEqual(res.Household.Phases, want) {
 		t.Errorf("phases\n got %+v\nwant %+v", res.Household.Phases, want)

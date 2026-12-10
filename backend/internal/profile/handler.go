@@ -75,6 +75,8 @@ type Forecast struct {
 	// Fund is what the pension funds pay a year in the mix the household chose under pension or capital, as far as
 	// statements are entered; nil without any.
 	Fund *int64 `json:"fund,omitempty"`
+	// Total is the household's AHV pensions and Fund together, a year; nil unless both are there.
+	Total *int64 `json:"total,omitempty"`
 }
 
 // ahv answers the AHV pensions drawn earlier or later. Whoever's date of birth or sex the conversation has not asked
@@ -116,6 +118,10 @@ func (a *API) ahv(w http.ResponseWriter, r *http.Request) {
 			// The mix is the middle one of the three variants.
 			*f.Fund += person.Variants[1].Pension
 		}
+	}
+	if f.Household != nil && f.Fund != nil {
+		total := f.Household.Yearly + *f.Fund
+		f.Total = &total
 	}
 	httpx.WriteJSON(w, http.StatusOK, f)
 }
