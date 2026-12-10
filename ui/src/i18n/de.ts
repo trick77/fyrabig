@@ -40,7 +40,7 @@ export const de = {
   intro: {
     lead: "Willkommen bei fyrabig, dem Werkzeug für deinen Übergang in die Pensionierung.",
     why: "Bevor es etwas zu rechnen gibt, muss ich deine Situation kennen: wer plant, wann du aufhören möchtest, welche Vorsorge du hast und welche Unterlagen schon da sind. Daraus ergibt sich, welche Fragen für dich wichtig sind und was dir noch fehlt.",
-    time: "Es sind neun kurze Fragen, das dauert etwa zwei Minuten. Du kannst jederzeit aufhören: Deine Antworten sind gespeichert, und beim nächsten Mal machen wir genau an dieser Stelle weiter.",
+    time: "Es sind ein paar kurze Fragen, das dauert etwa zwei Minuten. Du kannst jederzeit aufhören: Deine Antworten sind gespeichert, und beim nächsten Mal machen wir genau an dieser Stelle weiter.",
     before:
       "Damit du nicht mittendrin stecken bleibst, hier vorab, was du brauchst:",
     start: "Los geht’s",
@@ -69,15 +69,15 @@ export const de = {
   },
   progress: {
     label: "Dein Einstieg",
-    fresh: "Neun kurze Fragen",
+    fresh: "Ein paar kurze Fragen",
     freshRest: "etwa zwei Minuten",
-    count: "Frage {{n}} von 9",
+    count: "Schritt {{n}} von 9",
     rest2: "noch etwa zwei Minuten",
     rest1: "noch etwa eine Minute",
     rest0: "gleich geschafft",
     editing: "Antwort ändern",
     editingRest: "die übrigen Antworten bleiben",
-    all: "Alle neun Fragen beantwortet",
+    all: "Alle Fragen beantwortet",
     allRest: "Du kannst jede Antwort ändern.",
     open: "alle zeigen",
     close: "schliessen",

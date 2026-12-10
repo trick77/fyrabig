@@ -41,7 +41,7 @@ describe("first visit", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Los geht’s" }));
 
     await screen.findByText("Wie soll ich dich ansprechen?");
-    expect(screen.getByText("Frage 1 von 9")).toBeVisible();
+    expect(screen.getByText("Schritt 1 von 9")).toBeVisible();
     type("Vorname oder Spitzname", "  Eva ");
     next();
     await screen.findByText("Danke, Eva.");
@@ -87,7 +87,7 @@ describe("first visit", () => {
 
     await screen.findByText(/Das war die letzte Frage. Danke, Eva/);
     expect(screen.getByRole("navigation")).toBeVisible();
-    expect(screen.getByText("Alle neun Fragen beantwortet")).toBeVisible();
+    expect(screen.getByText("Alle Fragen beantwortet")).toBeVisible();
     expect(server.profile).toEqual({
       // The start and ten answers, each saved on the one before.
       revision: 11,
@@ -162,7 +162,7 @@ describe("coming back", () => {
       ),
     ).toBeVisible();
     expect(screen.getByText("Wie heisst dein Partner?")).toBeVisible();
-    expect(screen.getByText("Frage 3 von 9")).toBeVisible();
+    expect(screen.getByText("Schritt 3 von 9")).toBeVisible();
     type("Vorname", "Maria");
     // Enter that only confirms an input method's candidate sends nothing.
     fireEvent.keyDown(screen.getByLabelText("Vorname"), {
@@ -254,7 +254,7 @@ describe("changing an answer", () => {
       target: { value: "GR" },
     });
     next();
-    await screen.findByText("Alle neun Fragen beantwortet");
+    await screen.findByText("Alle Fragen beantwortet");
     expect(server.profile.answers).toEqual({ ...COUPLE.answers, canton: "GR" });
   });
 
@@ -269,7 +269,7 @@ describe("changing an answer", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Allein" }));
     await screen.findByText(/Welche Vorsorge und welches Vermögen hast du/);
     expect(server.profile.answers.partnerName).toBeUndefined();
-    expect(screen.getByText("Frage 7 von 9")).toBeVisible();
+    expect(screen.getByText("Schritt 7 von 9")).toBeVisible();
     // Open questions again: no overview to show, so no menu either.
     expect(server.profile.completed).toBe(false);
     expect(screen.queryByRole("navigation")).toBeNull();
@@ -349,7 +349,7 @@ describe("changing an answer", () => {
       ),
     );
     next();
-    await screen.findByText("Alle neun Fragen beantwortet");
+    await screen.findByText("Alle Fragen beantwortet");
     expect(server.profile.answers.inventory).toEqual({
       me: ["pk", "3a"],
       partner: ["pk", "life"],

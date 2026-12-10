@@ -42,7 +42,7 @@ export const fr = {
   intro: {
     lead: "Bienvenue sur fyrabig, l’outil pour ton passage à la retraite.",
     why: "Avant de calculer quoi que ce soit, je dois connaître ta situation : qui planifie, quand tu aimerais arrêter, quelle prévoyance tu as et quels documents sont déjà là. On en déduit quelles questions comptent pour toi et ce qui te manque encore.",
-    time: "Ce sont neuf questions courtes, il faut environ deux minutes. Tu peux arrêter à tout moment : tes réponses sont enregistrées, et la prochaine fois nous reprenons exactement à cet endroit.",
+    time: "Ce sont quelques questions courtes, il faut environ deux minutes. Tu peux arrêter à tout moment : tes réponses sont enregistrées, et la prochaine fois nous reprenons exactement à cet endroit.",
     before:
       "Pour que tu ne restes pas bloqué en cours de route, voici d’abord ce qu’il te faut :",
     start: "C’est parti",
@@ -72,15 +72,15 @@ export const fr = {
   },
   progress: {
     label: "Ton entrée en matière",
-    fresh: "Neuf questions courtes",
+    fresh: "Quelques questions courtes",
     freshRest: "environ deux minutes",
-    count: "Question {{n}} sur 9",
+    count: "Étape {{n}} sur 9",
     rest2: "encore deux minutes environ",
     rest1: "encore une minute environ",
     rest0: "presque terminé",
     editing: "Modifier une réponse",
     editingRest: "les autres réponses restent",
-    all: "Les neuf questions ont une réponse",
+    all: "Toutes les questions ont une réponse",
     allRest: "Tu peux modifier chaque réponse.",
     open: "tout afficher",
     close: "fermer",
