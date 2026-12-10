@@ -81,9 +81,11 @@ export const COUPLE: Profile = {
   answers: {
     name: "Jan",
     birth: "1968-03-12",
+    sex: "male",
     household: "married",
     partnerName: "Maria",
     partnerBirth: "1970-07-01",
+    partnerSex: "female",
     canton: "BE",
     work: "employed",
     pensum: "100",

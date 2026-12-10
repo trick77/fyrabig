@@ -115,6 +115,12 @@ export const fr = {
     partnerBirth: {
       text: "Et quelle est la date de naissance de {{partner}} ?",
     },
+    sex: {
+      text: "Quel sexe figure sur ta pièce d’identité ? L’AVS applique des règles propres aux femmes nées jusqu’en 1969.",
+    },
+    partnerSex: {
+      text: "Et quel sexe figure sur la pièce d’identité de {{partner}} ?",
+    },
     canton: {
       text: "Dans quel canton habites-tu ? Les impôts lors du retrait diffèrent d’un canton à l’autre. La commune, nous la demanderons plus tard, quand il sera question des impôts.",
       placeholder: "Choisir le canton",
@@ -164,6 +170,7 @@ export const fr = {
       "Merci d’indiquer le jour, le mois et l’année, par exemple 12 03 1968.",
   },
   opt: {
+    sex: { female: "Femme", male: "Homme" },
     household: {
       single: "Seul",
       married: "À deux, mariés",

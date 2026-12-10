@@ -48,8 +48,10 @@ describe("first visit", () => {
     expect(server.profile.answers.name).toBe("Eva");
 
     birth("12", "03", "1968");
-    await screen.findByText(/allein oder zu zweit/);
+    await screen.findByText(/Welches Geschlecht steht in deinem Ausweis/);
     expect(server.profile.answers.birth).toBe("1968-03-12");
+    click("Frau");
+    await screen.findByText(/allein oder zu zweit/);
     click("Allein");
 
     await screen.findByText(/In welchem Kanton/);
@@ -87,14 +89,15 @@ describe("first visit", () => {
     expect(screen.getByRole("navigation")).toBeVisible();
     expect(screen.getByText("Alle neun Fragen beantwortet")).toBeVisible();
     expect(server.profile).toEqual({
-      // The start and nine answers, each saved on the one before.
-      revision: 10,
+      // The start and ten answers, each saved on the one before.
+      revision: 11,
       language: "de",
       started: true,
       completed: true,
       answers: {
         name: "Eva",
         birth: "1968-03-12",
+        sex: "female",
         household: "single",
         canton: "ZH",
         work: "none",
@@ -134,7 +137,7 @@ describe("first visit", () => {
     type("Tag", "28");
     expect(screen.queryByRole("alert")).toBeNull();
     next();
-    await screen.findByText(/allein oder zu zweit/);
+    await screen.findByText(/Welches Geschlecht steht in deinem Ausweis/);
   });
 });
 
@@ -145,7 +148,12 @@ describe("coming back", () => {
       language: "de",
       started: true,
       completed: false,
-      answers: { name: "Jan", birth: "1968-03-12", household: "married" },
+      answers: {
+        name: "Jan",
+        birth: "1968-03-12",
+        sex: "male",
+        household: "married",
+      },
     });
     render(<App />);
     expect(
@@ -199,6 +207,25 @@ describe("coming back", () => {
     await screen.findByText(/Das war die letzte Frage/);
     expect(server.profile.completed).toBe(true);
     expect(server.profile.answers.when2).toBe("later");
+  });
+
+  it("asks a household finished before the AHV page for the sex of both", async () => {
+    const { sex: _, partnerSex: __, ...answers } = COUPLE.answers;
+    const server = fakeServer({ ...COUPLE, answers });
+    render(<App />);
+    await screen.findByText(/Welches Geschlecht steht in deinem Ausweis/);
+    expect(screen.queryByRole("navigation")).toBeNull();
+    click("Mann");
+    await screen.findByText(
+      "Und welches Geschlecht steht im Ausweis von Maria?",
+    );
+    click("Frau");
+    await screen.findByText(/Das war die letzte Frage/);
+    expect(server.profile.completed).toBe(true);
+    expect(server.profile.answers).toMatchObject({
+      sex: "male",
+      partnerSex: "female",
+    });
   });
 
   it("takes the language the household chose", async () => {
@@ -263,6 +290,7 @@ describe("changing an answer", () => {
       answers: {
         name: "Eva",
         birth: "1968-03-12",
+        sex: "female",
         household: "single",
         canton: "ZH",
         work: "none",
@@ -282,6 +310,7 @@ describe("changing an answer", () => {
         household: "married",
         partnerName: "Tom",
         partnerBirth: "1966-01-02",
+        partnerSex: "male",
         work2: "none",
         when2: "unknown",
       },
@@ -603,6 +632,7 @@ describe("changing an answer above a question still open", () => {
       answers: {
         name: "Eva",
         birth: "1968-03-12",
+        sex: "female",
         household: "married",
         canton: "ZH",
         work: "none",

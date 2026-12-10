@@ -112,6 +112,12 @@ export const it = {
       placeholder: "Nome",
     },
     partnerBirth: { text: "E qual è la data di nascita di {{partner}}?" },
+    sex: {
+      text: "Quale sesso è indicato sul tuo documento d’identità? Per le donne nate fino al 1969 l’AVS applica regole proprie.",
+    },
+    partnerSex: {
+      text: "E quale sesso è indicato sul documento d’identità di {{partner}}?",
+    },
     canton: {
       text: "In quale Cantone abiti? Le imposte al momento del prelievo variano da Cantone a Cantone. Il Comune lo chiediamo più tardi, quando si parlerà di imposte.",
       placeholder: "Scegliere il Cantone",
@@ -159,6 +165,7 @@ export const it = {
     invalid: "Indica giorno, mese e anno, per esempio 12 03 1968.",
   },
   opt: {
+    sex: { female: "Donna", male: "Uomo" },
     household: {
       single: "Da solo",
       married: "In due, sposati",
