@@ -5,7 +5,13 @@ import { Login } from "./account/Login";
 import { Recover } from "./account/Recover";
 import { RecoveryCode } from "./account/RecoveryCode";
 import { Register } from "./account/Register";
-import { clearDraft, loadDraft, storeDraft } from "./account/draft";
+import {
+  SESSION_SIGNAL,
+  announceSession,
+  clearDraft,
+  loadDraft,
+  storeDraft,
+} from "./account/draft";
 import { type Session, ApiError, ConflictError, api, onSignedOut } from "./api";
 import { Deadlines } from "./deadlines/Deadlines";
 import { Entry } from "./entry/Entry";
@@ -212,6 +218,20 @@ export default function App() {
     return () => window.removeEventListener("popstate", back);
   }, []);
 
+  // Another tab signed in or out: whose profile this is has to be asked
+  // anew, and a save clicked for the one shown must not reach another's.
+  useEffect(() => {
+    const changed = (e: StorageEvent) => {
+      if (e.key !== SESSION_SIGNAL) return;
+      generation.current++;
+      setEditing(null);
+      setConfirming(false);
+      void fetchProfile();
+    };
+    window.addEventListener("storage", changed);
+    return () => window.removeEventListener("storage", changed);
+  }, [fetchProfile]);
+
   // save applies change to the latest profile and stores the result; false
   // when it was not stored: with the reason on screen, or dropped because the
   // profile it was clicked on is gone. A change that returns
@@ -324,7 +344,11 @@ export default function App() {
     // Behind any save still on its way: that one must not bring the profile
     // back. The queue itself never rejects, or the saves after it would not
     // run.
+    const from = generation.current;
     const done = queue.current.then(async () => {
+      // The profile it was clicked on is gone (the session ran out in the
+      // save before it): nothing of the page now is to be emptied.
+      if (from !== generation.current) return false;
       let empty = EMPTY;
       if (signed.current) empty = await api.reset();
       else clearDraft();
@@ -333,10 +357,11 @@ export default function App() {
       generation.current++;
       // The empty profile at the revision the next save has to name.
       adopt(empty);
+      return true;
     });
     queue.current = done.catch(() => undefined);
     try {
-      await done;
+      if (!(await done)) return;
     } catch (err) {
       if (!signedOutNow(err)) setNotice("saveFailed");
       return;
@@ -352,6 +377,7 @@ export default function App() {
   // fetched, and fetchProfile checks the browser really holds the session.
   const enter = () => {
     entering.current = true;
+    announceSession();
     generation.current++;
     history.replaceState(null, "", "/");
     setView("overview");
@@ -369,6 +395,7 @@ export default function App() {
   // left is the page once the server has ended the session: nothing of the
   // account stays on it, and a save still queued is dropped.
   const left = (to: View) => {
+    announceSession();
     signed.current = false;
     generation.current++;
     adopt(EMPTY);

@@ -437,6 +437,53 @@ describe("signed in", () => {
     expect(screen.queryByText(/Willkommen zurück/)).toBeNull();
   });
 
+  it("asks anew whose profile it shows when another tab signed in", async () => {
+    const server = fakeServer(COUPLE);
+    render(<App />);
+    await overview();
+    // In another tab: signed out, and another household registered.
+    server.account = { email: "eva@example.com", password: PASSWORD, code: "" };
+    server.profile = {
+      ...COUPLE,
+      revision: 1,
+      answers: { ...COUPLE.answers, name: "Eva" },
+    };
+    expect(localStorage.getItem("session-changed")).toBeNull();
+    window.dispatchEvent(
+      new StorageEvent("storage", { key: "session-changed", newValue: "1" }),
+    );
+    expect(
+      await screen.findByRole("heading", { name: "Das wissen wir, Eva." }),
+    ).toBeVisible();
+    // Some other key of the browser's is none of its business.
+    const asked = server.saved.length;
+    window.dispatchEvent(new StorageEvent("storage", { key: "ui-language" }));
+    expect(screen.queryByText("Einen Moment …")).toBeNull();
+    expect(server.saved.length).toBe(asked);
+    // Signing out here tells the other tabs in turn.
+    click("Abmelden");
+    await screen.findByRole("heading", { name: "Anmelden" });
+    expect(localStorage.getItem("session-changed")).not.toBeNull();
+  });
+
+  it("drops a start over queued behind the save that found the session gone", async () => {
+    const server = fakeServer(COUPLE);
+    render(<App />);
+    await overview();
+    server.signedIn = false;
+    // A save on its way, and the start over clicked before it is back.
+    fireEvent.click(screen.getByRole("button", { name: "FR" }));
+    click("Recommencer");
+    click("Oui, tout effacer");
+    expect(
+      await screen.findByRole("heading", { name: "Se connecter" }),
+    ).toBeVisible();
+    expect(await alert()).toMatch(/Tu n’es plus connecté/);
+    // The sign-in stays: the start over was for the account's profile.
+    await waitFor(() => expect(location.pathname).toBe("/login"));
+    expect(screen.getByRole("heading", { name: "Se connecter" })).toBeVisible();
+  });
+
   it("leads to the sign-in when the session is gone", async () => {
     const server = fakeServer(COUPLE);
     render(<App />);
