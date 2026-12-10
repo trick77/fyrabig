@@ -116,6 +116,8 @@ type Result struct {
 	// Church is set when the church tax is in for everyone taxed: the multipliers, and a confession chosen for each.
 	// Without one that person's share of it is missing.
 	Church bool `json:"church"`
+	// Churchless is set for a canton whose churches levy no tax: there is none to work out, whatever the confession.
+	Churchless bool `json:"churchless,omitempty"`
 	// Varies is set for a municipality whose parts levy differently (Multipliers.Varies).
 	Varies   bool     `json:"varies,omitempty"`
 	Editions Editions `json:"editions"`
@@ -126,20 +128,21 @@ type Result struct {
 // they differ in how they tax, not only in what.
 type canton struct {
 	tax func(amount int64, married bool, year int, m *Multipliers, confessions []string) (canton, municipality, church int64)
-	// multipliers finds a municipality's, nil when it has none on record.
-	multipliers func(number int) *Multipliers
-	// tariff is the tax year of the tariff a year is worked out with, multiplierYear that of the multipliers.
-	tariff         func(year int) int
-	multiplierYear func() int
+	// rates is the multipliers of its municipalities and the tax year they are of.
+	rates func() rates
+	// tariff is the tax year of the tariff a year is worked out with.
+	tariff func(year int) int
+	// churchless is a canton whose churches levy no tax.
+	churchless bool
 }
 
 var cantons = map[string]canton{
-	"ZH": {
-		tax:            zurich,
-		multipliers:    func(number int) *Multipliers { return zurichRates().byNumber[number] },
-		tariff:         func(year int) int { return edition(zurichTariffs, year) },
-		multiplierYear: func() int { return zurichRates().year },
-	},
+	"AG": {tax: aargau, rates: aargauRates, tariff: func(year int) int { return edition(aargauTariffs, year) }},
+	"BE": {tax: bern, rates: bernRates, tariff: func(year int) int { return edition(bernTariffs, year) }},
+	"GE": {tax: geneva, rates: genevaRates, tariff: func(year int) int { return edition(genevaTariffs, year) }, churchless: true},
+	"SG": {tax: stGallen, rates: stGallenParishes, tariff: func(year int) int { return edition(stGallenRates, year) }},
+	"VD": {tax: vaud, rates: vaudRates, tariff: func(year int) int { return edition(vaudTariffs, year) }, churchless: true},
+	"ZH": {tax: zurich, rates: zurichRates, tariff: func(year int) int { return edition(zurichTariffs, year) }},
 }
 
 // anyYear stands for no year in particular: its edition is the latest on record.
@@ -163,12 +166,13 @@ func Compare(in Inputs, h Household) Result {
 		res.Editions.Canton = c.tariff(anyYear)
 		// A municipality of another canton is one chosen before the household moved.
 		if mun, ok := directory().byNumber[in.Municipality]; ok && mun.canton == h.Canton {
-			m = c.multipliers(in.Municipality)
+			m = c.rates().byNumber[in.Municipality]
 		}
 		if m != nil {
 			res.Municipal, res.Varies = true, m.Varies
-			res.Editions.Multipliers = c.multiplierYear()
+			res.Editions.Multipliers = c.rates().year
 		}
+		res.Churchless = c.churchless
 	}
 
 	units := map[string]*unit{}
@@ -205,7 +209,7 @@ func Compare(in Inputs, h Household) Result {
 	}
 	res.Church = res.Municipal
 	for _, u := range units {
-		if slices.Contains(u.confessions, "") {
+		if !res.Churchless && slices.Contains(u.confessions, "") {
 			res.Church = false
 		}
 	}

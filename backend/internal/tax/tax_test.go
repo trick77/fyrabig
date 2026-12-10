@@ -167,7 +167,7 @@ func TestCompareWhatIsNotOnRecord(t *testing.T) {
 		want      Levels
 	}{
 		// A canton whose tariff is not in yet: the federal tax alone.
-		"canton not in": {Inputs{Municipality: 351, Confession: Reformed, Assets: assets}, "BE", false, false, false,
+		"canton not in": {Inputs{Municipality: 1061, Confession: Reformed, Assets: assets}, "LU", false, false, false,
 			Levels{Federal: 10_501, Total: 10_501}},
 		"no municipality": {Inputs{Assets: assets}, "ZH", true, false, false,
 			Levels{Federal: 10_501, Canton: 10_906, Total: 21_407}},
@@ -207,7 +207,7 @@ func TestCompareWhatIsNotOnRecord(t *testing.T) {
 		}
 	}
 	// Nothing entered: no variants, and still what is on record.
-	res := Compare(Inputs{}, Household{Canton: "BE"})
+	res := Compare(Inputs{}, Household{Canton: "LU"})
 	if res.Plan != nil || res.Together != nil || res.Cantonal || res.Editions != (Editions{Federal: 2027}) {
 		t.Errorf("empty: %+v", res)
 	}
@@ -225,7 +225,7 @@ func TestDirectory(t *testing.T) {
 	if MunicipalitiesAsOf() != "2026-01-01" || zurichRates().year != 2026 {
 		t.Errorf("directory as of %q, multipliers of %d", MunicipalitiesAsOf(), zurichRates().year)
 	}
-	// Every canton has municipalities, and every municipality of Zurich its multipliers.
+	// Every canton has municipalities, and every municipality of a canton that is in its multipliers.
 	total := 0
 	for _, c := range []string{"AG", "AI", "AR", "BE", "BL", "BS", "FR", "GE", "GL", "GR", "JU", "LU", "NE", "NW", "OW",
 		"SG", "SH", "SO", "SZ", "TG", "TI", "UR", "VD", "VS", "ZG", "ZH"} {
@@ -237,19 +237,43 @@ func TestDirectory(t *testing.T) {
 	if total != len(directory().byNumber) {
 		t.Errorf("%d municipalities in the 26 cantons, %d in the directory", total, len(directory().byNumber))
 	}
-	for _, m := range zh {
-		r := zurichRates().byNumber[m.Number]
-		if r == nil || r.Municipality < 50 || r.Municipality > 150 || r.Church[Reformed] < 1 || r.Church[Reformed] > 30 {
-			t.Errorf("%s: multipliers %+v", m.Name, r)
+	// In hundredths of a percent of the simple tax: a figure in another unit, or a column shifted, falls out of
+	// what a canton's municipalities and parishes levy.
+	for code, want := range map[string]struct{ low, high, churchLow, churchHigh int64 }{
+		"AG": {40_00, 130_00, 9_00, 30_00},
+		"BE": {60_00, 230_00, 5_00, 40_00},
+		"GE": {20_00, 55_00, 0, 0},
+		"SG": {55_00, 160_00, 14_00, 30_00},
+		"VD": {40_00, 90_00, 0, 0},
+		"ZH": {50_00, 150_00, 1_00, 30_00},
+	} {
+		c := cantons[code]
+		if c.rates().year != 2026 {
+			t.Errorf("%s: multipliers of %d", code, c.rates().year)
+		}
+		for _, m := range Municipalities(code) {
+			r := c.rates().byNumber[m.Number]
+			if r == nil || r.Municipality < want.low || r.Municipality > want.high {
+				t.Errorf("%s %s: multipliers %+v", code, m.Name, r)
+				continue
+			}
+			for _, confession := range []string{Reformed, Catholic, ChristCatholic} {
+				if v := r.Church[confession]; v < want.churchLow || v > want.churchHigh {
+					t.Errorf("%s %s: %s %d", code, m.Name, confession, v)
+				}
+			}
+		}
+		if n := len(c.rates().byNumber); n != len(Municipalities(code)) {
+			t.Errorf("%s: %d sets of multipliers for %d municipalities", code, n, len(Municipalities(code)))
 		}
 	}
-	if n := len(zurichRates().byNumber); n != len(zh) {
-		t.Errorf("%d sets of multipliers for %d municipalities", n, len(zh))
+	if len(cantons) != 6 {
+		t.Errorf("%d cantons are in, the ranges above cover 6", len(cantons))
 	}
 }
 
 func TestOnlyOneFileOfAKind(t *testing.T) {
-	for name, prefix := range map[string]string{"two": "", "none": "be_"} {
+	for name, prefix := range map[string]string{"two": "", "none": "xx_"} {
 		func() {
 			defer func() {
 				if recover() == nil {
