@@ -127,6 +127,14 @@ export function Account({
           go={t("account.manage.codeGo")}
           onSubmit={submitRenew}
         >
+          {/* As above: whose password this is, for the password manager. */}
+          <input
+            type="email"
+            autoComplete="username"
+            value={email}
+            readOnly
+            hidden
+          />
           <Input
             label={t("account.manage.codePassword")}
             type="password"

@@ -73,7 +73,7 @@ export const en = {
     },
     recover: {
       title: "Set a new password",
-      text: "You need the recovery code you noted when you created the account.",
+      text: "You need your recovery code: the last one you noted.",
       go: "Set password",
       back: "Back to sign-in",
     },
@@ -91,7 +91,7 @@ export const en = {
       codeGo: "Create a new code",
       everywhere: "Sign out everywhere",
       everywhereText:
-        "Signs you out on every device, this one too. “Sign out” in the menu only covers this browser.",
+        "Signs you out on every device, this one too. “Sign out” at the foot of the page only covers this browser.",
       everywhereGo: "Sign out on all devices",
       remove: "Delete account",
       removeText:

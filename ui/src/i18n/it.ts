@@ -72,7 +72,7 @@ export const it = {
     },
     recover: {
       title: "Imposta una nuova password",
-      text: "Ti serve il codice di recupero che hai annotato quando hai creato il conto.",
+      text: "Ti serve il tuo codice di recupero: l’ultimo che hai annotato.",
       go: "Imposta la password",
       back: "Torna all’accesso",
     },
@@ -90,7 +90,7 @@ export const it = {
       codeGo: "Crea un nuovo codice",
       everywhere: "Disconnetti ovunque",
       everywhereText:
-        "Ti disconnette su tutti i dispositivi, anche su questo. «Esci» nel menu vale solo per questo browser.",
+        "Ti disconnette su tutti i dispositivi, anche su questo. «Esci» in fondo alla pagina vale solo per questo browser.",
       everywhereGo: "Disconnetti su tutti i dispositivi",
       remove: "Elimina il conto",
       removeText:

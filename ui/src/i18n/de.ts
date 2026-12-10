@@ -70,7 +70,7 @@ export const de = {
     },
     recover: {
       title: "Neues Passwort setzen",
-      text: "Dazu brauchst du den Wiederherstellungscode, den du beim Anlegen des Kontos notiert hast.",
+      text: "Dazu brauchst du deinen Wiederherstellungscode: den letzten, den du notiert hast.",
       go: "Passwort setzen",
       back: "Zurück zur Anmeldung",
     },
@@ -88,7 +88,7 @@ export const de = {
       codeGo: "Neuen Code erzeugen",
       everywhere: "Überall abmelden",
       everywhereText:
-        "Meldet dich auf allen Geräten ab, auch auf diesem. «Abmelden» im Menü gilt nur für diesen Browser.",
+        "Meldet dich auf allen Geräten ab, auch auf diesem. «Abmelden» am Fuss der Seite gilt nur für diesen Browser.",
       everywhereGo: "Auf allen Geräten abmelden",
       remove: "Konto löschen",
       removeText:

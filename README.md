@@ -25,8 +25,8 @@ Everything is stored in `./data`: `app.db` and `session.key`, which signs the se
 
 The conversation needs no account; its answers stay in the browser. At its end you create an account with an email
 address and a password, and from then on everything is stored on the server, behind the sign-in. No mail is ever
-sent: a forgotten password is reset with the recovery code shown once at registration. Without that code there is
-no way back into an account.
+sent: a forgotten password is reset with the recovery code shown once at registration. Whoever is signed in gets a
+new one on the account page; with neither password nor code there is no way back into an account.
 
 Registration is open to anyone who reaches the host. Once your account exists, `BACKEND_REGISTRATION=closed` in
 `.env` stops new ones.
