@@ -28,10 +28,22 @@ var bernTariffs = map[int]status{
 var bernMultipliers = map[int]int64{2026: 297_50, 2027: 293_00}
 
 // StG Art. 44 para. 4: capital benefits below 5300 francs are free of tax, and those of one year are added up.
-// The administration applies the limit to each benefit of each spouse (TaxInfo "Berufliche Vorsorge"); here it is
-// applied to the sum of the year, which is all that reaches this function: a small pot next to a large one is taxed
-// with it. Para. 5: what goes beyond whole hundreds of francs is not counted.
+// Para. 5: what goes beyond whole hundreds of francs is not counted.
 const bernFree = 5_300
+
+// bernTaxable is what Bern taxes of one year's benefits. For spouses the limit holds "für jeden Ehepartner einzeln,
+// auf seine Kapitalleistung bezogen" (Steuerverwaltung, TaxInfo "Berufliche Vorsorge", read 10 December 2026): what
+// one of them draws below it stays out of the sum. Neither the act nor TaxInfo says whether one person's several
+// small benefits each stay free; here a person's benefits of the year count together, as para. 4 adds them up.
+func bernTaxable(byPerson []int64) int64 {
+	var sum int64
+	for _, amount := range byPerson {
+		if amount >= bernFree {
+			sum += amount
+		}
+	}
+	return sum
+}
 
 // bernRates is the multipliers of Bern's municipalities and parishes: Steuerverwaltung des Kantons Bern,
 // "Steueranlagen der Gemeinden von 1983 bis 2026" (gemeindeanlagen_de_fr.xlsx).

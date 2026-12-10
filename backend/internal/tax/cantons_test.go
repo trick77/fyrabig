@@ -42,6 +42,40 @@ func TestBern(t *testing.T) {
 	}
 }
 
+// Bern's limit holds for each spouse: what one of them draws below it stays out of the couple's sum, for the canton
+// alone.
+func TestBernLeavesOutASpousesSmallBenefit(t *testing.T) {
+	couple := Household{Canton: "BE", Couple: true, Joint: true}
+	large := Asset{ID: 1, Owner: Me, Kind: Fund, Amount: 100_000, Year: 2026}
+	res := Compare(Inputs{Assets: []Asset{large, {ID: 2, Owner: Partner, Kind: Pillar3a, Amount: 5_299, Year: 2026}}}, couple)
+	alone, _, _ := bern(100_000, true, 2026, nil, nil)
+	sum := federal(105_299, true, 2026)
+	if res.Plan == nil || res.Plan.Amount != 105_299 || res.Plan.Canton != francs(alone) || res.Plan.Federal != francs(sum) {
+		t.Errorf("small benefit of the partner: %+v, want canton %d on 100 000, federal %d on all", res.Plan, francs(alone), francs(sum))
+	}
+	// At the limit it counts, and so do two small ones of the same person together.
+	both, _, _ := bern(105_300, true, 2026, nil, nil)
+	for name, assets := range map[string][]Asset{
+		"at the limit": {large, {ID: 2, Owner: Partner, Kind: Pillar3a, Amount: 5_300, Year: 2026}},
+		"two of one person": {
+			large, {ID: 2, Owner: Partner, Kind: Pillar3a, Amount: 2_650, Year: 2026},
+			{ID: 3, Owner: Partner, Kind: Vested, Amount: 2_650, Year: 2026},
+		},
+	} {
+		if res := Compare(Inputs{Assets: assets}, couple); res.Plan == nil || res.Plan.Canton != francs(both) {
+			t.Errorf("%s: %+v, want canton %d", name, res.Plan, francs(both))
+		}
+	}
+	// Drawn in one year, the partner's two small ones of different years come together and count.
+	res = Compare(Inputs{Assets: []Asset{
+		large, {ID: 2, Owner: Partner, Kind: Pillar3a, Amount: 2_650, Year: 2027},
+		{ID: 3, Owner: Partner, Kind: Vested, Amount: 2_650, Year: 2028},
+	}}, couple)
+	if res.Plan == nil || res.Together == nil || res.Plan.Canton != francs(alone) || res.Together.Canton != francs(both) {
+		t.Errorf("spread: plan %+v, together %+v", res.Plan, res.Together)
+	}
+}
+
 // The tax office's own figures for canton and city of Bern, tax year 2022 (Steuerverwaltung des Kantons Bern,
 // "Belastungsvergleich Kapitalleistung aus Vorsorge", 13 November 2023): that year's slices of Art. 44 (StG as it
 // stood on 1 March 2021), canton 3.025, city 1.54. The rates are today's, so the way the article is read is the

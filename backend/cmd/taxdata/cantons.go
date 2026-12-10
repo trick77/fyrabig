@@ -16,7 +16,7 @@ import (
 
 // line is one municipality's multipliers in hundredths of a percent of the canton's simple tax: its own, and each
 // church's by confession. Varies marks one whose parts levy differently: the figures are those of the first part
-// the list names.
+// the list names, in Vaud the one figure it gives for the commune (see vaudFractions).
 type line struct {
 	Number                             int
 	Municipality                       int64
@@ -24,8 +24,8 @@ type line struct {
 	Varies                             bool
 }
 
-// converter reads one canton's list as downloaded. places is the canton's municipalities by name (see place), for
-// the lists that have no BFS numbers.
+// converter reads one canton's list as downloaded, for one tax year. places is the canton's municipalities by name
+// (see place): the lists without BFS numbers are matched against it, and every list has to name each of them.
 type converter func(download []byte, year int, places map[string]int) ([]line, error)
 
 // The lists, each from the canton's own office:
@@ -118,6 +118,18 @@ func placesOf(directory []byte, canton string) (map[string]int, error) {
 	return places, nil
 }
 
+// of checks that a list which holds one year alone is the one asked for: heading finds the year in its title.
+func of(download []byte, heading *regexp.Regexp, year int) error {
+	m := heading.FindSubmatch(download)
+	if m == nil {
+		return errors.New("no heading that names the year")
+	}
+	if string(m[1]) != strconv.Itoa(year) {
+		return fmt.Errorf("the list is of %s, not of %d", m[1], year)
+	}
+	return nil
+}
+
 // complete checks that the list named every municipality of the canton, once.
 func complete(lines []line, places map[string]int) error {
 	seen := map[int]bool{}
@@ -153,7 +165,7 @@ func hundredths(v string, factor float64) (int64, error) {
 // Zurich reads the time series of Zurich's multipliers, in percent. It gives each church's multiplier together
 // with the municipality's; here it stands alone. Up to three values per column are a municipality whose parts
 // (school or parish) levy differently.
-func Zurich(download []byte, year int, _ map[string]int) ([]line, error) {
+func Zurich(download []byte, year int, places map[string]int) ([]line, error) {
 	rows, err := table(bytes.NewReader(download))
 	if err != nil {
 		return nil, err
@@ -198,12 +210,12 @@ func Zurich(download []byte, year int, _ map[string]int) ([]line, error) {
 	if len(lines) == 0 {
 		return nil, fmt.Errorf("no row for %d", year)
 	}
-	return lines, nil
+	return lines, complete(lines, places)
 }
 
 // Bern reads the sheet "Daten Gde": one row per year and municipality, or per part of one where parishes cut
 // across it, with the multipliers as multiples of the simple tax (1.54, 0.184).
-func Bern(download []byte, year int, _ map[string]int) ([]line, error) {
+func Bern(download []byte, year int, places map[string]int) ([]line, error) {
 	rows, err := sheet(download, "Daten Gde")
 	if err != nil {
 		return nil, err
@@ -254,12 +266,12 @@ func Bern(download []byte, year int, _ map[string]int) ([]line, error) {
 	for i, l := range lines {
 		out[i] = *l
 	}
-	return out, nil
+	return out, complete(out, places)
 }
 
 // Vaud reads the sheet "Annuaire-site": one row per commune with its OFS number and a column per year, in percent
 // of the canton's base tax. There is no church tax.
-func Vaud(download []byte, year int, _ map[string]int) ([]line, error) {
+func Vaud(download []byte, year int, places map[string]int) ([]line, error) {
 	rows, err := sheet(download, "Annuaire-site")
 	if err != nil {
 		return nil, err
@@ -294,12 +306,12 @@ func Vaud(download []byte, year int, _ map[string]int) ([]line, error) {
 	if len(lines) == 0 {
 		return nil, errors.New("no commune in it")
 	}
-	return lines, nil
+	return lines, complete(lines, places)
 }
 
 // vaudFractions is the communes of the Vallée de Joux, L'Abbaye and Le Chenit: their fractions (Les Bioux, Le
-// Brassus, Le Sentier, L'Orient) levy a tax of their own on top, and the list gives the commune's average. Direction
-// des finances communales, "Arrêtés d'imposition".
+// Brassus, Le Sentier, L'Orient) levy a tax of their own, each listed apart in the decrees, where the list gives one figure
+// for the commune. Direction des finances communales, "Arrêtés d'imposition".
 var vaudFractions = map[int]bool{5871: true, 5872: true}
 
 // Geneva reads the sheet "Taux centimes add": one row per commune by name, in capitals, and a column per year, in
@@ -337,9 +349,15 @@ func Geneva(download []byte, year int, places map[string]int) ([]line, error) {
 // further parishes parts of it belong to.
 var aargauLine = regexp.MustCompile(`^(\S.*?) {2,}(\d+) +(\d+) +(\d+) +(\d+)((?: +\d+)*) *$`)
 
+// aargauYear is the list's title: "… für das Jahr 2026 (Steuerfuss Kanton 103 %)".
+var aargauYear = regexp.MustCompile(`für\s+das\s+Jahr\s+(\d{4})`)
+
 // Aargau reads the text of the list, in percent. A municipality with further parishes ("Kirche 1" to "Kirche 5")
 // varies.
-func Aargau(download []byte, _ int, places map[string]int) ([]line, error) {
+func Aargau(download []byte, year int, places map[string]int) ([]line, error) {
+	if err := of(download, aargauYear, year); err != nil {
+		return nil, err
+	}
 	var lines []line
 	for text := range strings.SplitSeq(string(download), "\n") {
 		m := aargauLine.FindStringSubmatch(strings.TrimRight(text, "\r"))
@@ -370,11 +388,16 @@ var (
 	stGallenLine = regexp.MustCompile(`^( *)(\S.*?) {2,}(?:[\d.]+|--) +(\d+) +(\d+|--) +(\d+|--) +(?:\d+|--) +(?:\d+|--) *$`)
 	// The Christ Catholic parish levies the same in the whole canton, said in the list's remarks.
 	stGallenChristCatholic = regexp.MustCompile(`christkatholischen\s+Kirchgemeinde\s+beträgt\s+im\s+ganzen\s+Kanton\s+(\d+)\s+Prozent`)
+	// The list's title: "Steuerfüsse der Gemeinden des Kantons St. Gallen im Jahr 2026".
+	stGallenYear = regexp.MustCompile(`Kantons\s+St\.\s*Gallen\s+im\s+Jahr\s+(\d{4})`)
 )
 
 // StGallen reads the text of the list, in percent. Parishes cut across municipalities: a municipality whose parts
 // are listed with other figures than its own varies, and one given by its parts alone takes the first part's.
-func StGallen(download []byte, _ int, places map[string]int) ([]line, error) {
+func StGallen(download []byte, year int, places map[string]int) ([]line, error) {
+	if err := of(download, stGallenYear, year); err != nil {
+		return nil, err
+	}
 	everywhere := stGallenChristCatholic.FindSubmatch(download)
 	if everywhere == nil {
 		return nil, errors.New("no Christ Catholic multiplier in the remarks")
