@@ -72,7 +72,7 @@ export const fr = {
     },
     recover: {
       title: "Définir un nouveau mot de passe",
-      text: "Il te faut le code de récupération que tu as noté en créant le compte.",
+      text: "Il te faut ton code de récupération : le dernier que tu as noté.",
       go: "Définir le mot de passe",
       back: "Retour à la connexion",
     },
@@ -90,7 +90,7 @@ export const fr = {
       codeGo: "Créer un nouveau code",
       everywhere: "Se déconnecter partout",
       everywhereText:
-        "Te déconnecte sur tous les appareils, celui-ci aussi. « Se déconnecter » dans le menu ne vaut que pour ce navigateur.",
+        "Te déconnecte sur tous les appareils, celui-ci aussi. « Se déconnecter » au bas de la page ne vaut que pour ce navigateur.",
       everywhereGo: "Se déconnecter sur tous les appareils",
       remove: "Supprimer le compte",
       removeText:

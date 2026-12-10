@@ -416,6 +416,22 @@ describe("signed in", () => {
     expect(screen.queryByText(/Jan/)).toBeNull();
   });
 
+  it("leads to the sign-in when the sessions ended elsewhere already", async () => {
+    const server = fakeServer(COUPLE);
+    history.replaceState(null, "", "/account");
+    render(<App />);
+    await screen.findByRole("heading", { name: "Konto" });
+    server.signedIn = false;
+    click("Auf allen Geräten abmelden");
+    expect(
+      await screen.findByRole("heading", { name: "Anmelden" }),
+    ).toBeVisible();
+    // Signed out is what was asked for: no failure is reported.
+    expect(await alert()).toMatch(/Du bist nicht mehr angemeldet/);
+    expect(screen.queryByText(/Das hat nicht geklappt/)).toBeNull();
+    expect(server.everywhere).toBe(false);
+  });
+
   it("says so when signing out everywhere fails", async () => {
     const server = fakeServer(COUPLE);
     history.replaceState(null, "", "/account");
