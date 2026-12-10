@@ -88,6 +88,10 @@ func TestLoadKey(t *testing.T) {
 	if err != nil || info.Mode().Perm() != 0o600 {
 		t.Errorf("key file: %v err=%v, want 0600", info, err)
 	}
+	// Nothing left beside it of how it was written.
+	if files, err := os.ReadDir(dir); err != nil || len(files) != 1 {
+		t.Errorf("data directory: %v err=%v, want the key alone", files, err)
+	}
 	// The next start signs with the same key: the sessions outlive it.
 	again, err := LoadKey(dir)
 	if err != nil || !bytes.Equal(key, again) {
