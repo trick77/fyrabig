@@ -9,6 +9,8 @@ Self-hosted planning tool for the transition into retirement in Switzerland. One
 - Deterministic calculation; a model may explain, never compute. Variants side by side, no recommendation.
 - Married couples and registered partners are planned as one household (joint taxation, AHV cap for couples, survivor cover). Pension assets and their documents belong to one person; home, savings and the tax return to the household.
 - The municipality matters for the tax on a lump-sum withdrawal; it is asked in the tax step, not in the entry conversation: it needs the official directory of municipalities, a postcode does not name one.
+- Taxes on capital withdrawals: one canton is code (`backend/internal/tax/canton_xx.go`), not a row of a shared table: they differ in how they tax (own tariff, a fraction of the income tariff, the rate of a notional pension, a floor), not only in the figures. A canton not in yet shows the federal tax alone and says so. No official machine-readable source holds all cantonal tariffs: each is read from its tax act.
+- Tariffs and multipliers change every year: tariffs are tables by tax year, a later year is worked out with the last one known. `backend/internal/tax/data/*.csv` are written by `cmd/taxdata` from the official downloads named there, never by hand.
 - Public repo: invented example data only.
 
 ## Product

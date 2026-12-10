@@ -1,0 +1,402 @@
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import App from "../App";
+import type { Profile } from "../entry/questions";
+import { COUPLE, fakeServer } from "../test/server";
+import type { Taxes, TaxInputs, Variant, Year } from "./model";
+
+type Answer = Omit<Taxes, "revision">;
+
+// A couple in the canton of Zurich; the figures are invented, not worked out.
+const ZURICH: Profile = {
+  ...COUPLE,
+  answers: { ...COUPLE.answers, canton: "ZH" },
+};
+const PLACES = {
+  ZH: [
+    { number: 198, name: "Uster" },
+    { number: 261, name: "Zürich" },
+  ],
+};
+const year = (y: number, amount: number, federal: number): Year => ({
+  year: y,
+  amount,
+  federal,
+  canton: 2 * federal,
+  municipality: 3 * federal,
+  church: 100,
+  total: 6 * federal + 100,
+});
+const sum = (years: Year[]): Variant => ({
+  years,
+  amount: years.reduce((n, y) => n + y.amount, 0),
+  federal: years.reduce((n, y) => n + y.federal, 0),
+  canton: years.reduce((n, y) => n + y.canton, 0),
+  municipality: years.reduce((n, y) => n + y.municipality, 0),
+  church: years.reduce((n, y) => n + y.church, 0),
+  total: years.reduce((n, y) => n + y.total, 0),
+});
+const WORKED: Answer = {
+  plan: sum([year(2029, 100_000, 360), year(2030, 500_000, 10_000)]),
+  together: sum([year(2029, 600_000, 12_500)]),
+  cantonal: true,
+  municipal: true,
+  editions: { federal: 2027, canton: 2026, multipliers: 2026 },
+};
+const ENTERED: TaxInputs = {
+  municipality: 261,
+  confession: "reformed",
+  partnerConfession: "none",
+  assets: [
+    { owner: "me", kind: "pk", amount: 400_000, year: 2030 },
+    { owner: "me", kind: "3a", label: "Bank", amount: 100_000, year: 2029 },
+    { owner: "partner", kind: "3a", amount: 100_000, year: 2030 },
+  ],
+};
+
+async function open(profile: Profile = ZURICH, answer?: Answer) {
+  const server = fakeServer(profile);
+  server.municipalities = PLACES;
+  if (answer) server.taxes = answer;
+  history.replaceState(null, "", "/taxes");
+  render(<App />);
+  await screen.findByRole("heading", { name: "Was kostet der Kapitalbezug?" });
+  return server;
+}
+
+const stored = (server: { saved: Profile[] }) => server.saved.at(-1)?.tax;
+const group = (name: string) => within(screen.getByRole("group", { name }));
+const way = (title: string) =>
+  within(screen.getByRole("heading", { name: title }).closest(".way")!);
+
+describe("taxes", () => {
+  it("is reached from the menu", async () => {
+    fakeServer(ZURICH);
+    history.replaceState(null, "", "/");
+    render(<App />);
+    const menu = await screen.findByRole("navigation", { name: "Hauptmenü" });
+    fireEvent.click(within(menu).getByRole("button", { name: "Steuern" }));
+    await screen.findByRole("heading", {
+      name: "Was kostet der Kapitalbezug?",
+    });
+    expect(location.pathname).toBe("/taxes");
+    expect(
+      within(menu).getByRole("button", { name: "Steuern" }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(
+      await screen.findByText(/Sobald ein Guthaben einen Betrag/),
+    ).toBeVisible();
+  });
+
+  it("stores the municipality and each person's confession", async () => {
+    const server = await open();
+    expect(screen.getByText(/Du wohnst im Kanton Zürich/)).toBeVisible();
+    const place = screen.getByLabelText("Wohngemeinde");
+    await within(place).findByRole("option", { name: "Uster" });
+    fireEvent.change(place, { target: { value: "261" } });
+    await waitFor(() => expect(stored(server)?.municipality).toBe(261));
+    fireEvent.change(screen.getByLabelText("Konfession von Jan"), {
+      target: { value: "catholic" },
+    });
+    fireEvent.change(screen.getByLabelText("Konfession von Maria"), {
+      target: { value: "none" },
+    });
+    await waitFor(() =>
+      expect(stored(server)).toEqual({
+        municipality: 261,
+        confession: "catholic",
+        partnerConfession: "none",
+        assets: [],
+      }),
+    );
+    // Back to nothing chosen.
+    fireEvent.change(place, { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText("Konfession von Jan"), {
+      target: { value: "" },
+    });
+    await waitFor(() =>
+      expect(stored(server)).toEqual({ partnerConfession: "none", assets: [] }),
+    );
+  });
+
+  it("enters, changes and removes a pot", async () => {
+    const server = await open();
+    const jan = within(screen.getByRole("group", { name: "Jan" }));
+    fireEvent.click(jan.getByRole("button", { name: "Guthaben hinzufügen" }));
+    // The first one is the pension fund, as most have one.
+    await screen.findByRole("group", { name: "Guthaben 1" });
+    expect(stored(server)?.assets).toEqual([
+      { owner: "me", kind: "pk", amount: 0, year: 0 },
+    ]);
+    const pot = () => group("Guthaben 1");
+    fireEvent.change(pot().getByLabelText("Art"), { target: { value: "fz" } });
+    const label = pot().getByLabelText("Bezeichnung (freiwillig)");
+    fireEvent.change(label, { target: { value: " Stiftung " } });
+    fireEvent.keyDown(label, { key: "Enter" });
+    const amount = pot().getByLabelText("Betrag, in Franken");
+    fireEvent.change(amount, { target: { value: "120'000" } });
+    fireEvent.blur(amount);
+    const when = pot().getByLabelText("Jahr der Auszahlung");
+    fireEvent.change(when, { target: { value: "1999" } });
+    fireEvent.blur(when);
+    expect(await pot().findByRole("alert")).toHaveTextContent(
+      "Bitte ein Jahr zwischen 2000 und 2100 angeben.",
+    );
+    fireEvent.change(when, { target: { value: "2031" } });
+    fireEvent.blur(when);
+    await waitFor(() =>
+      expect(stored(server)?.assets).toEqual([
+        {
+          owner: "me",
+          kind: "fz",
+          label: "Stiftung",
+          amount: 120_000,
+          year: 2031,
+        },
+      ]),
+    );
+    // Left unchanged, nothing is stored again; emptied, the name goes.
+    const saves = server.saved.length;
+    fireEvent.blur(pot().getByLabelText("Bezeichnung (freiwillig)"));
+    expect(server.saved).toHaveLength(saves);
+    fireEvent.change(pot().getByLabelText("Bezeichnung (freiwillig)"), {
+      target: { value: "" },
+    });
+    fireEvent.blur(pot().getByLabelText("Bezeichnung (freiwillig)"));
+    await waitFor(() =>
+      expect(stored(server)?.assets[0]).not.toHaveProperty("label"),
+    );
+
+    // A second one, hers, then his is removed: hers stays.
+    const maria = within(screen.getByRole("group", { name: "Maria" }));
+    fireEvent.click(maria.getByRole("button", { name: "Guthaben hinzufügen" }));
+    await waitFor(() => expect(stored(server)?.assets).toHaveLength(2));
+    fireEvent.click(
+      within(screen.getByRole("group", { name: "Jan" })).getByRole("button", {
+        name: "Entfernen",
+      }),
+    );
+    await waitFor(() =>
+      expect(stored(server)?.assets).toEqual([
+        { owner: "partner", kind: "pk", amount: 0, year: 0 },
+      ]),
+    );
+  });
+
+  it("offers the capital of pension or capital, once", async () => {
+    const server = fakeServer({ ...ZURICH, tax: { assets: [] } });
+    const variant = (capital: number) => ({
+      share: 50,
+      pension: 0,
+      capital,
+      lasts: 0,
+      forever: false,
+    });
+    server.comparison = {
+      me: { rate: 600, variants: [variant(0), variant(250_000), variant(0)] },
+    };
+    history.replaceState(null, "", "/taxes");
+    render(<App />);
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Kapital aus «Rente oder Kapital» übernehmen: CHF 250'000",
+      }),
+    );
+    await waitFor(() =>
+      expect(stored(server)?.assets).toEqual([
+        { owner: "me", kind: "pk", amount: 250_000, year: 0 },
+      ]),
+    );
+    // With a pension fund pot there, the next one is a pillar 3a, and the
+    // offer is gone.
+    expect(screen.queryByRole("button", { name: /übernehmen/ })).toBeNull();
+    const jan = within(screen.getByRole("group", { name: "Jan" }));
+    fireEvent.click(jan.getByRole("button", { name: "Guthaben hinzufügen" }));
+    await waitFor(() => expect(stored(server)?.assets[1]?.kind).toBe("3a"));
+  });
+
+  it("shows the plan next to everything in one year", async () => {
+    await open({ ...ZURICH, tax: ENTERED }, WORKED);
+    const plan = way("Dein Plan");
+    const first = within(await plan.findByRole("region", { name: "2029" }));
+    expect(first.getByText("CHF 100'000")).toBeVisible();
+    expect(first.getByText("CHF 360")).toBeVisible();
+    expect(first.getByText("CHF 720")).toBeVisible();
+    expect(first.getByText("CHF 1'080")).toBeVisible();
+    expect(first.getByText("CHF 100")).toBeVisible();
+    expect(first.getByText("CHF 2'260")).toBeVisible();
+    expect(plan.getByRole("region", { name: "2030" })).toBeVisible();
+    const all = within(
+      plan.getByRole("region", { name: "Alle Jahre zusammen" }),
+    );
+    expect(all.getByText("CHF 600'000")).toBeVisible();
+    expect(all.getByText("CHF 62'360")).toBeVisible();
+    // One year needs no sum of its own.
+    const together = way("Alles im selben Jahr");
+    expect(together.getByText("CHF 75'100")).toBeVisible();
+    expect(
+      together.queryByRole("region", { name: "Alle Jahre zusammen" }),
+    ).toBeNull();
+    expect(
+      screen.getByText(
+        "Dein Plan kostet CHF 12'740 weniger Steuern als der Bezug von allem im selben Jahr.",
+      ),
+    ).toBeVisible();
+    // The stored entries are on the page, each pot under its owner.
+    expect(screen.getByLabelText("Wohngemeinde")).toHaveValue("261");
+    expect(group("Maria").getByLabelText("Betrag, in Franken")).toHaveValue(
+      "100'000",
+    );
+    expect(group("Jan").getAllByLabelText("Art")).toHaveLength(2);
+    expect(
+      screen.getByText(/bei Ehepaaren und eingetragenen Partnern/),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        /Quellen: DBG Art. 36 und 38, Tarif 2027. Steuergesetz des Kantons Zürich §§ 35 und 37, Tarif 2026. Steuerfüsse 2026: Statistisches Amt des Kantons Zürich. Gemeinden: Amtliches Gemeindeverzeichnis des Bundesamts für Statistik, Stand 1. Januar 2026./,
+      ),
+    ).toBeVisible();
+  });
+
+  it("says which way the difference goes, or that there is none", async () => {
+    const one = sum([year(2030, 600_000, 12_500)]);
+    const server = await open(
+      { ...ZURICH, tax: ENTERED },
+      {
+        ...WORKED,
+        plan: one,
+        together: one,
+        varies: true,
+      },
+    );
+    expect(
+      await screen.findByText(
+        "Dein Plan zieht alles im selben Jahr: Es gibt keinen Unterschied.",
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(/je nach Ortsteil verschiedene Steuerfüsse/),
+    ).toBeVisible();
+    // Tariffs differ by year: a plan may cost more.
+    server.taxes = { ...WORKED, plan: WORKED.together, together: WORKED.plan };
+    fireEvent.change(screen.getByLabelText("Konfession von Jan"), {
+      target: { value: "none" },
+    });
+    expect(
+      await screen.findByText(
+        "Dein Plan kostet CHF 12'740 mehr Steuern als der Bezug von allem im selben Jahr.",
+      ),
+    ).toBeVisible();
+  });
+
+  it("says what is not in the sums yet", async () => {
+    const federal: Answer = {
+      plan: sum([
+        {
+          ...year(2030, 500_000, 10_000),
+          canton: 0,
+          municipality: 0,
+          church: 0,
+          total: 10_000,
+        },
+      ]),
+      cantonal: false,
+      municipal: false,
+      editions: { federal: 2027 },
+    };
+    federal.together = federal.plan;
+    // Bern's tariff is not in.
+    const server = await open({ ...COUPLE, tax: ENTERED }, federal);
+    expect(
+      await screen.findByText(
+        /Für den Kanton Bern ist der Tarif noch nicht hinterlegt/,
+      ),
+    ).toBeVisible();
+    const plan = way("Dein Plan");
+    expect(plan.getAllByText("noch offen")).toHaveLength(3);
+    expect(
+      screen.getByText(/Quellen: DBG Art. 36 und 38, Tarif 2027. Gemeinden/),
+    ).toBeVisible();
+    expect(screen.queryByText(/Steuergesetz des Kantons/)).toBeNull();
+    // Zurich without a municipality: the canton's tax is in, the rest open.
+    server.taxes = {
+      ...federal,
+      cantonal: true,
+      editions: { federal: 2027, canton: 2026 },
+    };
+    fireEvent.change(screen.getByLabelText("Konfession von Jan"), {
+      target: { value: "none" },
+    });
+    expect(await screen.findByText(/Ohne Wohngemeinde fehlen/)).toBeVisible();
+    await waitFor(() =>
+      expect(way("Dein Plan").getAllByText("noch offen")).toHaveLength(2),
+    );
+    expect(screen.queryByText(/noch nicht hinterlegt/)).toBeNull();
+  });
+
+  it("plans one person without names, taxed alone", async () => {
+    const single = {
+      ...ZURICH,
+      answers: { ...ZURICH.answers, household: "single" },
+    };
+    const server = await open(single);
+    expect(screen.getByLabelText("Konfession")).toBeVisible();
+    expect(screen.queryByText(/Konfession von/)).toBeNull();
+    expect(screen.queryByRole("group", { name: "Jan" })).toBeNull();
+    expect(screen.queryByText(/bei Ehepaaren/)).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Guthaben hinzufügen" }),
+    );
+    await waitFor(() => expect(stored(server)?.assets).toHaveLength(1));
+  });
+
+  it("says so when the taxes cannot be worked out, and tries again", async () => {
+    const server = fakeServer({ ...ZURICH, tax: ENTERED });
+    server.taxes = WORKED;
+    server.failTaxes = true;
+    // No list of municipalities either: the stored one stays what it is.
+    server.municipalities = false;
+    history.replaceState(null, "", "/taxes");
+    render(<App />);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Die Steuern konnten nicht berechnet werden.",
+    );
+    expect(screen.getByLabelText("Wohngemeinde")).toHaveValue("261");
+    expect(screen.queryByText(/Quellen/)).toBeNull();
+    server.failTaxes = false;
+    fireEvent.click(
+      screen.getByRole("button", { name: "Noch einmal versuchen" }),
+    );
+    expect(
+      await screen.findByRole("heading", { name: "Dein Plan" }),
+    ).toBeVisible();
+    expect(screen.queryByText(/Gemeinden: Amtliches/)).toBeNull();
+  });
+
+  it("drops the partner's pots with the partner", async () => {
+    const server = await open({ ...ZURICH, tax: ENTERED });
+    fireEvent.click(
+      within(screen.getByRole("navigation", { name: "Hauptmenü" })).getByRole(
+        "button",
+        { name: "Dein Stand" },
+      ),
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: /Haushalt.*ändern/ }),
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Allein" }));
+    await waitFor(() =>
+      expect(stored(server)).toEqual({
+        municipality: 261,
+        confession: "reformed",
+        assets: ENTERED.assets.slice(0, 2),
+      }),
+    );
+  });
+});

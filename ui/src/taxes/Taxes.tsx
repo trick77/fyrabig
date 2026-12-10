@@ -1,0 +1,483 @@
+import { useEffect, useId, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { api } from "../api";
+import { Field } from "../common/Field";
+import { useResult } from "../common/useResult";
+import { type Profile, joint, paired } from "../entry/questions";
+import { locale } from "../i18n";
+import { MAX_AMOUNT, francs, parseWhole, whole } from "../pension/model";
+import {
+  type Asset,
+  type Confession,
+  type Directory,
+  type Kind,
+  type Owner,
+  type TaxInputs,
+  type Taxes as Result,
+  type Variant,
+  type Year,
+  CONFESSIONS,
+  KINDS,
+  MAX_LABEL,
+  NO_INPUTS,
+  YEAR,
+} from "./model";
+
+// A change to the entries as they are stored when its turn comes, not as
+// this render shows them: two fields left one after the other must not undo
+// each other.
+type Change = (inputs: TaxInputs) => TaxInputs;
+
+interface Props {
+  profile: Profile;
+  // False when it was not stored.
+  onChange: (change: Change) => Promise<boolean>;
+  // The server holds a newer profile than the one shown here. Must keep its
+  // identity between renders.
+  onNewer: () => void;
+}
+
+// The cantons with texts of their own: the source of their tariff.
+const SOURCED = ["ZH"];
+
+// Taxes is what drawing pension assets as capital costs in tax: where the
+// household lives, what it draws when, and its plan next to drawing
+// everything in one year.
+export function Taxes({ profile, onChange, onNewer }: Props) {
+  const { t, i18n } = useTranslation();
+  const loc = locale(i18n.language);
+  const a = profile.answers;
+  const inputs = profile.tax ?? NO_INPUTS;
+  const people: Owner[] = paired(a) ? ["me", "partner"] : ["me"];
+  const name = (who: Owner) => (who === "me" ? a.name : a.partnerName) ?? "";
+  const title = (who: Owner) => (people.length > 1 ? name(who) : "");
+  const canton = a.canton ?? "";
+
+  const { current, pending, failed, retry } = useResult(
+    api.taxes,
+    profile.revision,
+    onNewer,
+  );
+  const directory = useDirectory(canton);
+  // What pension or capital has as the part drawn as capital, to take over.
+  const funds = useResult(api.comparison, profile.revision, onNewer);
+
+  const setAsset = (index: number, change: Partial<Asset>) =>
+    onChange((s) => ({
+      ...s,
+      assets: s.assets.map((x, i) => (i === index ? { ...x, ...change } : x)),
+    }));
+  const add = (asset: Asset) =>
+    onChange((s) => ({ ...s, assets: [...s.assets, asset] }));
+  const remove = (index: number) =>
+    onChange((s) => ({ ...s, assets: s.assets.filter((_, i) => i !== index) }));
+
+  return (
+    <main className="overview pension taxes">
+      <p className="kicker">{t("taxes.kicker")}</p>
+      <h1>{t("taxes.title")}</h1>
+      <p className="intro">{t("taxes.intro")}</p>
+
+      <h2>{t("taxes.where")}</h2>
+      <p className="hint">
+        {t("taxes.whereHint", { canton: t(`opt.canton.${canton}`) })}
+      </p>
+      <div className="person">
+        <Choice
+          label={t("taxes.municipality")}
+          value={inputs.municipality ? String(inputs.municipality) : ""}
+          empty={t("taxes.choose")}
+          options={(directory?.municipalities ?? []).map((m) => ({
+            value: String(m.number),
+            text: m.name,
+          }))}
+          onChange={(v) =>
+            onChange((s) => ({ ...s, municipality: Number(v) || undefined }))
+          }
+        />
+      </div>
+      <div className="people">
+        {people.map((who) => {
+          const key = who === "me" ? "confession" : "partnerConfession";
+          return (
+            <div className="person" key={who}>
+              <Choice
+                label={
+                  title(who)
+                    ? t("taxes.confessionOf", { name: name(who) })
+                    : t("taxes.confession")
+                }
+                value={inputs[key] ?? ""}
+                empty={t("taxes.choose")}
+                options={CONFESSIONS.map((c) => ({
+                  value: c,
+                  text: t(`taxes.confessions.${c}`),
+                }))}
+                onChange={(v) =>
+                  onChange((s) => ({
+                    ...s,
+                    [key]: (v || undefined) as Confession | undefined,
+                  }))
+                }
+              />
+            </div>
+          );
+        })}
+      </div>
+
+      <h2>{t("taxes.assets")}</h2>
+      <p className="hint">{t("taxes.assetsHint")}</p>
+      <div className="people">
+        {people.map((who) => {
+          const own = inputs.assets
+            .map((asset, index) => ({ asset, index }))
+            .filter((x) => x.asset.owner === who);
+          const capital = funds.current?.[who]?.variants[1]?.capital ?? 0;
+          const hasFund = own.some((x) => x.asset.kind === "pk");
+          return (
+            <fieldset className="person" key={who}>
+              {title(who) && <legend>{title(who)}</legend>}
+              {own.map(({ asset, index }, n) => (
+                <AssetForm
+                  key={index}
+                  name={t("taxes.asset", { n: n + 1 })}
+                  asset={asset}
+                  onChange={(change) => setAsset(index, change)}
+                  onRemove={() => remove(index)}
+                />
+              ))}
+              <p className="more">
+                <button
+                  className="pick"
+                  onClick={() =>
+                    void add({
+                      owner: who,
+                      kind: hasFund ? "3a" : "pk",
+                      amount: 0,
+                      year: 0,
+                    })
+                  }
+                >
+                  {t("taxes.add")}
+                </button>
+                {capital > 0 && !hasFund && (
+                  <button
+                    className="pick"
+                    onClick={() =>
+                      void add({
+                        owner: who,
+                        kind: "pk",
+                        amount: capital,
+                        year: 0,
+                      })
+                    }
+                  >
+                    {t("taxes.takeOver", { amount: francs(loc, capital) })}
+                  </button>
+                )}
+              </p>
+            </fieldset>
+          );
+        })}
+      </div>
+
+      <h2>{t("taxes.compare")}</h2>
+      {failed && (
+        <div className="hint" role="alert">
+          {t("taxes.failed")}{" "}
+          <button onClick={retry}>{t("status.retry")}</button>
+        </div>
+      )}
+      {!failed && current && !current.plan && (
+        <p className="hint">{t("taxes.empty")}</p>
+      )}
+      {current && !current.cantonal && (
+        <p className="hint" role="note">
+          {t("taxes.noCanton", { canton: t(`opt.canton.${canton}`) })}
+        </p>
+      )}
+      {current?.cantonal && !current.municipal && (
+        <p className="hint" role="note">
+          {t("taxes.noMunicipality")}
+        </p>
+      )}
+      <div className={pending ? "pending" : ""} aria-busy={pending}>
+        {current?.plan && current.together && (
+          <>
+            <section className="ways" aria-label={t("taxes.compare")}>
+              <div className="cols two">
+                <Way
+                  title={t("taxes.plan")}
+                  variant={current.plan}
+                  result={current}
+                />
+                <Way
+                  title={t("taxes.together")}
+                  variant={current.together}
+                  result={current}
+                />
+              </div>
+            </section>
+            <p className="diff">{difference(current)}</p>
+          </>
+        )}
+      </div>
+
+      <h2>{t("taxes.notes")}</h2>
+      <ul className="notes">
+        <li>{t(joint(a) ? "taxes.noteYearJoint" : "taxes.noteYear")}</li>
+        <li>{t("taxes.noteToday")}</li>
+        {current?.varies && <li>{t("taxes.noteVaries")}</li>}
+        <li>{t("taxes.noteEstimate")}</li>
+      </ul>
+      {current && (
+        <p className="hint">
+          {t("taxes.source", { year: current.editions.federal })}
+          {current.cantonal && SOURCED.includes(canton) && (
+            <>
+              {" "}
+              {t(`taxes.sourceCanton.${canton}`, {
+                year: current.editions.canton,
+              })}
+            </>
+          )}
+          {current.municipal && SOURCED.includes(canton) && (
+            <>
+              {" "}
+              {t(`taxes.sourceMultipliers.${canton}`, {
+                year: current.editions.multipliers,
+              })}
+            </>
+          )}
+          {directory && (
+            <>
+              {" "}
+              {t("taxes.sourceDirectory", {
+                date: new Intl.DateTimeFormat(loc, {
+                  dateStyle: "long",
+                  timeZone: "UTC",
+                }).format(new Date(directory.asOf)),
+              })}
+            </>
+          )}
+        </p>
+      )}
+    </main>
+  );
+
+  function difference(r: Result): string {
+    const saved = (r.together?.total ?? 0) - (r.plan?.total ?? 0);
+    if (saved === 0) return t("taxes.same");
+    return t(saved > 0 ? "taxes.less" : "taxes.more", {
+      amount: francs(loc, Math.abs(saved)),
+    });
+  }
+}
+
+// useDirectory loads the municipalities of the canton; null until they are
+// here, and when they cannot be had: the page then offers none to choose.
+function useDirectory(canton: string): Directory | null {
+  const [loaded, setLoaded] = useState<{ canton: string; d: Directory } | null>(
+    null,
+  );
+  useEffect(() => {
+    if (!canton) return;
+    let gone = false;
+    api
+      .municipalities(canton)
+      .then((d) => {
+        if (!gone) setLoaded({ canton, d });
+      })
+      .catch(() => {
+        // Without the list nothing is chosen; the rest of the page stands.
+      });
+    return () => {
+      gone = true;
+    };
+  }, [canton]);
+  return loaded?.canton === canton ? loaded.d : null;
+}
+
+interface ChoiceProps {
+  label: string;
+  value: string;
+  // The option that stands for nothing chosen.
+  empty?: string;
+  options: { value: string; text: string }[];
+  onChange: (value: string) => void;
+}
+
+// Choice is one of a list, stored as it is chosen.
+function Choice({ label, value, empty, options, onChange }: ChoiceProps) {
+  const id = useId();
+  // A stored value the list does not hold (it is still loading) stays what
+  // it is rather than reading as nothing chosen.
+  const known = !value || options.some((o) => o.value === value);
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <span className="in">
+        <select
+          id={id}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        >
+          {empty !== undefined && <option value="">{empty}</option>}
+          {!known && <option value={value}>…</option>}
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.text}
+            </option>
+          ))}
+        </select>
+      </span>
+    </div>
+  );
+}
+
+interface TextProps {
+  label: string;
+  shown: string;
+  onCommit: (text: string) => void;
+}
+
+// Text is a short free text, stored when the field is left or Enter is
+// pressed.
+function Text({ label, shown, onCommit }: TextProps) {
+  const id = useId();
+  const [text, setText] = useState(shown);
+  const [seen, setSeen] = useState(shown);
+  if (shown !== seen) {
+    setSeen(shown);
+    setText(shown);
+  }
+  const commit = () => {
+    const next = text.trim();
+    if (next !== shown) onCommit(next);
+    else setText(shown);
+  };
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <span className="in">
+        <input
+          id={id}
+          type="text"
+          autoComplete="off"
+          maxLength={MAX_LABEL}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.nativeEvent.isComposing) commit();
+          }}
+        />
+      </span>
+    </div>
+  );
+}
+
+interface AssetProps {
+  // What the group of fields is called: several of them stand on the page.
+  name: string;
+  asset: Asset;
+  onChange: (change: Partial<Asset>) => Promise<boolean>;
+  onRemove: () => void;
+}
+
+function AssetForm({ name, asset, onChange, onRemove }: AssetProps) {
+  const { t, i18n } = useTranslation();
+  const loc = locale(i18n.language);
+  return (
+    <div className="asset" role="group" aria-label={name}>
+      <Choice
+        label={t("taxes.kind")}
+        value={asset.kind}
+        options={KINDS.map((k) => ({
+          value: k,
+          text: t(`taxes.kinds.${k}`),
+        }))}
+        onChange={(kind) => void onChange({ kind: kind as Kind })}
+      />
+      <Text
+        label={t("taxes.label")}
+        shown={asset.label ?? ""}
+        onCommit={(label) => void onChange({ label: label || undefined })}
+      />
+      <Field
+        label={t("taxes.amount")}
+        shown={whole(loc, asset.amount)}
+        parse={(s) => parseWhole(s, MAX_AMOUNT)}
+        invalid={t("pension.invalid.amount")}
+        onCommit={(amount) => onChange({ amount })}
+      />
+      <Field
+        label={t("taxes.year")}
+        shown={asset.year ? String(asset.year) : ""}
+        parse={(s) => (s.trim() ? parseWhole(s, YEAR.max, YEAR.min) : 0)}
+        invalid={t("taxes.invalidYear", YEAR)}
+        onCommit={(year) => onChange({ year })}
+      />
+      <button className="pick" onClick={onRemove}>
+        {t("taxes.remove")}
+      </button>
+    </div>
+  );
+}
+
+interface WayProps {
+  title: string;
+  variant: Variant;
+  result: Result;
+}
+
+function Way({ title, variant, result }: WayProps) {
+  const { t } = useTranslation();
+  return (
+    <div className="way">
+      <h4>{title}</h4>
+      {variant.years.map((y) => (
+        <Lines key={y.year} title={String(y.year)} of={y} result={result} />
+      ))}
+      {variant.years.length > 1 && (
+        <Lines title={t("taxes.sum")} of={variant} result={result} sum />
+      )}
+    </div>
+  );
+}
+
+interface LinesProps {
+  title: string;
+  of: Year | Variant;
+  result: Result;
+  sum?: boolean;
+}
+
+// Lines is one tax year, or the sum over them: what is drawn and who
+// levies how much on it.
+function Lines({ title, of, result, sum }: LinesProps) {
+  const { t, i18n } = useTranslation();
+  const loc = locale(i18n.language);
+  // A tax that is not in the sums is said to be open, not shown as nothing.
+  const local = (n: number) =>
+    result.municipal ? francs(loc, n) : t("taxes.open");
+  return (
+    <section className={sum ? "year sum" : "year"} aria-label={title}>
+      <h5>{title}</h5>
+      <dl>
+        <dt>{t("taxes.drawn")}</dt>
+        <dd>{francs(loc, of.amount)}</dd>
+        <dt>{t("taxes.federal")}</dt>
+        <dd>{francs(loc, of.federal)}</dd>
+        <dt>{t("taxes.canton")}</dt>
+        <dd>{result.cantonal ? francs(loc, of.canton) : t("taxes.open")}</dd>
+        <dt>{t("taxes.municipal")}</dt>
+        <dd>{local(of.municipality)}</dd>
+        <dt>{t("taxes.church")}</dt>
+        <dd>{local(of.church)}</dd>
+        <dt className="total">{t("taxes.total")}</dt>
+        <dd className="total">{francs(loc, of.total)}</dd>
+      </dl>
+    </section>
+  );
+}
