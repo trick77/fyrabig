@@ -159,26 +159,50 @@ func TestSetPassword(t *testing.T) {
 	ctx := t.Context()
 	id := account(t, st, "jan@example.com")
 	// A changed password keeps the recovery hash and ends the sessions.
-	epoch, ok, err := st.SetPassword(ctx, id, 0, "p2", "")
+	epoch, ok, err := st.SetPassword(ctx, id, 0, "p2")
 	if err != nil || !ok || epoch != 1 {
 		t.Fatalf("change: epoch=%d ok=%v err=%v", epoch, ok, err)
 	}
 	if a, _, _ := st.Account(ctx, id); a.PasswordHash != "p2" || a.RecoveryHash != "r" || a.SessionEpoch != 1 {
 		t.Fatalf("after change: %+v", a)
 	}
-	// A recovery replaces both.
-	if epoch, ok, err = st.SetPassword(ctx, id, 1, "p3", "r3"); err != nil || !ok || epoch != 2 {
-		t.Fatalf("recover: epoch=%d ok=%v err=%v", epoch, ok, err)
-	}
-	if a, _, _ := st.Account(ctx, id); a.PasswordHash != "p3" || a.RecoveryHash != "r3" {
-		t.Fatalf("after recovery: %+v", a)
-	}
-	// One that started from before the last change does nothing: a recovery code is spent once.
-	if _, ok, err = st.SetPassword(ctx, id, 1, "p4", "r4"); err != nil || ok {
+	// One that started from before that change does nothing.
+	if _, ok, err = st.SetPassword(ctx, id, 0, "p3"); err != nil || ok {
 		t.Fatalf("stale: ok=%v err=%v, want refused", ok, err)
 	}
-	if a, _, _ := st.Account(ctx, id); a.PasswordHash != "p3" {
+	if a, _, _ := st.Account(ctx, id); a.PasswordHash != "p2" {
 		t.Fatalf("a stale change went through: %+v", a)
+	}
+}
+
+func TestRedeem(t *testing.T) {
+	st := open(t)
+	ctx := t.Context()
+	id := account(t, st, "jan@example.com")
+	// Sessions that ended meanwhile leave the code as good as it was.
+	if ok, err := st.EndSessions(ctx, id, 0); err != nil || !ok {
+		t.Fatalf("end sessions: ok=%v err=%v", ok, err)
+	}
+	epoch, ok, err := st.Redeem(ctx, id, "r", "p2", "r2")
+	if err != nil || !ok || epoch != 2 {
+		t.Fatalf("redeem: epoch=%d ok=%v err=%v", epoch, ok, err)
+	}
+	if a, _, _ := st.Account(ctx, id); a.PasswordHash != "p2" || a.RecoveryHash != "r2" {
+		t.Fatalf("after: %+v", a)
+	}
+	// A code is spent once.
+	if _, ok, err = st.Redeem(ctx, id, "r", "p3", "r3"); err != nil || ok {
+		t.Fatalf("spent: ok=%v err=%v, want refused", ok, err)
+	}
+	// And one replaced in between is as spent.
+	if ok, err := st.SetRecovery(ctx, id, 2, "r4"); err != nil || !ok {
+		t.Fatalf("set recovery: ok=%v err=%v", ok, err)
+	}
+	if _, ok, err = st.Redeem(ctx, id, "r2", "p3", "r3"); err != nil || ok {
+		t.Fatalf("replaced: ok=%v err=%v, want refused", ok, err)
+	}
+	if a, _, _ := st.Account(ctx, id); a.PasswordHash != "p2" || a.RecoveryHash != "r4" {
+		t.Fatalf("a spent code went through: %+v", a)
 	}
 }
 
@@ -287,8 +311,11 @@ func TestFailsOnClosedDatabase(t *testing.T) {
 	if _, _, err := st.CreateAccount(ctx, NewAccount{Email: "jan@example.com"}, at); err == nil {
 		t.Error("create: want an error from a closed database")
 	}
-	if _, _, err := st.SetPassword(ctx, 1, 0, "p", ""); err == nil {
+	if _, _, err := st.SetPassword(ctx, 1, 0, "p"); err == nil {
 		t.Error("set password: want an error from a closed database")
+	}
+	if _, _, err := st.Redeem(ctx, 1, "r", "p", "r2"); err == nil {
+		t.Error("redeem: want an error from a closed database")
 	}
 	if _, err := st.SetRecovery(ctx, 1, 0, "r"); err == nil {
 		t.Error("set recovery: want an error from a closed database")

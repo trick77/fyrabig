@@ -30,7 +30,8 @@ type Store interface {
 	CreateAccount(ctx context.Context, a store.NewAccount, now time.Time) (id int64, ok bool, err error)
 	Account(ctx context.Context, id int64) (store.AccountRow, bool, error)
 	AccountByEmail(ctx context.Context, email string) (store.AccountRow, bool, error)
-	SetPassword(ctx context.Context, id, from int64, passwordHash, recoveryHash string) (epoch int64, ok bool, err error)
+	SetPassword(ctx context.Context, id, from int64, passwordHash string) (epoch int64, ok bool, err error)
+	Redeem(ctx context.Context, id int64, spent, passwordHash, recoveryHash string) (epoch int64, ok bool, err error)
 	SetRecovery(ctx context.Context, id, from int64, recoveryHash string) (bool, error)
 	EndSessions(ctx context.Context, id, from int64) (bool, error)
 	DeleteAccount(ctx context.Context, id int64) error
@@ -412,13 +413,14 @@ func (a *API) recover(w http.ResponseWriter, r *http.Request) {
 		httpx.ServerError(w, r, err, "could not set the password")
 		return
 	}
-	epoch, ok, err := a.o.Store.SetPassword(r.Context(), acc.ID, acc.SessionEpoch, hash, codeHash)
+	// For the hash the code was checked against: one spent or replaced since then resets nothing.
+	epoch, ok, err := a.o.Store.Redeem(r.Context(), acc.ID, acc.RecoveryHash, hash, codeHash)
 	if err != nil {
 		httpx.ServerError(w, r, err, "could not set the password")
 		return
 	}
 	if !ok {
-		// The same code, sent twice at once: the first one spent it.
+		// Sent twice at once, or a new code was asked for in the same moment.
 		httpx.WriteError(w, http.StatusUnauthorized, "bad credentials")
 		return
 	}
@@ -466,7 +468,7 @@ func (a *API) password(w http.ResponseWriter, r *http.Request) {
 		httpx.ServerError(w, r, err, "could not set the password")
 		return
 	}
-	epoch, ok, err := a.o.Store.SetPassword(r.Context(), acc.ID, acc.SessionEpoch, hash, "")
+	epoch, ok, err := a.o.Store.SetPassword(r.Context(), acc.ID, acc.SessionEpoch, hash)
 	if err != nil {
 		httpx.ServerError(w, r, err, "could not set the password")
 		return
