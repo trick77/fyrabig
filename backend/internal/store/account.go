@@ -70,14 +70,26 @@ func (s *Store) AccountByEmail(ctx context.Context, email string) (AccountRow, b
 	return scanAccount(s.DB.QueryRowContext(ctx, `SELECT `+accountColumns+` FROM account WHERE email = ?`, email))
 }
 
-// SetPassword replaces the account's password hash and, when recoveryHash is not empty, its recovery hash too. Every
-// session issued so far ends with it; the new epoch is returned for the one that goes on. ok is false when the
-// account is at another epoch than from: a second change got in between.
-func (s *Store) SetPassword(ctx context.Context, id, from int64, passwordHash, recoveryHash string) (epoch int64, ok bool, err error) {
-	err = s.DB.QueryRowContext(ctx, `UPDATE account SET password_hash = ?,
-			recovery_hash = CASE WHEN ? = '' THEN recovery_hash ELSE ? END, session_epoch = session_epoch + 1
-		WHERE id = ? AND session_epoch = ? RETURNING session_epoch`,
-		passwordHash, recoveryHash, recoveryHash, id, from).Scan(&epoch)
+// SetPassword replaces the account's password hash; the recovery hash stands. Every session issued so far ends with
+// it; the new epoch is returned for the one that goes on. ok is false when the account is at another epoch than
+// from: a second change got in between.
+func (s *Store) SetPassword(ctx context.Context, id, from int64, passwordHash string) (epoch int64, ok bool, err error) {
+	return newEpoch(s.DB.QueryRowContext(ctx, `UPDATE account SET password_hash = ?, session_epoch = session_epoch + 1
+		WHERE id = ? AND session_epoch = ? RETURNING session_epoch`, passwordHash, id, from))
+}
+
+// Redeem spends the recovery code whose hash is spent: it replaces the password hash and the recovery hash, and ends
+// every session issued so far. ok is false when the account holds another recovery hash by now: the code was spent
+// or replaced in between. The epoch is no condition: sessions ending meanwhile leave the code as good as it was.
+func (s *Store) Redeem(ctx context.Context, id int64, spent, passwordHash, recoveryHash string) (epoch int64, ok bool, err error) {
+	return newEpoch(s.DB.QueryRowContext(ctx, `UPDATE account SET password_hash = ?, recovery_hash = ?,
+			session_epoch = session_epoch + 1
+		WHERE id = ? AND recovery_hash = ? RETURNING session_epoch`, passwordHash, recoveryHash, id, spent))
+}
+
+// newEpoch reads the epoch an update returns; ok is false when it matched no account.
+func newEpoch(row *sql.Row) (epoch int64, ok bool, err error) {
+	err = row.Scan(&epoch)
 	if errors.Is(err, sql.ErrNoRows) {
 		return 0, false, nil
 	}

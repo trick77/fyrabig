@@ -557,6 +557,85 @@ func TestANewCodeForThePassword(t *testing.T) {
 	}
 }
 
+// meanwhile is the store with something else happening to the account between a handler's check and its write.
+type meanwhile struct {
+	*store.Store
+	first func()
+}
+
+func (m meanwhile) Redeem(ctx context.Context, id int64, spent, passwordHash, recoveryHash string) (int64, bool, error) {
+	m.first()
+	return m.Store.Redeem(ctx, id, spent, passwordHash, recoveryHash)
+}
+
+func (m meanwhile) SetRecovery(ctx context.Context, id, from int64, recoveryHash string) (bool, error) {
+	m.first()
+	return m.Store.SetRecovery(ctx, id, from, recoveryHash)
+}
+
+func TestWhatHappensBetweenCheckAndWrite(t *testing.T) {
+	const reset = `{"email":"jan@example.com","code":%q,"password":"battery staple"}`
+	for name, c := range map[string]struct {
+		// What gets in between, on the account as it was read.
+		first        func(t *testing.T, st *store.Store, acc store.AccountRow)
+		path         string
+		status       int
+		passwordStay bool
+	}{
+		// The code was replaced because someone read it: it resets nothing any more.
+		"a reset with a code replaced meanwhile": {
+			func(t *testing.T, st *store.Store, acc store.AccountRow) {
+				if ok, err := st.SetRecovery(t.Context(), acc.ID, acc.SessionEpoch, "another"); err != nil || !ok {
+					t.Fatalf("set recovery: ok=%v err=%v", ok, err)
+				}
+			}, "/api/account/recover", http.StatusUnauthorized, true,
+		},
+		// Signing out everywhere spends no code.
+		"a reset while the sessions end": {
+			func(t *testing.T, st *store.Store, acc store.AccountRow) {
+				if ok, err := st.EndSessions(t.Context(), acc.ID, acc.SessionEpoch); err != nil || !ok {
+					t.Fatalf("end sessions: ok=%v err=%v", ok, err)
+				}
+			}, "/api/account/recover", http.StatusOK, false,
+		},
+		// The session that asks for a code ended: it gets none.
+		"a new code while the sessions end": {
+			func(t *testing.T, st *store.Store, acc store.AccountRow) {
+				if ok, err := st.EndSessions(t.Context(), acc.ID, acc.SessionEpoch); err != nil || !ok {
+					t.Fatalf("end sessions: ok=%v err=%v", ok, err)
+				}
+			}, "/api/account/code", http.StatusUnauthorized, true,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			var st *store.Store
+			g := newRig(t, func(o *Options) {
+				st = o.Store.(*store.Store)
+				o.Store = meanwhile{st, func() {
+					acc, _, _ := st.AccountByEmail(t.Context(), janMail)
+					c.first(t, st, acc)
+				}}
+			})
+			b, code := g.registered()
+			before, _, _ := st.AccountByEmail(t.Context(), janMail)
+			body := `{"password":"correct horse"}`
+			if c.path == "/api/account/recover" {
+				body = fmt.Sprintf(reset, code)
+			}
+			if w := b.do(http.MethodPost, c.path, body); w.Code != c.status {
+				t.Fatalf("status=%d body=%s, want %d", w.Code, w.Body, c.status)
+			}
+			after, _, _ := st.AccountByEmail(t.Context(), janMail)
+			if stayed := after.PasswordHash == before.PasswordHash; stayed != c.passwordStay {
+				t.Errorf("password stayed: %v, want %v", stayed, c.passwordStay)
+			}
+			if c.status != http.StatusOK && after.RecoveryHash == "" {
+				t.Errorf("recovery hash lost: %+v", after)
+			}
+		})
+	}
+}
+
 func TestSignOutEverywhere(t *testing.T) {
 	g := newRig(t, nil)
 	b, _ := g.registered()
@@ -647,7 +726,10 @@ func (f failing) AccountByEmail(context.Context, string) (store.AccountRow, bool
 	}
 	return store.AccountRow{}, false, errDisk
 }
-func (f failing) SetPassword(context.Context, int64, int64, string, string) (int64, bool, error) {
+func (f failing) SetPassword(context.Context, int64, int64, string) (int64, bool, error) {
+	return 0, false, errDisk
+}
+func (f failing) Redeem(context.Context, int64, string, string, string) (int64, bool, error) {
 	return 0, false, errDisk
 }
 func (f failing) SetRecovery(context.Context, int64, int64, string) (bool, error) {
