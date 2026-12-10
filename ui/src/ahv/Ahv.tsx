@@ -73,6 +73,7 @@ export function Ahv({ profile, onChange, onNewer }: Props) {
             title={title(who)}
             value={entered(who)}
             result={current?.[who]}
+            forecast={current}
             onChange={(p) => onChange({ [who]: p })}
           />
         ))}
@@ -133,10 +134,13 @@ interface PersonProps {
   title: string;
   value: AhvPerson;
   result?: PersonResult;
+  // For the highest pension of the year: more than that is no one person's.
+  forecast: Forecast | null;
   onChange: (p: Partial<AhvPerson>) => Promise<boolean>;
 }
 
-function PersonForm({ title, value, result, onChange }: PersonProps) {
+function PersonForm(props: PersonProps) {
+  const { title, value, result, forecast, onChange } = props;
   const { t, i18n } = useTranslation();
   const loc = locale(i18n.language);
   // A number of months within the span; an empty field is none.
@@ -154,6 +158,14 @@ function PersonForm({ title, value, result, onChange }: PersonProps) {
         })}
         onCommit={(pension) => onChange({ pension })}
       />
+      {forecast && value.pension > forecast.maximum && (
+        <p className="hint">
+          {t("ahv.aboveMaximum", {
+            max: francs(loc, forecast.maximum),
+            year: forecast.year,
+          })}
+        </p>
+      )}
       {result && (
         <p className="hint">
           {t("ahv.reference", {
@@ -265,8 +277,8 @@ function Sum({ forecast, names, couple }: SumProps) {
                 <th scope="col">{t("ahv.from")}</th>
                 {pair ? (
                   <>
-                    {names.map((n) => (
-                      <th key={n} scope="col">
+                    {names.map((n, i) => (
+                      <th key={i} scope="col">
                         {n}
                       </th>
                     ))}
