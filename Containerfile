@@ -22,8 +22,8 @@ COPY --from=backend /out/server /app/server
 USER 65532:65532
 # Mounted by compose.yaml: /data (BACKEND_DATA_DIR), the only place the server writes.
 ENV BACKEND_DATA_DIR=/data
-# The server's own default is loopback; inside a container that would be the container's, out of the port mapping's
-# reach. Which host interface it is published on is the mapping's choice (compose.yaml: loopback).
+# The server's own default is loopback; inside a container that would be the container's, out of a proxy's reach.
+# compose.yaml publishes no host port: Traefik reaches 8080 on the shared network.
 ENV BACKEND_ADDR=:8080
 EXPOSE 8080
 # Exec form: distroless has no shell.
