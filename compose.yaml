@@ -36,6 +36,9 @@ services:
       timeout: 5s
       retries: 3
       start_period: 15s
+      # Traefik leaves a container out until its first probe has passed: without this, every update would answer
+      # 404 for up to an interval. Needs Docker Engine 25 or later.
+      start_interval: 1s
     # ./data is what the server writes: app.db with the accounts and their profiles, and session.key, which signs
     # the session cookies. Back up both; without session.key everyone signs in again.
     volumes:

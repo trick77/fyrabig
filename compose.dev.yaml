@@ -7,7 +7,8 @@
 # Production is compose.yaml: the released image behind Traefik.
 #
 # Sign-in works here without TLS because the server is called as localhost: under that name alone the session
-# cookie is not Secure. Reach it under another name (the machine's LAN address) and no browser keeps the session.
+# cookie is not Secure. Only localhost and the loopback addresses are answered; any other name gets 421, and the
+# port is not published beyond the machine.
 services:
   # Pre-creates ./data with the ownership the container's uid needs (the "user:" of app below).
   init:
