@@ -501,6 +501,9 @@ export const en = {
     where: "Residence and confession",
     whereHint:
       "You live in the canton of {{canton}}. The municipality sets the tax multiplier, the confession the church tax.",
+    whereOnly: "Residence",
+    whereOnlyHint:
+      "You live in the canton of {{canton}}. The municipality sets the tax multiplier. There is no church tax in this canton.",
     municipality: "Municipality of residence",
     confession: "Confession",
     confessionOf: "Confession of {{name}}",
@@ -552,6 +555,8 @@ export const en = {
       "The tariff of the canton of {{canton}} is not in yet. Only the federal tax is worked out so far; canton, municipality and church come on top and are usually the larger part.",
     noMunicipality:
       "Without the municipality of residence, the municipality’s and the church’s taxes are missing from the sums.",
+    noCommune:
+      "Without the municipality of residence, the municipality’s tax is missing from the sums.",
     noConfession:
       "As long as a confession is missing, the church tax in the sums is not complete.",
     notes: "Good to know",
@@ -567,9 +572,19 @@ export const en = {
       "This is an estimate. The tax office’s assessment is what counts; whether savings can be taken in several parts is up to your pension institution.",
     source: "Sources: DBG Art. 36 and 38, tariff {{year}}.",
     sourceCanton: {
+      AG: "Tax Act of the canton of Aargau §§ 43 and 45, tariff {{year}}.",
+      BE: "Tax Act of the canton of Bern Art. 44, tariff {{year}}.",
+      GE: "Act on the taxation of natural persons of the canton of Geneva (LIPP) Art. 41 and 45, tariff {{year}}.",
+      SG: "Tax Act of the canton of St. Gallen Art. 52, as of {{year}}.",
+      VD: "Act on direct cantonal taxes of the canton of Vaud (LI) Art. 47 and 49, tariff {{year}}.",
       ZH: "Tax Act of the canton of Zurich §§ 35 and 37, tariff {{year}}.",
     },
     sourceMultipliers: {
+      AG: "Multipliers {{year}}: Cantonal Tax Office of Aargau.",
+      BE: "Multipliers {{year}}: Tax Administration of the canton of Bern.",
+      GE: "Communal surcharges {{year}}: canton of Geneva, Service des affaires communales.",
+      SG: "Multipliers {{year}}: Cantonal Tax Office of St. Gallen.",
+      VD: "Communal multipliers {{year}}: Statistique Vaud.",
       ZH: "Multipliers {{year}}: Statistical Office of the canton of Zurich.",
     },
     sourceDirectory:

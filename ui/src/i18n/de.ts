@@ -509,6 +509,9 @@ export const de = {
     where: "Wohnort und Konfession",
     whereHint:
       "Du wohnst im Kanton {{canton}}. Die Gemeinde bestimmt den Steuerfuss, die Konfession die Kirchensteuer.",
+    whereOnly: "Wohnort",
+    whereOnlyHint:
+      "Du wohnst im Kanton {{canton}}. Die Gemeinde bestimmt den Steuerfuss. Eine Kirchensteuer gibt es in diesem Kanton nicht.",
     municipality: "Wohngemeinde",
     confession: "Konfession",
     confessionOf: "Konfession von {{name}}",
@@ -560,6 +563,7 @@ export const de = {
       "Für den Kanton {{canton}} ist der Tarif noch nicht hinterlegt. Gerechnet ist erst die Bundessteuer; Kanton, Gemeinde und Kirche kommen dazu und sind meist der grössere Teil.",
     noMunicipality:
       "Ohne Wohngemeinde fehlen die Steuern von Gemeinde und Kirche in den Summen.",
+    noCommune: "Ohne Wohngemeinde fehlt die Gemeindesteuer in den Summen.",
     noConfession:
       "Solange eine Konfession fehlt, ist die Kirchensteuer in den Summen nicht vollständig.",
     notes: "Gut zu wissen",
@@ -575,9 +579,19 @@ export const de = {
       "Das ist eine Schätzung. Verbindlich rechnet das Steueramt; ob ein Bezug in mehreren Teilen möglich ist, regelt deine Vorsorgeeinrichtung.",
     source: "Quellen: DBG Art. 36 und 38, Tarif {{year}}.",
     sourceCanton: {
+      AG: "Steuergesetz des Kantons Aargau §§ 43 und 45, Tarif {{year}}.",
+      BE: "Steuergesetz des Kantons Bern Art. 44, Tarif {{year}}.",
+      GE: "Gesetz über die Besteuerung der natürlichen Personen des Kantons Genf (LIPP) Art. 41 und 45, Tarif {{year}}.",
+      SG: "Steuergesetz des Kantons St. Gallen Art. 52, Stand {{year}}.",
+      VD: "Gesetz über die direkten Kantonssteuern des Kantons Waadt (LI) Art. 47 und 49, Tarif {{year}}.",
       ZH: "Steuergesetz des Kantons Zürich §§ 35 und 37, Tarif {{year}}.",
     },
     sourceMultipliers: {
+      AG: "Steuerfüsse {{year}}: Kantonales Steueramt Aargau.",
+      BE: "Steueranlagen {{year}}: Steuerverwaltung des Kantons Bern.",
+      GE: "Gemeindezuschläge {{year}}: Kanton Genf, Service des affaires communales.",
+      SG: "Steuerfüsse {{year}}: Kantonales Steueramt St. Gallen.",
+      VD: "Gemeindesteuerfüsse {{year}}: Statistique Vaud.",
       ZH: "Steuerfüsse {{year}}: Statistisches Amt des Kantons Zürich.",
     },
     sourceDirectory:

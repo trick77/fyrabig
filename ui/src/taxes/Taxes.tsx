@@ -40,7 +40,7 @@ interface Props {
 }
 
 // The cantons with texts of their own: the source of their tariff.
-const SOURCED = ["ZH"];
+const SOURCED = ["AG", "BE", "GE", "SG", "VD", "ZH"];
 
 // Taxes is what drawing pension assets as capital costs in tax: where the
 // household lives, what it draws when, and its plan next to drawing
@@ -62,6 +62,8 @@ export function Taxes({ profile, onChange, onNewer }: Props) {
   );
   const places = useDirectory(canton);
   const directory = places.list;
+  // A canton whose churches levy no tax asks for no confession.
+  const churchless = current?.churchless === true;
   // What pension or capital has as the part drawn as capital, to take over.
   const funds = useResult(api.comparison, profile.revision, onNewer);
 
@@ -109,9 +111,11 @@ export function Taxes({ profile, onChange, onNewer }: Props) {
       <h1>{t("taxes.title")}</h1>
       <p className="intro">{t("taxes.intro")}</p>
 
-      <h2>{t("taxes.where")}</h2>
+      <h2>{t(churchless ? "taxes.whereOnly" : "taxes.where")}</h2>
       <p className="hint">
-        {t("taxes.whereHint", { canton: t(`opt.canton.${canton}`) })}
+        {t(churchless ? "taxes.whereOnlyHint" : "taxes.whereHint", {
+          canton: t(`opt.canton.${canton}`),
+        })}
       </p>
       <div className="person">
         <Choice
@@ -135,7 +139,7 @@ export function Taxes({ profile, onChange, onNewer }: Props) {
         )}
       </div>
       <div className="people">
-        {people.map((who) => {
+        {(churchless ? [] : people).map((who) => {
           const key = who === "me" ? "confession" : "partnerConfession";
           return (
             <div className="person" key={who}>
@@ -220,7 +224,7 @@ export function Taxes({ profile, onChange, onNewer }: Props) {
       )}
       {current?.cantonal && !current.municipal && (
         <p className="hint" role="note">
-          {t("taxes.noMunicipality")}
+          {t(churchless ? "taxes.noCommune" : "taxes.noMunicipality")}
         </p>
       )}
       {current?.plan && current.municipal && !current.church && (
@@ -528,8 +532,12 @@ function Lines({ title, of, result, sum }: LinesProps) {
         <dd>{result.cantonal ? francs(loc, of.canton) : t("taxes.open")}</dd>
         <dt>{t("taxes.municipal")}</dt>
         <dd>{local(of.municipality)}</dd>
-        <dt>{t("taxes.church")}</dt>
-        <dd>{result.church ? francs(loc, of.church) : t("taxes.open")}</dd>
+        {!result.churchless && (
+          <>
+            <dt>{t("taxes.church")}</dt>
+            <dd>{result.church ? francs(loc, of.church) : t("taxes.open")}</dd>
+          </>
+        )}
         <dt className="total">{t("taxes.total")}</dt>
         <dd className="total">{francs(loc, of.total)}</dd>
       </dl>
