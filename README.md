@@ -16,8 +16,14 @@ docker compose up -d --build
 Then open <http://127.0.0.1:8080>. Everything is stored in `./data/app.db`. There is no released image yet, hence
 `--build`.
 
-There is no sign-in yet. `compose.yaml` publishes the port on the loopback interface only; keep it that way. The
-server answers only when called as `localhost` or a loopback address, plus the names in `BACKEND_HOSTS`.
+The conversation needs no account; its answers stay in the browser. At its end you create an account with an email
+address and a password, and from then on everything is stored on the server, behind the sign-in. No mail is ever
+sent: a forgotten password is reset with the recovery code shown once at registration. Without that code there is
+no way back into an account.
+
+`compose.yaml` publishes the port on the loopback interface only, and the server speaks plain HTTP. To reach it
+from other devices, put a reverse proxy with TLS in front, name it in `BACKEND_HOSTS` and set
+`BACKEND_TRUSTED_PROXIES=1`. `BACKEND_REGISTRATION=closed` stops new accounts once yours exists.
 
 ## Development
 
