@@ -43,7 +43,7 @@ export const en = {
   intro: {
     lead: "Welcome to fyrabig, the tool for your transition into retirement.",
     why: "Before there is anything to calculate, I need to know your situation: who is planning, when you would like to stop, which pension assets you have and which documents are already there. That shows which questions matter for you and what you are still missing.",
-    time: "There are nine short questions, it takes about two minutes. You can stop at any time: your answers are saved, and next time we carry on at exactly this point.",
+    time: "There are a few short questions, it takes about two minutes. You can stop at any time: your answers are saved, and next time we carry on at exactly this point.",
     before: "So that you do not get stuck halfway, here is what you need:",
     start: "Let’s go",
     now: {
@@ -71,15 +71,15 @@ export const en = {
   },
   progress: {
     label: "Getting started",
-    fresh: "Nine short questions",
+    fresh: "A few short questions",
     freshRest: "about two minutes",
-    count: "Question {{n}} of 9",
+    count: "Step {{n}} of {{total}}",
     rest2: "about two more minutes",
     rest1: "about one more minute",
     rest0: "almost done",
     editing: "Change an answer",
     editingRest: "the other answers stay",
-    all: "All nine questions answered",
+    all: "All questions answered",
     allRest: "You can change every answer.",
     open: "show all",
     close: "close",

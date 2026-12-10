@@ -34,7 +34,7 @@ export function Progress({ answers, started, editing, onEdit }: Props) {
     count = t("progress.editing");
     rest = `${t(`stations.${act.station}`)} · ${t("progress.editingRest")}`;
   } else if (act) {
-    count = t("progress.count", { n: now + 1 });
+    count = t("progress.count", { n: now + 1, total: STATIONS.length });
     const time = left >= 6 ? "rest2" : left >= 3 ? "rest1" : "rest0";
     rest = `${t(`stations.${act.station}`)} · ${t(`progress.${time}`)}`;
   } else if (started) {
