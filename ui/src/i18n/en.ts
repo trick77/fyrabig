@@ -552,6 +552,8 @@ export const en = {
       "The tariff of the canton of {{canton}} is not in yet. Only the federal tax is worked out so far; canton, municipality and church come on top and are usually the larger part.",
     noMunicipality:
       "Without the municipality of residence, the municipality’s and the church’s taxes are missing from the sums.",
+    noConfession:
+      "As long as a confession is missing, the church tax in the sums is not complete.",
     notes: "Good to know",
     noteYear:
       "All capital withdrawals of the same year are added up and taxed together. The higher the sum, the higher the rate.",

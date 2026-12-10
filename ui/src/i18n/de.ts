@@ -560,6 +560,8 @@ export const de = {
       "Für den Kanton {{canton}} ist der Tarif noch nicht hinterlegt. Gerechnet ist erst die Bundessteuer; Kanton, Gemeinde und Kirche kommen dazu und sind meist der grössere Teil.",
     noMunicipality:
       "Ohne Wohngemeinde fehlen die Steuern von Gemeinde und Kirche in den Summen.",
+    noConfession:
+      "Solange eine Konfession fehlt, ist die Kirchensteuer in den Summen nicht vollständig.",
     notes: "Gut zu wissen",
     noteYear:
       "Alle Kapitalbezüge desselben Jahres werden zusammengezählt und gemeinsam besteuert. Je höher die Summe, desto höher der Satz.",

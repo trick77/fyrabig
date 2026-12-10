@@ -88,7 +88,12 @@ export function fakeServer(start: Profile = EMPTY, guest = false): FakeServer {
     failForecast: false,
     deadlines: {},
     failDeadlines: false,
-    taxes: { cantonal: false, municipal: false, editions: { federal: 2027 } },
+    taxes: {
+      cantonal: false,
+      municipal: false,
+      church: false,
+      editions: { federal: 2027 },
+    },
     failTaxes: false,
     municipalities: {},
     listed: 0,

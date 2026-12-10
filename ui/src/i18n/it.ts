@@ -552,6 +552,8 @@ export const it = {
       "La tariffa del Cantone {{canton}} non è ancora registrata. Per ora è calcolata solo l’imposta federale; Cantone, Comune e Chiesa si aggiungono e sono di solito la parte maggiore.",
     noMunicipality:
       "Senza il Comune di domicilio, le imposte del Comune e della Chiesa mancano nei totali.",
+    noConfession:
+      "Finché manca una confessione, l’imposta di culto nei totali non è completa.",
     notes: "Buono a sapersi",
     noteYear:
       "Tutti i prelievi in capitale dello stesso anno vengono sommati e tassati insieme. Più alta è la somma, più alta è l’aliquota.",
