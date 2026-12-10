@@ -16,9 +16,11 @@ export interface Groups {
 export interface Answers {
   name?: string;
   birth?: string;
+  sex?: string;
   household?: string;
   partnerName?: string;
   partnerBirth?: string;
+  partnerSex?: string;
   canton?: string;
   work?: string;
   pensum?: string;
@@ -90,6 +92,9 @@ export const STATIONS = [
 ] as const;
 export type Station = (typeof STATIONS)[number];
 
+// Asked for the AHV: the reference age of women born up to 1969 has rules of
+// its own (backend/internal/ahv).
+export const SEXES = ["female", "male"];
 export const HOUSEHOLDS = ["single", "married", "registered", "unmarried"];
 export const WORKS = ["employed", "self_employed", "both", "none"];
 export const PENSUMS = ["100", "80-90", "50-70", "under-50"];
@@ -178,6 +183,13 @@ export const QUESTIONS: Question[] = [
   { key: "name", station: "name", kind: "text" },
   { key: "birth", station: "birth", kind: "date" },
   {
+    key: "sex",
+    station: "birth",
+    kind: "single",
+    options: SEXES,
+    optionSet: "sex",
+  },
+  {
     key: "household",
     station: "household",
     kind: "single",
@@ -186,6 +198,14 @@ export const QUESTIONS: Question[] = [
   },
   { key: "partnerName", station: "household", kind: "text", cond: paired },
   { key: "partnerBirth", station: "household", kind: "date", cond: paired },
+  {
+    key: "partnerSex",
+    station: "household",
+    kind: "single",
+    options: SEXES,
+    optionSet: "sex",
+    cond: paired,
+  },
   {
     key: "canton",
     station: "canton",
@@ -329,6 +349,7 @@ export function groups(q: Question, a: Answers): Group[] {
 const PARTNER_KEYS: Key[] = [
   "partnerName",
   "partnerBirth",
+  "partnerSex",
   "work2",
   "pensum2",
   "when2",

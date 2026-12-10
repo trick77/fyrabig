@@ -112,6 +112,12 @@ export const en = {
       placeholder: "First name",
     },
     partnerBirth: { text: "And when was {{partner}} born?" },
+    sex: {
+      text: "Which sex is on your identity document? The AHV has rules of its own for women born up to 1969.",
+    },
+    partnerSex: {
+      text: "And which sex is on {{partner}}’s identity document?",
+    },
     canton: {
       text: "Which canton do you live in? The tax on withdrawal differs from canton to canton. We will ask for the municipality later, when it comes to taxes.",
       placeholder: "Choose canton",
@@ -159,6 +165,7 @@ export const en = {
     invalid: "Please enter day, month and year, for example 12 03 1968.",
   },
   opt: {
+    sex: { female: "Woman", male: "Man" },
     household: {
       single: "On my own",
       married: "As a couple, married",

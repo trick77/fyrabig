@@ -107,6 +107,12 @@ export const de = {
     },
     partnerName: { text: "Wie heisst dein Partner?", placeholder: "Vorname" },
     partnerBirth: { text: "Und wann ist {{partner}} geboren?" },
+    sex: {
+      text: "Welches Geschlecht steht in deinem Ausweis? Bei der AHV gelten für Frauen bis Jahrgang 1969 eigene Regeln.",
+    },
+    partnerSex: {
+      text: "Und welches Geschlecht steht im Ausweis von {{partner}}?",
+    },
     canton: {
       text: "In welchem Kanton wohnst du? Die Steuern beim Bezug unterscheiden sich von Kanton zu Kanton. Die Gemeinde fragen wir später, wenn es um die Steuern geht.",
       placeholder: "Kanton wählen",
@@ -154,6 +160,7 @@ export const de = {
     invalid: "Bitte als Tag, Monat und Jahr eingeben, zum Beispiel 12 03 1968.",
   },
   opt: {
+    sex: { female: "Frau", male: "Mann" },
     household: {
       single: "Allein",
       married: "Zu zweit, verheiratet",

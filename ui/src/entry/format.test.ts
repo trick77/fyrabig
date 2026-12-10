@@ -126,8 +126,9 @@ describe("short", () => {
 describe("stationAnswers", () => {
   it("joins everything a station holds", () => {
     expect(stationAnswers(t, "household", couple)).toBe(
-      "Zu zweit, verheiratet · Maria · 01.07.1970",
+      "Zu zweit, verheiratet · Maria · 01.07.1970 · Frau",
     );
+    expect(stationAnswers(t, "birth", couple)).toBe("12.03.1968 · Mann");
     expect(stationAnswers(t, "work", couple)).toBe(
       "Angestellt · 100 % · Maria: Selbständig · 50 bis 70 %",
     );

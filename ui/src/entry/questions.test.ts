@@ -25,6 +25,7 @@ describe("visible", () => {
     expect(keys({ household: "single", work: "employed" })).toEqual([
       "name",
       "birth",
+      "sex",
       "household",
       "canton",
       "work",
@@ -65,9 +66,12 @@ describe("visible", () => {
 describe("active", () => {
   it("is the first question without an answer", () => {
     expect(active({}, null)?.key).toBe("name");
-    expect(active({ name: "Jan", birth: "1968-03-12" }, null)?.key).toBe(
-      "household",
-    );
+    const a = { name: "Jan", birth: "1968-03-12" };
+    expect(active(a, null)?.key).toBe("sex");
+    expect(active({ ...a, sex: "male" }, null)?.key).toBe("household");
+    // A partner is asked the same, right after the date of birth.
+    const pair = { ...couple, partnerSex: undefined };
+    expect(active(pair, null)?.key).toBe("partnerSex");
     expect(active(couple, null)).toBeUndefined();
   });
 
@@ -96,6 +100,7 @@ describe("answer", () => {
     const next = answer(couple, "household", "single");
     expect(next.partnerName).toBeUndefined();
     expect(next.partnerBirth).toBeUndefined();
+    expect(next.partnerSex).toBeUndefined();
     expect(next.work2).toBeUndefined();
     expect(next.pensum2).toBeUndefined();
     expect(next.when2).toBeUndefined();
@@ -174,7 +179,12 @@ describe("stationStates", () => {
   });
 
   it("marks what is answered and where the conversation stands", () => {
-    const a = { name: "Jan", birth: "1968-03-12", household: "married" };
+    const a = {
+      name: "Jan",
+      birth: "1968-03-12",
+      sex: "male",
+      household: "married",
+    };
     // The household station waits for the partner's name.
     expect(stationStates(a, true, null).slice(0, 4)).toEqual([
       "done",
