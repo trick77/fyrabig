@@ -9,8 +9,8 @@ import (
 // Config is the runtime configuration, all of it BACKEND_* variables (.env.example).
 type Config struct {
 	// Addr is the listen address; the -healthcheck probe dials it too. Loopback unless set: the server speaks plain
-	// HTTP, and passwords must not cross a network that way. The image sets :8080, and compose.yaml publishes that
-	// on loopback, for a reverse proxy with TLS to stand in front of.
+	// HTTP, and passwords must not cross a network that way. The image sets :8080; compose.yaml publishes no port,
+	// Traefik reaches it on their shared network and terminates TLS.
 	Addr string
 	// Hosts are the names the server may be called by, besides the loopback ones (Build).
 	Hosts []string

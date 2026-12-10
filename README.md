@@ -8,8 +8,13 @@ Early stage: the entry conversation and the overview exist, the calculations do 
 
 ## Running it
 
-`compose.yaml` runs the released image behind an existing Traefik: entrypoint `websecure` with TLS, external network
-`traefik`. Set the hostname in `.env` (`PUBLIC_FQDN=plan.example.com`), then:
+`compose.yaml` runs the released image behind an existing Traefik. It expects of that Traefik:
+
+- an entrypoint `websecure` and the external Docker network `traefik`;
+- a certificate it picks itself for the hostname (a default or wildcard one): the router names no certresolver;
+- its own redirect from `web` to `websecure`: there is no http router.
+
+Set the hostname in `.env` (`PUBLIC_FQDN=plan.example.com`), then:
 
 ```sh
 mkdir data && sudo chown 65532:65532 data
@@ -26,8 +31,9 @@ no way back into an account.
 Registration is open to anyone who reaches the host. Once your account exists, `BACKEND_REGISTRATION=closed` in
 `.env` stops new ones.
 
-The server speaks plain HTTP and publishes no port. Behind another proxy than Traefik: terminate TLS there, pass
-the `Host` header on, name the host in `BACKEND_HOSTS` and set `BACKEND_TRUSTED_PROXIES=1`.
+The server speaks plain HTTP and `compose.yaml` publishes no port. Another proxy than Traefik needs that file
+edited: a way to reach port 8080 (its own network or a port published on loopback) in place of the `traefik`
+network and labels. It has to terminate TLS and pass the `Host` header on; `PUBLIC_FQDN` stays the hostname.
 
 ## Development
 
