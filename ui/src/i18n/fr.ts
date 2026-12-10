@@ -59,6 +59,7 @@ export const fr = {
       title: "Ton code de récupération",
       renewed:
         "Ton mot de passe est modifié. L’ancien code n’est plus valable, voici le nouveau.",
+      requested: "L’ancien code n’est plus valable, voici le nouveau.",
       text: "Avec ce code, tu définis un nouveau mot de passe si tu oublies le tien. Il n’y a pas d’autre moyen de revenir dans ton compte : fyrabig n’envoie pas d’e-mails.",
       once: "Il n’est affiché que cette seule fois. Note-le ou range-le dans ton gestionnaire de mots de passe.",
       go: "Je l’ai noté",
@@ -82,6 +83,15 @@ export const fr = {
       change: "Modifier le mot de passe",
       changed:
         "Ton mot de passe est modifié. Tu es maintenant déconnecté sur les autres appareils.",
+      code: "Code de récupération",
+      codeText:
+        "Si tu n’as plus le code, crées-en un nouveau ici. L’ancien ne sera plus valable.",
+      codePassword: "Mot de passe pour le nouveau code",
+      codeGo: "Créer un nouveau code",
+      everywhere: "Se déconnecter partout",
+      everywhereText:
+        "Te déconnecte sur tous les appareils, celui-ci aussi. « Se déconnecter » dans le menu ne vaut que pour ce navigateur.",
+      everywhereGo: "Se déconnecter sur tous les appareils",
       remove: "Supprimer le compte",
       removeText:
         "Supprime ton compte et toutes les données qu’il contient. C’est irréversible.",

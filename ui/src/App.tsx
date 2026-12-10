@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Account } from "./account/Account";
 import { Login } from "./account/Login";
 import { Recover } from "./account/Recover";
-import { RecoveryCode } from "./account/RecoveryCode";
+import { type Issued, RecoveryCode } from "./account/RecoveryCode";
 import { Register } from "./account/Register";
 import {
   SESSION_SIGNAL,
@@ -74,7 +74,7 @@ export default function App() {
   const [load, setLoad] = useState<"loading" | "failed" | "ready">("loading");
   const [session, setSession] = useState<Session>(NOBODY);
   // A recovery code just issued: it is shown before anything else.
-  const [code, setCode] = useState<{ code: string; renewed: boolean } | null>(
+  const [code, setCode] = useState<{ code: string; after: Issued } | null>(
     null,
   );
   // Whether saves go to the server or stay in this browser. Not the state: a
@@ -387,8 +387,8 @@ export default function App() {
   };
 
   // issued is enter with a recovery code to show first.
-  const issued = (fresh: string, renewed: boolean) => {
-    setCode({ code: fresh, renewed });
+  const issued = (fresh: string, after: Issued) => {
+    setCode({ code: fresh, after });
     enter();
   };
 
@@ -409,15 +409,20 @@ export default function App() {
     window.scrollTo(0, 0);
   };
 
-  const signOut = async () => {
+  // signOut ends this browser's session, or with everywhere every session
+  // of the account.
+  const signOut = async (everywhere = false) => {
     setNotice(null);
     // Behind the saves still on their way: they belong to the account.
-    const done = queue.current.then(() => api.signOut());
+    const done = queue.current.then(() =>
+      everywhere ? api.signOutEverywhere() : api.signOut(),
+    );
     queue.current = done.catch(() => undefined);
     try {
       await done;
-    } catch {
-      setNotice("failed");
+    } catch (err) {
+      // Ended already, from another browser: the sign-in is up and says so.
+      if (!signedOutNow(err)) setNotice("failed");
       return;
     }
     left("login");
@@ -509,7 +514,7 @@ export default function App() {
       {code && (
         <RecoveryCode
           code={code.code}
-          renewed={code.renewed}
+          after={code.after}
           onDone={() => setCode(null)}
         />
       )}
@@ -534,7 +539,7 @@ export default function App() {
       )}
       {ready && shown === "recover" && (
         <Recover
-          onDone={(fresh) => issued(fresh, true)}
+          onDone={(fresh) => issued(fresh, "reset")}
           onBack={() => go("login")}
         />
       )}
@@ -542,6 +547,8 @@ export default function App() {
         <Account
           email={session.email ?? ""}
           onBack={() => go(profile.completed ? "overview" : "talk")}
+          onCode={(fresh) => setCode({ code: fresh, after: "request" })}
+          onSignOutEverywhere={() => void signOut(true)}
           onDeleted={() => left("talk")}
         />
       )}
@@ -558,7 +565,7 @@ export default function App() {
             guest && (
               <Register
                 profile={profile}
-                onDone={(fresh) => issued(fresh, false)}
+                onDone={(fresh) => issued(fresh, "register")}
                 onSignIn={() => go("login")}
               />
             )

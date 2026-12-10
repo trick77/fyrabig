@@ -59,6 +59,7 @@ export const it = {
       title: "Il tuo codice di recupero",
       renewed:
         "La tua password è stata cambiata. Il codice precedente non vale più, questo è quello nuovo.",
+      requested: "Il codice precedente non vale più, questo è quello nuovo.",
       text: "Con questo codice imposti una nuova password se dimentichi la tua. Non c’è altro modo per rientrare nel tuo conto: fyrabig non invia e-mail.",
       once: "Viene mostrato solo questa volta. Annotalo o conservalo nel tuo gestore di password.",
       go: "L’ho annotato",
@@ -82,6 +83,15 @@ export const it = {
       change: "Cambia la password",
       changed:
         "La tua password è stata cambiata. Sugli altri dispositivi ora sei disconnesso.",
+      code: "Codice di recupero",
+      codeText:
+        "Se non hai più il codice, qui ne crei uno nuovo. Quello precedente non varrà più.",
+      codePassword: "Password per il nuovo codice",
+      codeGo: "Crea un nuovo codice",
+      everywhere: "Disconnetti ovunque",
+      everywhereText:
+        "Ti disconnette su tutti i dispositivi, anche su questo. «Esci» nel menu vale solo per questo browser.",
+      everywhereGo: "Disconnetti su tutti i dispositivi",
       remove: "Elimina il conto",
       removeText:
         "Elimina il tuo conto e tutti i dati che contiene. Non si può annullare.",

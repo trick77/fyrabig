@@ -373,6 +373,60 @@ describe("signed in", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
+  it("hands out a new recovery code for the password", async () => {
+    const server = fakeServer(COUPLE);
+    history.replaceState(null, "", "/account");
+    render(<App />);
+    await screen.findByRole("heading", { name: "Konto" });
+    const renew = (password: string) => {
+      type("Passwort für den neuen Code", password);
+      click("Neuen Code erzeugen");
+    };
+    renew("not the password");
+    expect(await alert()).toBe("Das Passwort stimmt nicht.");
+    expect(server.account?.code).toBe(JAN.code);
+
+    renew(JAN.password);
+    expect(await screen.findByText(NEXT_CODE)).toBeVisible();
+    expect(
+      screen.getByText("Der bisherige Code gilt nicht mehr, das ist der neue."),
+    ).toBeVisible();
+    expect(server.account?.code).toBe(NEXT_CODE);
+    // Nothing else until it is confirmed, then the page it was asked on.
+    expect(screen.queryByRole("heading", { name: "Konto" })).toBeNull();
+    click("Ich habe ihn notiert");
+    expect(await screen.findByRole("heading", { name: "Konto" })).toBeVisible();
+    expect(server.signedIn).toBe(true);
+    expect(screen.getByLabelText("Passwort für den neuen Code")).toHaveValue(
+      "",
+    );
+  });
+
+  it("signs out everywhere", async () => {
+    const server = fakeServer(COUPLE);
+    history.replaceState(null, "", "/account");
+    render(<App />);
+    await screen.findByRole("heading", { name: "Konto" });
+    click("Auf allen Geräten abmelden");
+    expect(
+      await screen.findByRole("heading", { name: "Anmelden" }),
+    ).toBeVisible();
+    expect(server.signedIn).toBe(false);
+    expect(server.everywhere).toBe(true);
+    expect(screen.queryByText(/Jan/)).toBeNull();
+  });
+
+  it("says so when signing out everywhere fails", async () => {
+    const server = fakeServer(COUPLE);
+    history.replaceState(null, "", "/account");
+    render(<App />);
+    await screen.findByRole("heading", { name: "Konto" });
+    server.fail = 500;
+    click("Auf allen Geräten abmelden");
+    expect(await alert()).toMatch(/Das hat nicht geklappt/);
+    expect(screen.getByRole("heading", { name: "Konto" })).toBeVisible();
+  });
+
   it("deletes the account for its password", async () => {
     const server = fakeServer(COUPLE);
     history.replaceState(null, "", "/account");

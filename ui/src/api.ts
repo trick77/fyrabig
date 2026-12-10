@@ -90,6 +90,10 @@ export const api = {
   signOut: async (): Promise<void> => {
     await send("DELETE", undefined, SESSION);
   },
+  // Ends the account's sessions in every browser, this one's too.
+  signOutEverywhere: async (): Promise<void> => {
+    await send("DELETE", undefined, "/api/sessions");
+  },
   // Opens the account with what the conversation gathered in this browser;
   // the answer is the recovery code, shown this once.
   register: async (
@@ -121,6 +125,13 @@ export const api = {
   changePassword: async (current: string, password: string): Promise<void> => {
     await send("POST", { current, password }, `${ACCOUNT}/password`);
   },
+  // A new recovery code for the password; the one before it is spent.
+  newCode: async (password: string): Promise<string> =>
+    (
+      (await (await send("POST", { password }, `${ACCOUNT}/code`)).json()) as {
+        recovery: string;
+      }
+    ).recovery,
   deleteAccount: async (password: string): Promise<void> => {
     await send("DELETE", { password }, ACCOUNT);
   },
