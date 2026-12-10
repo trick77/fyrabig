@@ -84,6 +84,30 @@ func (s *Store) SetPassword(ctx context.Context, id, from int64, passwordHash, r
 	return epoch, err == nil, err
 }
 
+// SetRecovery replaces the account's recovery hash: the code before it is spent. The sessions go on. ok is false
+// when the account is at another epoch than from: the password changed in between, and with it who may ask.
+func (s *Store) SetRecovery(ctx context.Context, id, from int64, recoveryHash string) (bool, error) {
+	res, err := s.DB.ExecContext(ctx, `UPDATE account SET recovery_hash = ? WHERE id = ? AND session_epoch = ?`,
+		recoveryHash, id, from)
+	if err != nil {
+		return false, err
+	}
+	n, err := res.RowsAffected()
+	return n == 1, err
+}
+
+// EndSessions ends every session of the account issued so far, the asking one included. ok is false when the
+// account is at another epoch than from: they ended already.
+func (s *Store) EndSessions(ctx context.Context, id, from int64) (bool, error) {
+	res, err := s.DB.ExecContext(ctx, `UPDATE account SET session_epoch = session_epoch + 1
+		WHERE id = ? AND session_epoch = ?`, id, from)
+	if err != nil {
+		return false, err
+	}
+	n, err := res.RowsAffected()
+	return n == 1, err
+}
+
 // DeleteAccount removes the account and its profile.
 func (s *Store) DeleteAccount(ctx context.Context, id int64) error {
 	// The profile goes with it (ON DELETE CASCADE; the DSN turns foreign keys on).

@@ -31,6 +31,8 @@ type Store interface {
 	Account(ctx context.Context, id int64) (store.AccountRow, bool, error)
 	AccountByEmail(ctx context.Context, email string) (store.AccountRow, bool, error)
 	SetPassword(ctx context.Context, id, from int64, passwordHash, recoveryHash string) (epoch int64, ok bool, err error)
+	SetRecovery(ctx context.Context, id, from int64, recoveryHash string) (bool, error)
+	EndSessions(ctx context.Context, id, from int64) (bool, error)
 	DeleteAccount(ctx context.Context, id int64) error
 }
 
@@ -107,7 +109,9 @@ func (a *API) Register(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/session", a.signOut)
 	mux.HandleFunc("POST /api/account", a.register)
 	mux.HandleFunc("POST /api/account/recover", a.recover)
+	mux.Handle("DELETE /api/sessions", a.Require(http.HandlerFunc(a.signOutEverywhere)))
 	mux.Handle("POST /api/account/password", a.Require(http.HandlerFunc(a.password)))
+	mux.Handle("POST /api/account/code", a.Require(http.HandlerFunc(a.code)))
 	mux.Handle("DELETE /api/account", a.Require(http.HandlerFunc(a.delete)))
 }
 
@@ -338,6 +342,52 @@ func (a *API) known(w http.ResponseWriter, r *http.Request, typed string, pick f
 func (a *API) signOut(w http.ResponseWriter, r *http.Request) {
 	a.sessions(r).Clear(w)
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// signOutEverywhere ends every session of the account, this browser's too: for a cookie that may have been copied,
+// which signing out here alone leaves valid until it expires. No password: it gives nothing away, and whoever holds
+// a session can end it.
+func (a *API) signOutEverywhere(w http.ResponseWriter, r *http.Request) {
+	acc, _ := r.Context().Value(accountKey{}).(store.AccountRow)
+	// Not ok: they ended in the same moment, which is what was asked for.
+	if _, err := a.o.Store.EndSessions(r.Context(), acc.ID, acc.SessionEpoch); err != nil {
+		httpx.ServerError(w, r, err, "could not sign out")
+		return
+	}
+	a.sessions(r).Clear(w)
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// code issues a new recovery code for the password: for whoever did not note the first, or thinks someone read it.
+// The code before it is spent.
+func (a *API) code(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Password string `json:"password"`
+	}
+	if !httpx.DecodeJSON(w, r, &in, maxBody) {
+		return
+	}
+	acc, ok := a.confirmed(w, r, in.Password)
+	if !ok {
+		return
+	}
+	code := NewCode()
+	hash, err := a.o.Hash(canonical(code))
+	if err != nil {
+		httpx.ServerError(w, r, err, "could not issue a recovery code")
+		return
+	}
+	ok, err = a.o.Store.SetRecovery(r.Context(), acc.ID, acc.SessionEpoch, hash)
+	if err != nil {
+		httpx.ServerError(w, r, err, "could not issue a recovery code")
+		return
+	}
+	if !ok {
+		// The password changed elsewhere in the same moment: this session ended with it.
+		httpx.WriteError(w, http.StatusUnauthorized, "not signed in")
+		return
+	}
+	httpx.WriteJSON(w, http.StatusOK, Recovery{Recovery: code})
 }
 
 func (a *API) recover(w http.ResponseWriter, r *http.Request) {
