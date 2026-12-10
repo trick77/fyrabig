@@ -302,7 +302,10 @@ func TestAHV(t *testing.T) {
 	}
 	// Deferred five years: 2630 a month, 13 times a year; half the fund's pension stays in the mix.
 	if f.Household == nil || f.Household.Yearly != 34190 || f.Fund == nil || *f.Fund != 15_000 {
-		t.Errorf("household %+v fund %v", f.Household, f.Fund)
+		t.Fatalf("household %+v fund %v", f.Household, f.Fund)
+	}
+	if f.Total == nil || *f.Total != 49_190 {
+		t.Errorf("total %v, want 49190", f.Total)
 	}
 }
 

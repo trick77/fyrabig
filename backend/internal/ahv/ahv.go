@@ -156,6 +156,7 @@ type Phase struct {
 	From    string `json:"from"`
 	Me      int64  `json:"me"`
 	Partner int64  `json:"partner"`
+	Sum     int64  `json:"sum"`
 }
 
 // Household is the pensions of everyone together, each drawn as chosen.
@@ -413,12 +414,13 @@ func household(ds []draw, ceiling int64) *Household {
 		if len(ds) == 2 {
 			p.Partner = paid(ds[1], m)
 		}
+		p.Sum = p.Me + p.Partner
 		if m == from || p.Me != last.Me || p.Partner != last.Partner {
 			res.Phases = append(res.Phases, p)
 			last = p
 		}
 	}
-	res.Monthly = last.Me + last.Partner
+	res.Monthly = last.Sum
 	res.Yearly = payments * res.Monthly
 	return res
 }
