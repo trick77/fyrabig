@@ -761,6 +761,57 @@ nav.tabs + .overview {
 .pension .notes li {
   margin: 8px 0;
 }
+/* Deadlines: the month on the left, what it is about on the right. */
+.pension .dates {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--color-rule);
+}
+.pension .dates li {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 4px 24px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--color-rule);
+}
+.pension .dates time {
+  font: 500 17px/1.35 var(--font-serif);
+  font-variant-numeric: tabular-nums;
+}
+.pension .dates time em {
+  display: block;
+  font: 400 12px/1.4 var(--font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.pension .dates li > div {
+  grid-column: 2;
+  max-width: 60ch;
+}
+.pension .dates.open li {
+  grid-template-columns: 1fr;
+}
+.pension .dates.open li > div {
+  grid-column: 1;
+}
+.pension .dates strong {
+  font-weight: 600;
+}
+.pension .dates p {
+  margin: 2px 0 4px;
+  color: var(--color-ink-soft);
+}
+.pension .dates small {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+.pension .dates .past time,
+.pension .dates .past strong,
+.pension .dates .past p {
+  color: var(--color-muted);
+}
 
 footer {
   border-top: 1px solid var(--color-rule);
@@ -882,6 +933,16 @@ footer button {
   }
   .pension .way h4 {
     margin-top: 22px;
+  }
+  .pension .dates li {
+    grid-template-columns: 1fr;
+  }
+  .pension .dates li > div {
+    grid-column: 1;
+  }
+  .pension .dates time em {
+    display: inline;
+    margin-left: 10px;
   }
   /* Four columns on a phone: the amounts stay whole, the rest gives way. */
   .pension .phases th,

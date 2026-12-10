@@ -411,4 +411,147 @@ export const it = {
     source:
       "Fonti: LAVS art. 21, 34, 34ter, 35, 39, 40 e 40a, OAVS art. 55ter e 56bis, promemoria 3.01 e 3.04 dell’AVS/AI. Importi: stato {{year}}.",
   },
+  deadlines: {
+    kicker: "Termini",
+    title: "Che cosa fare, ed entro quando",
+    intro:
+      "Sulla via del pensionamento ci sono scadenze che non si recuperano. Eccole per te, calcolate dalla data di nascita e dal momento che hai scelto per la rendita AVS. Ciò che solo il regolamento della tua cassa pensioni stabilisce figura senza data.",
+    dates: "Le tue scadenze",
+    datesOf: "Scadenze di {{name}}",
+    draw: {
+      early: "Calcolato con la rendita AVS prima dell’età di riferimento.",
+      reference: "Calcolato con la rendita AVS all’età di riferimento.",
+      late: "Calcolato con la rendita AVS dopo l’età di riferimento.",
+    },
+    change: "Cambiare il momento nella pagina AVS",
+    fixed:
+      "Per questo anno di nascita la riscossione prima o dopo non è calcolata, vedi la pagina AVS.",
+    span: "da {{from}} a {{until}}",
+    past: "passato",
+    since: "possibile da allora",
+    open: "Senza data",
+    unknown:
+      "Per questo servono la data di nascita e il sesso indicati nel colloquio.",
+    failed: "Non è stato possibile caricare i termini.",
+    item: {
+      ahv_earliest: {
+        title: "AVS: anticipazione possibile al più presto da questo mese",
+        text: "La rendita di vecchiaia può essere anticipata dai 63 anni compiuti, per l’inizio di qualsiasi mese.",
+        source: "LAVS art. 40",
+      },
+      ahv_register: {
+        title: "Richiedere la rendita AVS",
+        text: "Presenta la richiesta (modulo 318.370) alla cassa di compensazione circa tre o quattro mesi prima dell’inizio della rendita. Le serve tempo per procurarsi i documenti e calcolare la rendita.",
+        source: "Promemoria 3.01 n. 8, promemoria 3.04 n. 6",
+      },
+      ahv_apply: {
+        title: "Anticipazione AVS: ultimo giorno per la richiesta",
+        text: "La richiesta deve essere presentata al più tardi l’ultimo giorno di questo mese, e devi poterlo dimostrare. Altrimenti la rendita inizia un mese dopo. L’anticipazione non può essere richiesta retroattivamente.",
+        source: "Promemoria 3.04 n. 6",
+      },
+      ahv_start: {
+        title: "Inizio della rendita AVS, come scelto",
+        text: "Il primo mese con rendita secondo il momento che hai scelto nella pagina AVS.",
+        source: "LAVS art. 39 e 40",
+      },
+      ahv_contributions: {
+        title: "Contributi AVS fino alla fine di questo mese",
+        text: "Anche con la rendita anticipata resti soggetto all’obbligo contributivo. Chi non lavora più paga eventualmente i contributi come persona senza attività lucrativa, fino alla fine del mese in cui raggiunge l’età di riferimento.",
+        source: "LAVS art. 3, promemoria 3.04 n. 8",
+      },
+      ahv_reference: {
+        title: "Rendita AVS all’età di riferimento da questo mese",
+        text: "Il diritto alla rendita senza riduzione né supplemento nasce il primo giorno del mese successivo a quello in cui è raggiunta l’età di riferimento.",
+        source: "LAVS art. 21",
+      },
+      ahv_defer: {
+        title: "Dichiarare il rinvio AVS al più tardi ora",
+        text: "Chi vuole rinviare la rendita deve farlo valere al più tardi un anno dopo aver raggiunto l’età di riferimento: contrassegnando la rubrica nel modulo 318.370. Trascorso il termine, la rendita è fissata senza supplemento.",
+        source: "OAVS art. 55quater, promemoria 3.04 n. 18 e 19",
+      },
+      ahv_call: {
+        title: "Richiedere il versamento della rendita AVS rinviata",
+        text: "La rendita rinviata è versata al più presto dal mese successivo alla richiesta di versamento (modulo 318.386). Per l’inizio scelto, la richiesta deve giungere alla cassa di compensazione al più tardi in questo mese.",
+        source: "Promemoria 3.04 n. 21",
+      },
+      ahv_latest: {
+        title: "Fine del rinvio AVS al più tardi",
+        text: "La rendita non può essere rinviata per più di cinque anni. Anche allora devi richiederne il versamento per iscritto.",
+        source: "LAVS art. 39, promemoria 3.04 n. 22",
+      },
+      fund_earliest: {
+        title:
+          "Cassa pensioni: pensionamento più precoce che un regolamento può prevedere",
+        text: "Nessun regolamento può prevedere il pensionamento prima dei 58 anni compiuti. Dai 63 anni compiuti l’anticipazione è prevista dalla legge; il regolamento della tua cassa dice se da lei è possibile prima.",
+        source: "OPP 2 art. 1i, LPP art. 13",
+      },
+      fund_latest: {
+        title: "Cassa pensioni: fine del rinvio al più tardi",
+        text: "La prestazione di vecchiaia può essere rinviata solo finché eserciti un’attività lucrativa, e al più tardi fino ai 70 anni compiuti.",
+        source: "LPP art. 13 e 13b",
+      },
+      "3a_earliest": {
+        title: "Pilastro 3a: prelievo possibile al più presto da questo mese",
+        text: "L’avere può essere versato al più presto cinque anni prima dell’età di riferimento. Prima solo in casi particolari, per esempio per un’abitazione di proprietà a uso proprio.",
+        source: "OPP 3 art. 3",
+      },
+      "3a_due": {
+        title: "Il pilastro 3a giunge a scadenza",
+        text: "L’avere scade al raggiungimento dell’età di riferimento, salvo che tu dimostri di continuare a esercitare un’attività lucrativa.",
+        source: "OPP 3 art. 3",
+      },
+      "3a_latest": {
+        title: "Pilastro 3a: fine del rinvio al più tardi",
+        text: "Chi continua a esercitare un’attività lucrativa può rinviare il prelievo di cinque anni al massimo oltre l’età di riferimento.",
+        source: "OPP 3 art. 3",
+      },
+      fz_earliest: {
+        title:
+          "Libero passaggio: prelievo possibile al più presto da questo mese",
+        text: "L’avere di un conto o di una polizza di libero passaggio può essere versato al più presto cinque anni prima dell’età di riferimento.",
+        source: "OLP art. 16",
+      },
+      fz_due: {
+        title: "Il libero passaggio giunge a scadenza",
+        text: "L’avere scade al raggiungimento dell’età di riferimento, salvo che tu dimostri di continuare a esercitare un’attività lucrativa.",
+        source: "OLP art. 16",
+      },
+      fz_latest: {
+        title: "Libero passaggio: fine del rinvio al più tardi",
+        text: "Chi continua a esercitare un’attività lucrativa può rinviare il prelievo di cinque anni al massimo oltre l’età di riferimento.",
+        source: "OLP art. 16",
+      },
+      ahv_forecast: {
+        title: "Richiedere il calcolo anticipato della rendita",
+        text: "Manca ancora tra i documenti. La cassa di compensazione lo allestisce su richiesta; senza, manca la cifra per la pagina AVS.",
+        source: "Promemoria 3.06 n. 1",
+      },
+      fund_capital: {
+        title: "Cassa pensioni: termine per il prelievo in capitale",
+        text: "Il regolamento può prevedere un termine per annunciare il prelievo in capitale. La sua durata figura solo lì: consultalo o chiedi alla cassa.",
+        source: "LPP art. 37 cpv. 4",
+      },
+      fund_consent: {
+        title: "Cassa pensioni: consenso scritto del partner",
+        text: "La cassa versa il capitale solo se il coniuge o il partner registrato acconsente per iscritto. La cassa indica in che forma esige la firma.",
+        source: "LPP art. 37a",
+      },
+      fz_consent: {
+        title: "Libero passaggio: consenso scritto del partner",
+        text: "L’avere è versato in capitale solo se il coniuge o il partner registrato acconsente per iscritto.",
+        source: "OLP art. 16 cpv. 3",
+      },
+    },
+    notes: "Buono a sapersi",
+    noteMonth:
+      "Ogni riga indica un mese. Dove conta il giorno, lo dice il testo.",
+    noteRules:
+      "Per la cassa pensioni qui figurano i limiti della legge. Ciò che la tua cassa ammette e i termini che fissa si trovano nel suo regolamento.",
+    noteTied:
+      "L’età di riferimento della cassa pensioni, del pilastro 3a e del libero passaggio è la stessa dell’AVS.",
+    noteMissing:
+      "Non figurano qui i termini per i riscatti nella cassa pensioni né tutto ciò che riguarda le imposte.",
+    source:
+      "Fonti: LAVS e OAVS, stato 1° gennaio 2026; LPP, OPP 2 e OPP 3, stato 1° gennaio 2025; OLP, stato 1° gennaio 2024; promemoria 3.01, 3.04 e 3.06 dell’AVS/AI, stato 1° gennaio 2026.",
+  },
 } satisfies Catalog;

@@ -410,4 +410,145 @@ export const en = {
     source:
       "Sources: AHVG art. 21, 34, 34ter, 35, 39, 40 and 40a, AHVV art. 55ter and 56bis, AHV/IV leaflets 3.01 and 3.04. Amounts as of {{year}}.",
   },
+  deadlines: {
+    kicker: "Deadlines",
+    title: "What to do by when",
+    intro:
+      "On the way into retirement some dates cannot be made up for. Here they are for you, worked out from the date of birth and the time you chose for the AHV pension. What only your pension fund’s rules set is listed without a date.",
+    dates: "Your dates",
+    datesOf: "Dates of {{name}}",
+    draw: {
+      early: "Worked out with the AHV pension before the reference age.",
+      reference: "Worked out with the AHV pension at the reference age.",
+      late: "Worked out with the AHV pension after the reference age.",
+    },
+    change: "Change the time on the AHV page",
+    fixed:
+      "Drawing earlier or later is not worked out for this year of birth, see the AHV page.",
+    span: "{{from}} to {{until}}",
+    past: "over",
+    since: "possible since",
+    open: "Without a date",
+    unknown: "This needs the date of birth and the sex from the conversation.",
+    failed: "The deadlines could not be loaded.",
+    item: {
+      ahv_earliest: {
+        title: "AHV: drawing early possible from this month at the earliest",
+        text: "The retirement pension can be drawn early from the completed 63rd year, from the start of any month.",
+        source: "AHVG art. 40",
+      },
+      ahv_register: {
+        title: "Register for the AHV pension",
+        text: "Hand in the registration (form 318.370) to the compensation office about three to four months before the pension starts. It needs time to gather the documents and work out the pension.",
+        source: "Leaflet 3.01 no. 8, leaflet 3.04 no. 6",
+      },
+      ahv_apply: {
+        title: "AHV early draw: last day to register",
+        text: "The registration has to be handed in by the last day of this month, and you must be able to prove it. Otherwise the pension starts a month later. Drawing early cannot be registered backwards.",
+        source: "Leaflet 3.04 no. 6",
+      },
+      ahv_start: {
+        title: "AHV pension starts, as chosen",
+        text: "The first month with a pension by the time you chose on the AHV page.",
+        source: "AHVG art. 39 and 40",
+      },
+      ahv_contributions: {
+        title: "AHV contributions until the end of this month",
+        text: "Drawing the pension early, you still owe contributions. Whoever no longer works may have to pay them as a non-working person, until the end of the month the reference age is reached in.",
+        source: "AHVG art. 3, leaflet 3.04 no. 8",
+      },
+      ahv_reference: {
+        title: "AHV pension at the reference age from this month",
+        text: "The entitlement to the pension without reduction or supplement begins on the first day of the month after the reference age is reached.",
+        source: "AHVG art. 21",
+      },
+      ahv_defer: {
+        title: "Declare the AHV deferral now at the latest",
+        text: "Whoever wants to defer the pension has to claim that at the latest one year after reaching the reference age: by ticking the box in form 318.370. After that the pension is set without a supplement.",
+        source: "AHVV art. 55quater, leaflet 3.04 no. 18 and 19",
+      },
+      ahv_call: {
+        title: "Call the deferred AHV pension",
+        text: "The deferred pension is paid from the month after the call at the earliest (form 318.386). For the start you chose, the call has to reach the compensation office in this month at the latest.",
+        source: "Leaflet 3.04 no. 21",
+      },
+      ahv_latest: {
+        title: "AHV deferral ends at the latest",
+        text: "The pension cannot be deferred for more than five years. Even then you have to call it in writing.",
+        source: "AHVG art. 39, leaflet 3.04 no. 22",
+      },
+      fund_earliest: {
+        title: "Pension fund: earliest retirement a fund’s rules may allow",
+        text: "No rules may allow retirement before the completed 58th year. From the completed 63rd year drawing early is in the law; whether your fund allows it sooner is in its rules.",
+        source: "BVV 2 art. 1i, BVG art. 13",
+      },
+      fund_latest: {
+        title: "Pension fund: deferral ends at the latest",
+        text: "The retirement benefit can only be deferred while you are working, and until the completed 70th year at most.",
+        source: "BVG art. 13 and 13b",
+      },
+      "3a_earliest": {
+        title: "Pillar 3a: withdrawal possible from this month at the earliest",
+        text: "The assets may be paid out five years before the reference age at the earliest. Before that only in special cases, such as for a home you live in yourself.",
+        source: "BVV 3 art. 3",
+      },
+      "3a_due": {
+        title: "Pillar 3a falls due",
+        text: "The assets fall due when the reference age is reached, unless you prove that you go on working.",
+        source: "BVV 3 art. 3",
+      },
+      "3a_latest": {
+        title: "Pillar 3a: deferral ends at the latest",
+        text: "Whoever goes on working can defer the withdrawal by five years beyond the reference age at most.",
+        source: "BVV 3 art. 3",
+      },
+      fz_earliest: {
+        title:
+          "Vested benefits: withdrawal possible from this month at the earliest",
+        text: "The assets of a vested benefits account or policy may be paid out five years before the reference age at the earliest.",
+        source: "FZV art. 16",
+      },
+      fz_due: {
+        title: "Vested benefits fall due",
+        text: "The assets fall due when the reference age is reached, unless you prove that you go on working.",
+        source: "FZV art. 16",
+      },
+      fz_latest: {
+        title: "Vested benefits: deferral ends at the latest",
+        text: "Whoever goes on working can defer the withdrawal by five years beyond the reference age at most.",
+        source: "FZV art. 16",
+      },
+      ahv_forecast: {
+        title: "Order the pension forecast",
+        text: "It is still missing among the documents. The compensation office works it out on request; without it the figure for the AHV page is missing.",
+        source: "Leaflet 3.06 no. 1",
+      },
+      fund_capital: {
+        title: "Pension fund: notice period for taking capital",
+        text: "The rules may set a period by which taking capital has to be announced. How long it is, only they say: look it up or ask the fund.",
+        source: "BVG art. 37 para. 4",
+      },
+      fund_consent: {
+        title: "Pension fund: the partner’s written consent",
+        text: "The fund only pays out capital if the spouse or registered partner consents in writing. The fund says in what form it wants the signature.",
+        source: "BVG art. 37a",
+      },
+      fz_consent: {
+        title: "Vested benefits: the partner’s written consent",
+        text: "The assets are only paid out as capital if the spouse or registered partner consents in writing.",
+        source: "FZV art. 16 para. 3",
+      },
+    },
+    notes: "Good to know",
+    noteMonth:
+      "Each line names a month. Where the day matters, the text says so.",
+    noteRules:
+      "For the pension fund, these are the limits of the law. What your fund allows and which periods it sets is in its rules.",
+    noteTied:
+      "The reference age of the pension fund, pillar 3a and vested benefits is the same as the AHV’s.",
+    noteMissing:
+      "Not listed are the periods for buying into the pension fund, and everything about taxes.",
+    source:
+      "Sources: AHVG and AHVV as of 1 January 2026; BVG, BVV 2 and BVV 3 as of 1 January 2025; FZV as of 1 January 2024; AHV/IV leaflets 3.01, 3.04 and 3.06 as of 1 January 2026.",
+  },
 } satisfies Catalog;

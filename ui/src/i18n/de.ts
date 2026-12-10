@@ -415,6 +415,150 @@ export const de = {
     source:
       "Quellen: AHVG Art. 21, 34, 34ter, 35, 39, 40 und 40a, AHVV Art. 55ter und 56bis, Merkblätter 3.01 und 3.04 der AHV/IV. Beträge Stand {{year}}.",
   },
+  // The rules behind these texts and where they were read: see
+  // backend/internal/deadlines. Read 2026-12.
+  deadlines: {
+    kicker: "Fristen",
+    title: "Was bis wann zu tun ist",
+    intro:
+      "Auf dem Weg in die Pensionierung gibt es Termine, die sich nicht nachholen lassen. Hier stehen sie für dich, gerechnet aus dem Geburtsdatum und dem Zeitpunkt, den du für die AHV-Rente gewählt hast. Was nur das Reglement deiner Pensionskasse festlegt, steht ohne Datum da.",
+    dates: "Deine Termine",
+    datesOf: "Termine von {{name}}",
+    draw: {
+      early: "Gerechnet mit der AHV-Rente früher als zum Referenzalter.",
+      reference: "Gerechnet mit der AHV-Rente zum Referenzalter.",
+      late: "Gerechnet mit der AHV-Rente später als zum Referenzalter.",
+    },
+    change: "Zeitpunkt auf der Seite AHV ändern",
+    fixed:
+      "Früher oder später beziehen wird für diesen Jahrgang nicht gerechnet, siehe Seite AHV.",
+    span: "{{from}} bis {{until}}",
+    past: "vorbei",
+    since: "seither möglich",
+    open: "Ohne Datum",
+    unknown:
+      "Dafür braucht es das Geburtsdatum und das Geschlecht aus dem Gespräch.",
+    failed: "Die Fristen konnten nicht geladen werden.",
+    item: {
+      ahv_earliest: {
+        title: "AHV: Vorbezug frühestens ab diesem Monat",
+        text: "Die Altersrente lässt sich ab dem vollendeten 63. Altersjahr vorbeziehen, auf den Beginn jedes Monats.",
+        source: "AHVG Art. 40",
+      },
+      ahv_register: {
+        title: "AHV-Rente anmelden",
+        text: "Reiche die Anmeldung (Formular 318.370) etwa drei bis vier Monate vor dem Rentenbeginn bei der Ausgleichskasse ein. Sie braucht Zeit, um die Unterlagen zu beschaffen und die Rente zu berechnen.",
+        source: "Merkblatt 3.01 Ziff. 8, Merkblatt 3.04 Ziff. 6",
+      },
+      ahv_apply: {
+        title: "AHV-Vorbezug: letzter Tag für die Anmeldung",
+        text: "Die Anmeldung muss spätestens am letzten Tag dieses Monats eingereicht sein, und das musst du nachweisen können. Sonst beginnt die Rente einen Monat später. Rückwirkend lässt sich der Vorbezug nicht anmelden.",
+        source: "Merkblatt 3.04 Ziff. 6",
+      },
+      ahv_start: {
+        title: "AHV-Rente beginnt, wie gewählt",
+        text: "Der erste Monat mit Rente nach dem Zeitpunkt, den du auf der Seite AHV gewählt hast.",
+        source: "AHVG Art. 39 und 40",
+      },
+      ahv_contributions: {
+        title: "AHV-Beiträge bis Ende dieses Monats",
+        text: "Auch mit vorbezogener Rente bleibst du beitragspflichtig. Wer nicht mehr arbeitet, zahlt allenfalls Beiträge als Nichterwerbstätiger, bis zum Ende des Monats, in dem er das Referenzalter erreicht.",
+        source: "AHVG Art. 3, Merkblatt 3.04 Ziff. 8",
+      },
+      ahv_reference: {
+        title: "AHV-Rente zum Referenzalter ab diesem Monat",
+        text: "Der Anspruch auf die Rente ohne Kürzung und Zuschlag entsteht am ersten Tag des Monats, der auf das Erreichen des Referenzalters folgt.",
+        source: "AHVG Art. 21",
+      },
+      ahv_defer: {
+        title: "AHV-Aufschub spätestens jetzt erklären",
+        text: "Wer die Rente aufschieben will, muss das spätestens ein Jahr nach Erreichen des Referenzalters geltend machen: im Anmeldeformular 318.370 ankreuzen. Danach wird die Rente ohne Zuschlag festgesetzt.",
+        source: "AHVV Art. 55quater, Merkblatt 3.04 Ziff. 18 und 19",
+      },
+      ahv_call: {
+        title: "Aufgeschobene AHV-Rente abrufen",
+        text: "Die aufgeschobene Rente wird frühestens ab dem Monat ausbezahlt, der auf den Abruf folgt (Formular 318.386). Für den gewählten Beginn muss der Abruf spätestens in diesem Monat bei der Ausgleichskasse sein.",
+        source: "Merkblatt 3.04 Ziff. 21",
+      },
+      ahv_latest: {
+        title: "AHV-Aufschub endet spätestens",
+        text: "Länger als fünf Jahre lässt sich die Rente nicht aufschieben. Auch dann musst du sie schriftlich abrufen.",
+        source: "AHVG Art. 39, Merkblatt 3.04 Ziff. 22",
+      },
+      fund_earliest: {
+        title:
+          "Pensionskasse: frühester Altersrücktritt, den ein Reglement vorsehen darf",
+        text: "Kein Reglement darf den Altersrücktritt vor dem vollendeten 58. Altersjahr vorsehen. Ab dem vollendeten 63. Altersjahr steht der Vorbezug im Gesetz; ob es bei deiner Kasse früher geht, sagt ihr Reglement.",
+        source: "BVV 2 Art. 1i, BVG Art. 13",
+      },
+      fund_latest: {
+        title: "Pensionskasse: Aufschub endet spätestens",
+        text: "Die Altersleistung lässt sich nur aufschieben, solange du erwerbstätig bist, und höchstens bis zum vollendeten 70. Altersjahr.",
+        source: "BVG Art. 13 und 13b",
+      },
+      "3a_earliest": {
+        title: "Säule 3a: Bezug frühestens ab diesem Monat",
+        text: "Das Guthaben darf frühestens fünf Jahre vor Erreichen des Referenzalters ausbezahlt werden. Davor nur in besonderen Fällen, etwa für selbst bewohntes Wohneigentum.",
+        source: "BVV 3 Art. 3",
+      },
+      "3a_due": {
+        title: "Säule 3a wird fällig",
+        text: "Bei Erreichen des Referenzalters wird das Guthaben fällig, ausser du weist nach, dass du weiter erwerbstätig bist.",
+        source: "BVV 3 Art. 3",
+      },
+      "3a_latest": {
+        title: "Säule 3a: Aufschub endet spätestens",
+        text: "Wer weiter erwerbstätig ist, kann den Bezug höchstens fünf Jahre über das Referenzalter hinaus aufschieben.",
+        source: "BVV 3 Art. 3",
+      },
+      fz_earliest: {
+        title: "Freizügigkeit: Bezug frühestens ab diesem Monat",
+        text: "Das Guthaben auf einem Freizügigkeitskonto oder in einer Freizügigkeitspolice darf frühestens fünf Jahre vor Erreichen des Referenzalters ausbezahlt werden.",
+        source: "FZV Art. 16",
+      },
+      fz_due: {
+        title: "Freizügigkeit wird fällig",
+        text: "Bei Erreichen des Referenzalters wird das Guthaben fällig, ausser du weist nach, dass du weiter erwerbstätig bist.",
+        source: "FZV Art. 16",
+      },
+      fz_latest: {
+        title: "Freizügigkeit: Aufschub endet spätestens",
+        text: "Wer weiter erwerbstätig ist, kann den Bezug höchstens fünf Jahre über das Referenzalter hinaus aufschieben.",
+        source: "FZV Art. 16",
+      },
+      ahv_forecast: {
+        title: "Rentenvorausberechnung bestellen",
+        text: "Sie fehlt noch bei den Unterlagen. Die Ausgleichskasse rechnet sie auf Anfrage aus; ohne sie fehlt die Zahl für die Seite AHV.",
+        source: "Merkblatt 3.06 Ziff. 1",
+      },
+      fund_capital: {
+        title: "Pensionskasse: Frist für den Kapitalbezug",
+        text: "Das Reglement kann eine Frist vorsehen, bis wann der Kapitalbezug angemeldet sein muss. Wie lang sie ist, steht nur dort: nachschlagen oder bei der Kasse fragen.",
+        source: "BVG Art. 37 Abs. 4",
+      },
+      fund_consent: {
+        title: "Pensionskasse: schriftliche Zustimmung des Partners",
+        text: "Kapital zahlt die Kasse nur aus, wenn der Ehegatte oder der eingetragene Partner schriftlich zustimmt. Wie sie die Unterschrift verlangt, sagt die Kasse.",
+        source: "BVG Art. 37a",
+      },
+      fz_consent: {
+        title: "Freizügigkeit: schriftliche Zustimmung des Partners",
+        text: "Als Kapital wird das Guthaben nur ausbezahlt, wenn der Ehegatte oder der eingetragene Partner schriftlich zustimmt.",
+        source: "FZV Art. 16 Abs. 3",
+      },
+    },
+    notes: "Gut zu wissen",
+    noteMonth:
+      "Jede Zeile nennt einen Monat. Wo es auf den Tag ankommt, steht es im Text.",
+    noteRules:
+      "Bei der Pensionskasse stehen hier die Grenzen des Gesetzes. Was deine Kasse zulässt und welche Fristen sie setzt, steht in ihrem Reglement.",
+    noteTied:
+      "Das Referenzalter der Pensionskasse, der Säule 3a und der Freizügigkeit ist dasselbe wie bei der AHV.",
+    noteMissing:
+      "Nicht aufgeführt sind Fristen für Einkäufe in die Pensionskasse und alles, was die Steuern betrifft.",
+    source:
+      "Quellen: AHVG und AHVV Stand 1. Januar 2026; BVG, BVV 2 und BVV 3 Stand 1. Januar 2025; FZV Stand 1. Januar 2024; Merkblätter 3.01, 3.04 und 3.06 der AHV/IV Stand 1. Januar 2026.",
+  },
 };
 
 export type Catalog = typeof de;

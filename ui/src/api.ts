@@ -1,4 +1,5 @@
 import type { Forecast } from "./ahv/model";
+import type { Deadlines } from "./deadlines/model";
 import type { Profile } from "./entry/questions";
 import type { Comparison } from "./pension/model";
 
@@ -73,4 +74,9 @@ export const api = {
   // The AHV pensions drawn earlier or later, worked out the same way.
   forecast: async (): Promise<Forecast> =>
     (await (await send("GET", undefined, "/api/ahv")).json()) as Forecast,
+  // What is to do by when, read from the stored profile.
+  deadlines: async (): Promise<Deadlines> =>
+    (await (
+      await send("GET", undefined, "/api/deadlines")
+    ).json()) as Deadlines,
 };
