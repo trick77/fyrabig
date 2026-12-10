@@ -346,13 +346,40 @@ type draw struct {
 }
 
 func (s *Subject) draw() draw {
-	age, reason := s.reference()
-	d := draw{pension: s.Pension, ref: s.first(age)}
-	d.start = d.ref
-	if reason == "" {
-		d.start += s.offset(s.Choice)
+	t, _ := s.Timing()
+	return draw{pension: s.Pension, ref: t.Reference, start: t.Start}
+}
+
+// Timing is when a person's pension starts. Months are counted the way Month names them.
+type Timing struct {
+	// Age is the reference age in months, Reference the first month the pension is paid for at that age.
+	Age       int
+	Reference int
+	// Kind is the variant the household's sum is worked out with, Start the first month it pays. Without the
+	// flexible draw worked out (Flexible false) that is the reference age, whatever was chosen.
+	Kind     string
+	Start    int
+	Flexible bool
+}
+
+// Timing answers when the pension starts; false for someone whose date of birth or sex is not known.
+func (s *Subject) Timing() (Timing, bool) {
+	if !s.known() {
+		return Timing{}, false
 	}
-	return d
+	age, reason := s.reference()
+	t := Timing{Age: age, Reference: s.first(age), Kind: Reference, Flexible: reason == ""}
+	t.Start = t.Reference
+	if t.Flexible && (s.Choice == Early || s.Choice == Late) {
+		t.Kind = s.Choice
+		t.Start += s.offset(s.Choice)
+	}
+	return t, true
+}
+
+// Month names a month counted since year 0 as YYYY-MM.
+func Month(m int) string {
+	return month(m)
 }
 
 // entitled is the first month the person counts for the ceiling: from the reference age on, drawn or deferred, and
