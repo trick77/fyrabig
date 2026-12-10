@@ -1,6 +1,6 @@
 # fyrabig
 
-Self-hosted planning tool for the transition into retirement in Switzerland. One installation = one household. Product name in the UI: fyrabig, as the repo.
+Self-hosted planning tool for the transition into retirement in Switzerland. One account = one household. Product name in the UI: fyrabig, as the repo.
 
 ## Domain
 
@@ -24,7 +24,10 @@ Self-hosted planning tool for the transition into retirement in Switzerland. One
 - Stored names (database file, env vars, tables, localStorage keys) never carry the product's name.
 - Whatever `ship/kit` provides comes from kit. stdlib `net/http`, pure-Go SQLite, `CGO_ENABLED=0`.
 - Migrations: never edit an applied one, next number, DDL only. Schema: `docs/schema.md`, generated (`SCHEMADOC_UPDATE=1 go test ./... -run TestSchemaDoc` in `backend/`).
-- No sign-in yet: the server must not be reachable from outside the machine until `kit/auth` is in. Until then loopback is the default listen address, and a request under a name outside `BACKEND_HOSTS` is refused: without a sign-in, DNS rebinding would hand the profile to any web page.
+- Account: one partner of the household signs in; the other has no access of their own, on purpose. The entry conversation runs without an account, its answers in the browser only; the account is created after the last question and takes them along. Signing in drops a draft left in the browser: the account's profile wins.
+- No mail is ever sent: the email is an unverified sign-in name, a forgotten password is reset with the recovery code shown once. So registration cannot hide whether an address has an account; it is only metered.
+- Custom sign-in on `kit/auth` (cookie, bcrypt), not Authelia or OIDC: owner's choice. No session table: the account's epoch travels in the cookie, a changed password raises it.
+- The session cookie is Secure under every name but loopback: another name without TLS in front cannot sign in. A request under a name outside `BACKEND_HOSTS` is still refused.
 - A save carries the revision it was made from and gets 409 when another browser saved in between: a couple uses two devices, and the UI sends the whole document each time.
 - `mocks/` holds the approved design mocks, for reference only.
 - Gate: `make check`. Dev: `go run ./cmd/server` in `backend/`, `npm run dev` in `ui/`.
