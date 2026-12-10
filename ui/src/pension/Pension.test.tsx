@@ -57,14 +57,23 @@ describe("pension or capital", () => {
     fireEvent.click(screen.getByRole("button", { name: "Zum Vergleich" }));
     await screen.findByRole("heading", { name: "Rente oder Kapital?" });
     expect(location.pathname).toBe("/pension");
+    // The menu's entry stands for both pages behind it, the tab for this one.
     expect(screen.getByRole("button", { name: "Vorsorge" })).toHaveAttribute(
       "aria-current",
-      "page",
+      "true",
     );
+    expect(
+      screen.getByRole("button", { name: "Pensionskasse" }),
+    ).toHaveAttribute("aria-current", "page");
     fireEvent.click(screen.getByRole("button", { name: "Dein Stand" }));
     await screen.findByRole("heading", { name: "Das wissen wir, Jan." });
+    // The menu opens the first pillar, the tab leads on to the second.
     fireEvent.click(screen.getByRole("button", { name: "Vorsorge" }));
+    await screen.findByRole("heading", { name: "AHV: früher oder später?" });
+    expect(location.pathname).toBe("/ahv");
+    fireEvent.click(screen.getByRole("button", { name: "Pensionskasse" }));
     await screen.findByRole("heading", { name: "Rente oder Kapital?" });
+    expect(location.pathname).toBe("/pension");
   });
 
   it("is not there before the conversation is finished", async () => {
@@ -308,7 +317,7 @@ describe("pension or capital", () => {
       },
     };
     server.comparison = { me: JAN };
-    fireEvent.click(screen.getByRole("button", { name: "Vorsorge" }));
+    fireEvent.click(screen.getByRole("button", { name: "Zum Vergleich" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "an einem anderen Ort geändert",
     );

@@ -327,6 +327,92 @@ export const de = {
       "Wer verheiratet ist oder in eingetragener Partnerschaft lebt, braucht für die Auszahlung als Kapital die schriftliche Zustimmung des Partners.",
     source: "Quelle: BVG Art. 37 und 37a, Stand 1. Januar 2025.",
   },
+  tabs: { ahv: "AHV", pension: "Pensionskasse" },
+  // The rules behind these texts and where they were read: see
+  // backend/internal/ahv. The notes: partial pension while drawn early AHVG
+  // Art. 40 para. 4 and leaflet 3.04 no. 4 and 5; contributions no. 8;
+  // declaring a deferral AHVV Art. 55quater para. 1; lower rates for low
+  // incomes AHVG Art. 40a para. 3; splitting leaflet 3.01 no. 18; ceiling
+  // with incomplete contribution periods AHVV Art. 53bis; supplement for the
+  // transitional generation AHVG Art. 34bis para. 4; review of the rates
+  // AHVG Art. 39 para. 4 and 40a para. 2. Read 2026-12.
+  ahv: {
+    kicker: "Vorsorge",
+    title: "AHV: früher oder später?",
+    intro:
+      "Die Altersrente der AHV beginnt zum Referenzalter. Du kannst sie bis zu zwei Jahre früher beziehen, dann fällt sie tiefer aus, oder ein bis fünf Jahre aufschieben, dann fällt sie höher aus. Hier stehen die drei Zeitpunkte nebeneinander. Alle Beträge sind vor Steuern.",
+    figures: "Zahl aus der Rentenvorausberechnung",
+    figuresHint:
+      "Die Ausgleichskasse rechnet dir auf Anfrage aus, wie hoch deine Altersrente zum Referenzalter voraussichtlich ist. Trag die Monatsrente so ein, wie sie dort steht.",
+    pension: "Altersrente pro Monat zum Referenzalter, in Franken",
+    early: "«Früher» heisst: so viele Monate vor dem Referenzalter",
+    late: "«Später» heisst: so viele Monate nach dem Referenzalter",
+    reference: "Referenzalter: {{age}}. Die Rente beginnt im {{from}}.",
+    invalid: {
+      pension: "Ein Betrag pro Monat in ganzen Franken, höchstens {{max}}.",
+      months: "Eine Zahl zwischen {{min}} und {{max}}.",
+    },
+    transition:
+      "Frauen der Jahrgänge 1961 bis 1969 haben beim Vorbezug eigene Kürzungssätze und ohne Vorbezug einen Rentenzuschlag. Beides hängt vom Einkommen ab und wird hier noch nicht gerechnet: Du siehst nur die Rente zum Referenzalter.",
+    former:
+      "Für Frauen bis Jahrgang 1960 gilt das Referenzalter 64 des früheren Rechts. Früher oder später beziehen wird dafür nicht gerechnet.",
+    variants: "Die drei Zeitpunkte",
+    empty:
+      "Sobald die Monatsrente erfasst ist, stehen hier die Zeitpunkte nebeneinander.",
+    failed: "Die Berechnung konnte nicht geladen werden.",
+    kind: {
+      early: "Früher",
+      reference: "Zum Referenzalter",
+      late: "Später",
+    },
+    from: "Rente ab",
+    atAge: "Alter {{age}}",
+    age: "{{years}}",
+    ageMonths_one: "{{years}} Jahre und {{count}} Monat",
+    ageMonths_other: "{{years}} Jahre und {{count}} Monate",
+    reduction: "Kürzung",
+    supplement: "Zuschlag",
+    monthly: "Rente pro Monat",
+    yearly: "Rente pro Jahr, mit 13. Rente",
+    even: "Aufholpunkt",
+    use: "Für die Summe nehmen",
+    used: "Für die Summe gewählt",
+    method:
+      "Aufholpunkt: das Alter, ab dem der spätere Bezug insgesamt mehr ausbezahlt hat als der frühere. Verglichen wird jeweils mit dem Bezug zum Referenzalter. Gezählt sind die Monatsrenten, ohne Teuerung, Zins und Steuern.",
+    sum: "Zusammengezählt",
+    sumEmpty:
+      "Sobald für alle die Monatsrente erfasst ist, steht hier die Summe.",
+    sumHint: "Mit dem Zeitpunkt, den du oben gewählt hast.",
+    sumHintPair:
+      "Mit dem Zeitpunkt, den ihr oben für jeden gewählt habt. Die Tabelle zeigt, ab wann sich etwas ändert.",
+    together: "Zusammen pro Monat",
+    capped:
+      "Die beiden Renten eines Ehepaars betragen zusammen höchstens {{ceiling}} pro Monat (Plafonierung, Stand {{year}}). Sobald beide das Referenzalter erreicht haben oder vorbeziehen, werden beide anteilig gekürzt, auch wenn einer seine Rente aufschiebt. Der Zuschlag für den Aufschub kommt danach dazu, die Kürzung für den Vorbezug geht danach ab.",
+    uncapped:
+      "Eure beiden Renten liegen zusammen unter der Grenze von {{ceiling}} pro Monat, ab der die Renten eines Ehepaars gekürzt werden (Plafonierung, Stand {{year}}).",
+    sumAhv: "AHV pro Jahr, mit 13. Rente",
+    sumFund: "Pensionskasse pro Jahr, gemischter Weg",
+    sumTotal: "Zusammen pro Jahr",
+    fundMissing:
+      "Die Rente der Pensionskasse kommt dazu, sobald die Zahlen unter «Pensionskasse» erfasst sind.",
+    notes: "Gut zu wissen",
+    noteEarly:
+      "Die vorbezogene Rente ist bis zum Referenzalter meist etwas tiefer als hier gezeigt: Weil noch Beitragsjahre fehlen, zahlt die AHV in dieser Zeit eine Teilrente. Zum Referenzalter wird die Rente neu berechnet. Verlange für den Vorbezug eine eigene Vorausberechnung.",
+    noteContrib:
+      "Wer die Rente vorbezieht, zahlt bis zum Referenzalter weiter AHV-Beiträge.",
+    noteDefer:
+      "Den Aufschub musst du spätestens ein Jahr nach dem Referenzalter anmelden. Danach kannst du die Rente auf jeden Monat abrufen; eine feste Dauer legst du nicht im Voraus fest.",
+    noteLow:
+      "Für tiefe durchschnittliche Einkommen sieht das Gesetz tiefere Kürzungssätze beim Vorbezug vor. Das ist hier nicht berücksichtigt.",
+    noteCouple:
+      "Sobald beide Ehepartner das Referenzalter erreicht haben, teilt die AHV die Einkommen der Ehejahre hälftig auf und berechnet beide Renten neu. Nimm darum die Beträge, die die Vorausberechnung für diese Zeit nennt. Bei unvollständiger Beitragsdauer liegt die Plafonierungsgrenze tiefer; das ist hier nicht berücksichtigt.",
+    noteTransition:
+      "Der Rentenzuschlag für Frauen der Jahrgänge 1961 bis 1969 kommt zur Rente dazu und wird nicht plafoniert. Er ist in den Zahlen hier nicht enthalten.",
+    noteRates:
+      "Kürzungs- und Zuschlagssätze sind die heute gültigen. Der Bundesrat überprüft sie mindestens alle zehn Jahre.",
+    source:
+      "Quellen: AHVG Art. 21, 34, 34ter, 35, 39, 40 und 40a, AHVV Art. 55ter und 56bis, Merkblätter 3.01 und 3.04 der AHV/IV. Beträge Stand {{year}}.",
+  },
 };
 
 export type Catalog = typeof de;

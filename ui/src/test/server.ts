@@ -1,3 +1,4 @@
+import type { Forecast } from "../ahv/model";
 import { setFetcher } from "../api";
 import { type Profile, EMPTY } from "../entry/questions";
 import type { Comparison } from "../pension/model";
@@ -22,6 +23,10 @@ export interface FakeServer {
   compared: number;
   // Fail that request alone, while saves go through.
   failCompare: boolean;
+  // The same for GET /api/ahv.
+  forecast: Omit<Forecast, "revision" | "year" | "maximum">;
+  forecasted: number;
+  failForecast: boolean;
 }
 
 export function fakeServer(start: Profile = EMPTY): FakeServer {
@@ -34,6 +39,9 @@ export function fakeServer(start: Profile = EMPTY): FakeServer {
     comparison: {},
     compared: 0,
     failCompare: false,
+    forecast: {},
+    forecasted: 0,
+    failForecast: false,
   };
   const failed = (status: number) =>
     new Response(JSON.stringify({ error: "nope" }), { status });
@@ -45,6 +53,16 @@ export function fakeServer(start: Profile = EMPTY): FakeServer {
       return Response.json({
         revision: server.profile.revision,
         ...server.comparison,
+      });
+    }
+    if (url === "/api/ahv") {
+      server.forecasted++;
+      if (server.failForecast) return failed(500);
+      return Response.json({
+        revision: server.profile.revision,
+        year: 2026,
+        maximum: 2520,
+        ...server.forecast,
       });
     }
     switch (init?.method) {

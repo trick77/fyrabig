@@ -16,8 +16,12 @@ import {
 import { LANGUAGES, type Language, isLanguage, setLanguage } from "./i18n";
 import { Overview } from "./overview/Overview";
 import { Pension, patched } from "./pension/Pension";
+import { Ahv } from "./ahv/Ahv";
+import { patched as patchedAhv } from "./ahv/model";
 
-type View = "overview" | "pension" | "talk";
+type View = "overview" | "ahv" | "pension" | "talk";
+// The pages behind the menu's "pensions", first pillar first.
+const PENSIONS = ["ahv", "pension"] as const;
 // What went wrong with the last save, as a key of the catalog's status texts.
 type Notice = "saveFailed" | "refused" | "conflict";
 
@@ -26,11 +30,12 @@ type Notice = "saveFailed" | "refused" | "conflict";
 const TALK_PATH = "/conversation";
 const PATHS: Record<View, string> = {
   overview: "/",
+  ahv: "/ahv",
   pension: "/pension",
   talk: TALK_PATH,
 };
 const viewOf = (path: string): View =>
-  path === TALK_PATH ? "talk" : path === PATHS.pension ? "pension" : "overview";
+  (Object.keys(PATHS) as View[]).find((v) => PATHS[v] === path) ?? "overview";
 
 export default function App() {
   const { t, i18n } = useTranslation();
@@ -193,11 +198,18 @@ export default function App() {
       const completed = !active(answers, null);
       // A partner's figures go with the partner, like the answers about
       // them: a later partner is someone else.
-      const pension =
-        p.pension && !paired(answers)
-          ? { ...p.pension, partner: undefined }
-          : p.pension;
-      return { ...p, language: current(), answers, completed, pension };
+      const alone = <T extends { partner?: unknown }>(entries?: T) =>
+        entries && !paired(answers)
+          ? { ...entries, partner: undefined }
+          : entries;
+      return {
+        ...p,
+        language: current(),
+        answers,
+        completed,
+        pension: alone(p.pension),
+        ahv: alone(p.ahv),
+      };
     });
     if (stored) {
       setEditing(null);
@@ -249,6 +261,7 @@ export default function App() {
 
   // Until the conversation is finished there is nothing else to show.
   const shown: View = profile.completed ? view : "talk";
+  const pensions = (PENSIONS as readonly View[]).includes(shown);
   // An answer that no longer applies cannot be changed (questions.active).
   const edit =
     editing && visible(profile.answers).some((q) => q.key === editing)
@@ -269,9 +282,9 @@ export default function App() {
               {t("menu.overview")}
             </button>
             <button
-              className={shown === "pension" ? "on" : ""}
-              aria-current={shown === "pension" ? "page" : undefined}
-              onClick={() => go("pension")}
+              className={pensions ? "on" : ""}
+              aria-current={pensions ? "true" : undefined}
+              onClick={() => go(PENSIONS[0])}
             >
               {t("menu.pensions")}
             </button>
@@ -330,6 +343,34 @@ export default function App() {
           answers={profile.answers}
           onEdit={(k) => go("talk", k)}
           onPension={() => go("pension")}
+        />
+      )}
+      {load === "ready" && pensions && (
+        <nav className="tabs" aria-label={t("menu.pensions")}>
+          {PENSIONS.map((v) => (
+            <button
+              key={v}
+              className={shown === v ? "on" : ""}
+              aria-current={shown === v ? "page" : undefined}
+              onClick={() => go(v)}
+            >
+              {t(`tabs.${v}`)}
+            </button>
+          ))}
+        </nav>
+      )}
+      {load === "ready" && shown === "ahv" && (
+        <Ahv
+          profile={profile}
+          onChange={(change) =>
+            save((p) => {
+              const ahv = patchedAhv(p.ahv, change);
+              return JSON.stringify(ahv) === JSON.stringify(p.ahv)
+                ? null
+                : { ...p, ahv };
+            })
+          }
+          onNewer={refresh}
         />
       )}
       {load === "ready" && shown === "pension" && (

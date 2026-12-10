@@ -336,4 +336,82 @@ export const fr = {
       "Pour une personne mariée ou liée par un partenariat enregistré, le versement en capital exige le consentement écrit du conjoint ou du partenaire.",
     source: "Source : LPP art. 37 et 37a, état au 1er janvier 2025.",
   },
+  tabs: { ahv: "AVS", pension: "Caisse de pension" },
+  ahv: {
+    kicker: "Prévoyance",
+    title: "AVS : plus tôt ou plus tard ?",
+    intro:
+      "La rente de vieillesse de l’AVS commence à l’âge de référence. Tu peux l’anticiper de deux ans au plus, elle est alors plus basse, ou l’ajourner d’un à cinq ans, elle est alors plus élevée. Les trois moments sont ici côte à côte. Tous les montants s’entendent avant impôts.",
+    figures: "Montant du calcul anticipé de la rente",
+    figuresHint:
+      "Sur demande, la caisse de compensation calcule à combien s’élèvera probablement ta rente de vieillesse à l’âge de référence. Reporte la rente mensuelle telle qu’elle y figure.",
+    pension: "Rente de vieillesse par mois à l’âge de référence, en francs",
+    early: "« Plus tôt » signifie : autant de mois avant l’âge de référence",
+    late: "« Plus tard » signifie : autant de mois après l’âge de référence",
+    reference: "Âge de référence : {{age}}. La rente commence en {{from}}.",
+    invalid: {
+      pension: "Un montant par mois en francs entiers, au plus {{max}}.",
+      months: "Un nombre entre {{min}} et {{max}}.",
+    },
+    transition:
+      "Les femmes nées de 1961 à 1969 ont leurs propres taux de réduction en cas d’anticipation et, sans anticipation, un supplément de rente. Les deux dépendent du revenu et ne sont pas encore calculés ici : tu ne vois que la rente à l’âge de référence.",
+    former:
+      "Pour les femmes nées jusqu’en 1960, l’âge de référence est de 64 ans selon l’ancien droit. L’anticipation et l’ajournement ne sont pas calculés dans ce cas.",
+    variants: "Les trois moments",
+    empty:
+      "Dès que la rente mensuelle est saisie, les moments figurent ici côte à côte.",
+    failed: "Le calcul n’a pas pu être chargé.",
+    kind: {
+      early: "Plus tôt",
+      reference: "À l’âge de référence",
+      late: "Plus tard",
+    },
+    from: "Rente dès",
+    atAge: "Âge {{age}}",
+    age: "{{years}}",
+    ageMonths_one: "{{years}} ans et {{count}} mois",
+    ageMonths_other: "{{years}} ans et {{count}} mois",
+    reduction: "Réduction",
+    supplement: "Supplément",
+    monthly: "Rente par mois",
+    yearly: "Rente par an, avec la 13e rente",
+    even: "Point de rattrapage",
+    use: "Prendre pour la somme",
+    used: "Choisi pour la somme",
+    method:
+      "Point de rattrapage : l’âge à partir duquel la rente touchée plus tard a versé davantage au total que celle touchée plus tôt. La comparaison se fait chaque fois avec la rente à l’âge de référence. Sont comptées les rentes mensuelles, sans renchérissement, intérêts ni impôts.",
+    sum: "Additionné",
+    sumEmpty:
+      "Dès que la rente mensuelle est saisie pour tous, la somme figure ici.",
+    sumHint: "Avec le moment que tu as choisi ci-dessus.",
+    sumHintPair:
+      "Avec le moment que vous avez choisi ci-dessus pour chacun. Le tableau montre à partir de quand quelque chose change.",
+    together: "Ensemble par mois",
+    capped:
+      "Les deux rentes d’un couple marié s’élèvent ensemble à {{ceiling}} par mois au plus (plafonnement, état {{year}}). Dès que les deux ont atteint l’âge de référence ou anticipent leur rente, les deux rentes sont réduites en proportion, même si l’un ajourne la sienne. Le supplément d’ajournement s’ajoute ensuite, la réduction pour anticipation est déduite ensuite.",
+    uncapped:
+      "Vos deux rentes restent ensemble en dessous de la limite de {{ceiling}} par mois à partir de laquelle les rentes d’un couple marié sont réduites (plafonnement, état {{year}}).",
+    sumAhv: "AVS par an, avec la 13e rente",
+    sumFund: "Caisse de pension par an, voie mixte",
+    sumTotal: "Ensemble par an",
+    fundMissing:
+      "La rente de la caisse de pension s’y ajoute dès que les chiffres sont saisis sous « Caisse de pension ».",
+    notes: "Bon à savoir",
+    noteEarly:
+      "Jusqu’à l’âge de référence, la rente anticipée est le plus souvent un peu plus basse que celle indiquée ici : comme des années de cotisation manquent encore, l’AVS verse une rente partielle durant cette période. À l’âge de référence, la rente est recalculée. Demande un calcul anticipé propre à l’anticipation.",
+    noteContrib:
+      "Qui anticipe sa rente continue de payer des cotisations AVS jusqu’à l’âge de référence.",
+    noteDefer:
+      "L’ajournement doit être annoncé au plus tard un an après l’âge de référence. Ensuite, tu peux demander la rente pour n’importe quel mois ; tu ne fixes pas de durée à l’avance.",
+    noteLow:
+      "Pour les revenus moyens bas, la loi prévoit des taux de réduction plus faibles en cas d’anticipation. Il n’en est pas tenu compte ici.",
+    noteCouple:
+      "Dès que les deux conjoints ont atteint l’âge de référence, l’AVS partage par moitié les revenus des années de mariage et recalcule les deux rentes. Prends donc les montants que le calcul anticipé indique pour cette période. Si la durée de cotisation est incomplète, la limite du plafonnement est plus basse ; il n’en est pas tenu compte ici.",
+    noteTransition:
+      "Le supplément de rente pour les femmes nées de 1961 à 1969 s’ajoute à la rente et n’est pas plafonné. Il n’est pas compris dans les chiffres présentés ici.",
+    noteRates:
+      "Les taux de réduction et d’augmentation sont ceux en vigueur aujourd’hui. Le Conseil fédéral les réexamine au moins tous les dix ans.",
+    source:
+      "Sources : LAVS art. 21, 34, 34ter, 35, 39, 40 et 40a, RAVS art. 55ter et 56bis, mémentos 3.01 et 3.04 de l’AVS/AI. Montants : état {{year}}.",
+  },
 } satisfies Catalog;
