@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/trick77/fyrabig/backend/internal/ahv"
 	"github.com/trick77/fyrabig/backend/internal/pension"
 )
 
@@ -35,6 +36,13 @@ func TestValidateAccepts(t *testing.T) {
 			Me:      &pension.Person{Capital: 500_000},
 			Partner: &pension.Person{Age: 64, Capital: 200_000, Pension: 11_000},
 		}},
+		"forecast half entered": {
+			Answers: Answers{Sex: "female", PartnerSex: "male"},
+			AHV: &ahv.Inputs{
+				Me:      &ahv.Person{Early: 24, Late: 60},
+				Partner: &ahv.Person{Pension: 2100, Early: 1, Late: 12, Choice: "late"},
+			},
+		},
 		"unmarried, a tax return each": {Answers: Answers{
 			Household: "unmarried",
 			Docs:      &Groups{Me: []string{"tax_return"}, Partner: []string{"tax_return"}},
@@ -76,6 +84,20 @@ func TestValidateRejects(t *testing.T) {
 		},
 		"pension.partner.pension": func(p *Profile) {
 			p.Pension = &pension.Inputs{Share: 50, Partner: &pension.Person{Capital: 1000, Pension: 1001}}
+		},
+		"answers.sex":        func(p *Profile) { p.Answers.Sex = "f" },
+		"answers.partnerSex": func(p *Profile) { p.Answers.PartnerSex = "x" },
+		"ahv.me.pension": func(p *Profile) {
+			p.AHV = &ahv.Inputs{Me: &ahv.Person{Pension: 30_000, Early: 24, Late: 60}}
+		},
+		"ahv.me.early": func(p *Profile) {
+			p.AHV = &ahv.Inputs{Me: &ahv.Person{Early: 25, Late: 60}}
+		},
+		"ahv.partner.late": func(p *Profile) {
+			p.AHV = &ahv.Inputs{Partner: &ahv.Person{Early: 1, Late: 11}}
+		},
+		"ahv.partner.choice": func(p *Profile) {
+			p.AHV = &ahv.Inputs{Partner: &ahv.Person{Early: 1, Late: 12, Choice: "never"}}
 		},
 	} {
 		p := full()

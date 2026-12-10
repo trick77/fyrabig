@@ -253,6 +253,110 @@ func TestPensionStoreFailureIs500(t *testing.T) {
 	}
 }
 
+func getAHV(t *testing.T, h http.Handler) Forecast {
+	t.Helper()
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/ahv", nil))
+	if w.Code != http.StatusOK {
+		t.Fatalf("ahv: status=%d body=%s", w.Code, w.Body)
+	}
+	var f Forecast
+	if err := json.Unmarshal(w.Body.Bytes(), &f); err != nil {
+		t.Fatal(err)
+	}
+	return f
+}
+
+// save stores body on top of whatever is there.
+func save(t *testing.T, h http.Handler, body string) {
+	t.Helper()
+	var p Profile
+	if err := json.Unmarshal(call(h, http.MethodGet, "").Body.Bytes(), &p); err != nil {
+		t.Fatal(err)
+	}
+	body = fmt.Sprintf(`{"revision":%d,%s`, p.Revision, strings.TrimPrefix(strings.TrimSpace(body), "{"))
+	if w := call(h, http.MethodPut, body); w.Code != http.StatusOK {
+		t.Fatalf("put: status=%d body=%s", w.Code, w.Body)
+	}
+}
+
+func TestAHV(t *testing.T) {
+	h, _ := rig(t)
+	if f := getAHV(t, h); f.Me != nil || f.Household != nil || f.Fund != nil || f.Year != 2026 || f.Maximum != 2520 {
+		t.Fatalf("fresh installation: %+v", f)
+	}
+
+	// Known who, nothing entered: the reference age only.
+	save(t, h, `{"answers":{"birth":"1966-03-15","sex":"male","household":"single"}}`)
+	f := getAHV(t, h)
+	if f.Revision != 1 || f.Me == nil || f.Me.From != "2031-04" || f.Me.Variants != nil || f.Household != nil {
+		t.Fatalf("no pension yet: %+v", f)
+	}
+
+	save(t, h, `{"answers":{"birth":"1966-03-15","sex":"male","household":"single"},
+		"ahv":{"me":{"pension":2000,"early":24,"late":60,"choice":"late"}},
+		"pension":{"share":50,"return":0,"me":{"age":65,"capital":500000,"pension":30000}}}`)
+	f = getAHV(t, h)
+	if len(f.Me.Variants) != 3 || f.Me.Variants[0].Monthly != 1728 {
+		t.Fatalf("variants: %+v", f.Me.Variants)
+	}
+	// Deferred five years: 2630 a month, 13 times a year; half the fund's pension stays in the mix.
+	if f.Household == nil || f.Household.Yearly != 34190 || f.Fund == nil || *f.Fund != 15_000 {
+		t.Errorf("household %+v fund %v", f.Household, f.Fund)
+	}
+}
+
+func TestAHVOfAHousehold(t *testing.T) {
+	entries := `"ahv":{"me":{"pension":2520,"early":24,"late":60},"partner":{"pension":2520,"early":24,"late":60}},
+		"pension":{"share":50,"return":0,"me":{"age":65,"capital":500000,"pension":30000},
+		"partner":{"age":64,"capital":200000,"pension":11000}}`
+	cases := []struct {
+		household string
+		partner   bool
+		monthly   int64
+		fund      int64
+	}{
+		{"married", true, 3780, 20_500},
+		{"registered", true, 3780, 20_500},
+		{"unmarried", true, 5040, 20_500},
+		// A former partner's entries stay in the document and count for nothing.
+		{"single", false, 2520, 15_000},
+	}
+	for _, c := range cases {
+		h, _ := rig(t)
+		save(t, h, fmt.Sprintf(`{"answers":{"birth":"1966-03-15","sex":"male","household":%q,
+			"partnerBirth":"1970-07-01","partnerSex":"female"},%s}`, c.household, entries))
+		f := getAHV(t, h)
+		if (f.Partner != nil) != c.partner || f.Household == nil || f.Household.Monthly != c.monthly {
+			t.Errorf("%s: partner %v household %+v", c.household, f.Partner, f.Household)
+		}
+		if f.Fund == nil || *f.Fund != c.fund {
+			t.Errorf("%s: fund %v, want %d", c.household, f.Fund, c.fund)
+		}
+	}
+}
+
+func TestAHVWaitsForThePartner(t *testing.T) {
+	h, _ := rig(t)
+	// The partner's sex is not asked yet: no reference age for her, and no sum for the couple.
+	save(t, h, `{"answers":{"birth":"1966-03-15","sex":"male","household":"married","partnerBirth":"1970-07-01"},
+		"ahv":{"me":{"pension":2000,"early":24,"late":60},"partner":{"pension":1800,"early":24,"late":60}}}`)
+	f := getAHV(t, h)
+	if f.Me == nil || len(f.Me.Variants) != 3 || f.Partner != nil || f.Household != nil {
+		t.Errorf("got %+v", f)
+	}
+}
+
+func TestAHVStoreFailureIs500(t *testing.T) {
+	mux := http.NewServeMux()
+	(&API{Store: broken{}}).Register(mux)
+	w := httptest.NewRecorder()
+	mux.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/ahv", nil))
+	if w.Code != http.StatusInternalServerError {
+		t.Errorf("status=%d, want 500", w.Code)
+	}
+}
+
 func TestStoreFailureIs500(t *testing.T) {
 	for name, b := range map[string]broken{"failing": {}, "corrupt": {doc: "not json"}} {
 		mux := http.NewServeMux()

@@ -10,6 +10,7 @@ import (
 
 	"github.com/trick77/ship/kit/httpx"
 
+	"github.com/trick77/fyrabig/backend/internal/ahv"
 	"github.com/trick77/fyrabig/backend/internal/pension"
 	"github.com/trick77/fyrabig/backend/internal/store"
 )
@@ -37,6 +38,7 @@ func (a *API) Register(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/profile", a.put)
 	mux.HandleFunc("DELETE /api/profile", a.delete)
 	mux.HandleFunc("GET /api/pension", a.pension)
+	mux.HandleFunc("GET /api/ahv", a.ahv)
 }
 
 // Comparison is the pension comparison of the stored profile, with the revision it was worked out from: the client
@@ -64,6 +66,71 @@ func (a *API) pension(w http.ResponseWriter, r *http.Request) {
 		c.Result = pension.Compare(in)
 	}
 	httpx.WriteJSON(w, http.StatusOK, c)
+}
+
+// Forecast is the AHV pensions of the stored profile, with the revision it was worked out from.
+type Forecast struct {
+	Revision int64 `json:"revision"`
+	ahv.Result
+	// Fund is what the pension funds pay a year in the mix the household chose under pension or capital, as far as
+	// statements are entered; nil without any.
+	Fund *int64 `json:"fund,omitempty"`
+}
+
+// ahv answers the AHV pensions drawn earlier or later. Whoever's date of birth or sex the conversation has not asked
+// yet is left out.
+func (a *API) ahv(w http.ResponseWriter, r *http.Request) {
+	p, err := a.load(r.Context())
+	if err != nil {
+		httpx.ServerError(w, r, err, "could not read the profile")
+		return
+	}
+	in := ahv.Inputs{}
+	if p.AHV != nil {
+		in = *p.AHV
+	}
+	ans := p.Answers
+	alone := ans.Household == "" || ans.Household == "single"
+	var partner *ahv.Subject
+	if !alone {
+		partner = subject(ans.PartnerBirth, ans.PartnerSex, in.Partner)
+	}
+	joint := ans.Household == "married" || ans.Household == "registered"
+	f := Forecast{
+		Revision: p.Revision,
+		Result:   ahv.Compare(subject(ans.Birth, ans.Sex, in.Me), partner, joint, a.now().Year()),
+	}
+	if p.Pension != nil {
+		funds := *p.Pension
+		if alone {
+			funds.Partner = nil
+		}
+		c := pension.Compare(funds)
+		for _, person := range []*pension.PersonResult{c.Me, c.Partner} {
+			if person == nil {
+				continue
+			}
+			if f.Fund == nil {
+				f.Fund = new(int64)
+			}
+			// The mix is the middle one of the three variants.
+			*f.Fund += person.Variants[1].Pension
+		}
+	}
+	httpx.WriteJSON(w, http.StatusOK, f)
+}
+
+// subject is a person for the AHV calculation. Without a date of birth or sex it comes back unknown rather than
+// nil: the person is part of the household all the same.
+func subject(birth, sex string, in *ahv.Person) *ahv.Subject {
+	s := &ahv.Subject{Female: sex == Female}
+	if in != nil {
+		s.Person = *in
+	}
+	if d, err := time.Parse(time.DateOnly, birth); err == nil && sex != "" {
+		s.Birth = d
+	}
+	return s
 }
 
 // get answers the stored profile, or an empty one when nothing was saved yet: a fresh installation is not an error.
