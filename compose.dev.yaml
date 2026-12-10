@@ -1,0 +1,51 @@
+# Local: the image built from this checkout, on the machine's loopback, no proxy and no TLS.
+#
+#   docker compose -f compose.dev.yaml up --build --remove-orphans  # UI on http://localhost:8080
+#   docker compose -f compose.dev.yaml down
+#
+# For work on the code, `go run` + `npm run dev` are quicker (README); this is the whole image as it ships.
+# Production is compose.yaml: the released image behind Traefik.
+#
+# Sign-in works here without TLS because the server is called as localhost: under that name alone the session
+# cookie is not Secure. Reach it under another name (the machine's LAN address) and no browser keeps the session.
+services:
+  # Pre-creates ./data with the ownership the container's uid needs (the "user:" of app below).
+  init:
+    image: alpine
+    command: chown -R 65532:65532 /data
+    volumes:
+      - ./data:/data
+
+  app:
+    build:
+      context: .
+      dockerfile: Containerfile
+    # distroless nonroot's own uid, never 1000 (the host's first user).
+    user: "65532:65532"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    # Nothing from .env: that file is production's (PUBLIC_FQDN), and here no name but localhost applies. No proxy
+    # in front, so none is trusted.
+    environment:
+      BACKEND_HOSTS: ""
+      BACKEND_TRUSTED_PROXIES: "0"
+      BACKEND_REGISTRATION: open
+      BACKEND_LOG_LEVEL: debug
+    healthcheck:
+      # Exec form: distroless has no shell.
+      test: ["CMD", "/app/server", "-healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    # The same ./data as production's: app.db and session.key.
+    volumes:
+      - ./data:/data
+    # The machine's loopback only: plain HTTP is not for the network.
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      init:
+        condition: service_completed_successfully
