@@ -7,6 +7,7 @@ package tax
 
 import (
 	"cmp"
+	"maps"
 	"slices"
 )
 
@@ -134,11 +135,14 @@ type canton struct {
 	tariff func(year int) int
 	// churchless is a canton whose churches levy no tax.
 	churchless bool
+	// taxable is what the canton taxes of one year's benefits, given by person, where that is not their sum: a
+	// limit below which one person's benefits stay free. Nil for a canton that taxes the sum.
+	taxable func(byPerson []int64) int64
 }
 
 var cantons = map[string]canton{
 	"AG": {tax: aargau, rates: aargauRates, tariff: func(year int) int { return edition(aargauTariffs, year) }},
-	"BE": {tax: bern, rates: bernRates, tariff: func(year int) int { return edition(bernTariffs, year) }},
+	"BE": {tax: bern, rates: bernRates, tariff: func(year int) int { return edition(bernTariffs, year) }, taxable: bernTaxable},
 	"GE": {tax: geneva, rates: genevaRates, tariff: func(year int) int { return edition(genevaTariffs, year) }, churchless: true},
 	"SG": {tax: stGallen, rates: stGallenParishes, tariff: func(year int) int { return edition(stGallenRates, year) }},
 	"VD": {tax: vaud, rates: vaudRates, tariff: func(year int) int { return edition(vaudTariffs, year) }, churchless: true},
@@ -148,11 +152,12 @@ var cantons = map[string]canton{
 // anyYear stands for no year in particular: its edition is the latest on record.
 const anyYear = 9999
 
-// unit is who is taxed as one: a person, or a couple taxed jointly.
+// unit is who is taxed as one: a person, or a couple taxed jointly. amounts is what each of them draws in a year,
+// by year and owner.
 type unit struct {
 	married     bool
 	confessions []string
-	amounts     map[int]int64
+	amounts     map[int]map[string]int64
 }
 
 // Compare works out both variants. Assets without an amount or a year are left out, as are a partner's where no
@@ -187,7 +192,7 @@ func Compare(in Inputs, h Household) Result {
 		}
 		u := units[key]
 		if u == nil {
-			u = &unit{married: h.Joint, amounts: map[int]int64{}}
+			u = &unit{married: h.Joint, amounts: map[int]map[string]int64{}}
 			switch {
 			case h.Joint:
 				u.confessions = []string{in.Confession, in.PartnerConfession}
@@ -198,7 +203,10 @@ func Compare(in Inputs, h Household) Result {
 			}
 			units[key] = u
 		}
-		u.amounts[a.Year] += a.Amount
+		if u.amounts[a.Year] == nil {
+			u.amounts[a.Year] = map[string]int64{}
+		}
+		u.amounts[a.Year][a.Owner] += a.Amount
 		if first == 0 || a.Year < first {
 			first = a.Year
 		}
@@ -218,30 +226,43 @@ func Compare(in Inputs, h Household) Result {
 		res.Editions.Canton = c.tariff(last)
 	}
 
-	levy := func(amount int64, u *unit, year int) Levels {
-		l := Levels{Federal: francs(federal(amount, u.married, year))}
+	levy := func(byPerson []int64, u *unit, year int) (amount int64, l Levels) {
+		for _, a := range byPerson {
+			amount += a
+		}
+		l.Federal = francs(federal(amount, u.married, year))
 		if cantonal {
-			ct, mu, ch := c.tax(amount, u.married, year, m, u.confessions)
+			taxed := amount
+			if c.taxable != nil {
+				taxed = c.taxable(byPerson)
+			}
+			ct, mu, ch := c.tax(taxed, u.married, year, m, u.confessions)
 			l.Canton, l.Municipality, l.Church = francs(ct), francs(mu), francs(ch)
 		}
 		l.Total = l.Federal + l.Canton + l.Municipality + l.Church
-		return l
+		return amount, l
 	}
 	variant := func(year func(int) int) *Variant {
 		byYear := map[int]*Year{}
 		for _, u := range units {
-			sums := map[int]int64{}
-			for y, amount := range u.amounts {
-				sums[year(y)] += amount
+			sums := map[int]map[string]int64{}
+			for y, byOwner := range u.amounts {
+				if sums[year(y)] == nil {
+					sums[year(y)] = map[string]int64{}
+				}
+				for owner, amount := range byOwner {
+					sums[year(y)][owner] += amount
+				}
 			}
-			for y, amount := range sums {
+			for y, byOwner := range sums {
 				entry := byYear[y]
 				if entry == nil {
 					entry = &Year{Year: y}
 					byYear[y] = entry
 				}
+				amount, levels := levy(slices.Collect(maps.Values(byOwner)), u, y)
 				entry.Amount += amount
-				entry.add(levy(amount, u, y))
+				entry.add(levels)
 			}
 		}
 		v := &Variant{}

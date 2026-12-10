@@ -4,8 +4,9 @@
 //	go run ./cmd/taxdata -municipalities snapshot.csv -date 2026-01-01 -out internal/tax/data
 //	go run ./cmd/taxdata -canton BE -multipliers gemeindeanlagen_de_fr.xlsx -year 2026 -out internal/tax/data
 //
-// What a file stands for goes into its name; the one it replaces is removed. Cantons whose list has no BFS numbers
-// are matched by name against the directory of municipalities in -out, so that one comes first.
+// What a file stands for goes into its name; the one it replaces is removed. A list has to name every municipality
+// the directory of municipalities in -out has for the canton, and one without BFS numbers is matched against it by
+// name: the directory comes first.
 //
 // The downloads:
 //   - municipalities: the official directory of municipalities of the Federal Statistical Office (BFS), as it stands
@@ -71,6 +72,12 @@ func run(args []string) error {
 		}
 		directory = converted.Bytes()
 		files = append(files, file{"municipalities_", *date, directory})
+	}
+	if *multipliers == "" && (*canton != "" || *year != 0) {
+		return errors.New("-canton and -year need -multipliers, the canton's list")
+	}
+	if *municipalities == "" && *multipliers == "" {
+		return errors.New("nothing to convert: name -municipalities or -multipliers")
 	}
 	if *multipliers != "" {
 		convert, ok := cantons[*canton]

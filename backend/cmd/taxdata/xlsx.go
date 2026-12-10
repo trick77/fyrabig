@@ -4,8 +4,10 @@ import (
 	"archive/zip"
 	"bytes"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"path"
 	"strings"
 )
@@ -44,21 +46,27 @@ func sheet(workbook []byte, name string) ([]map[string]string, error) {
 		}
 		for _, r := range rels.Relationships {
 			if r.ID == s.ID {
-				file = path.Join("xl", r.Target)
+				// A target is relative to the workbook's folder, or from the root with a leading slash.
+				if abs, ok := strings.CutPrefix(r.Target, "/"); ok {
+					file = path.Clean(abs)
+				} else {
+					file = path.Join("xl", r.Target)
+				}
 			}
 		}
 	}
 	if file == "" {
 		return nil, fmt.Errorf("no sheet %q", name)
 	}
-	// Texts are kept once for the whole workbook and referred to by their place.
+	// Texts are kept once for the whole workbook and referred to by their place; a workbook of numbers and inline
+	// texts alone has no such part.
 	var shared struct {
 		Items []struct {
 			Texts []string `xml:"t"`
 			Runs  []string `xml:"r>t"`
 		} `xml:"si"`
 	}
-	if err := part(z, "xl/sharedStrings.xml", &shared); err != nil {
+	if err := part(z, "xl/sharedStrings.xml", &shared); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return nil, err
 	}
 	var data struct {

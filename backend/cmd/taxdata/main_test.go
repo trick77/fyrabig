@@ -126,12 +126,48 @@ func refused(t *testing.T, convert converter, year int, places map[string]int, d
 	}
 }
 
+// A workbook of numbers and inline texts has no table of shared texts, and may name its sheet from the root.
+func TestSheetWithoutSharedTexts(t *testing.T) {
+	const ns = `xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"`
+	for name, target := range map[string]string{"relative": "worksheets/sheet1.xml", "from the root": "/xl/worksheets/sheet1.xml"} {
+		var buf bytes.Buffer
+		z := zip.NewWriter(&buf)
+		for file, content := range map[string]string{
+			"xl/workbook.xml": `<workbook ` + ns + ` xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>` +
+				`<sheet name="List" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+			"xl/_rels/workbook.xml.rels": `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+				`<Relationship Id="rId1" Target="` + target + `"/></Relationships>`,
+			"xl/worksheets/sheet1.xml": `<worksheet ` + ns + `><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Bern</t></is></c>` +
+				`<c r="B1"><v>1.54</v></c></row></sheetData></worksheet>`,
+		} {
+			w, err := z.Create(file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := w.Write([]byte(content)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := z.Close(); err != nil {
+			t.Fatal(err)
+		}
+		rows, err := sheet(buf.Bytes(), "List")
+		if err != nil || len(rows) != 1 || rows[0]["A"] != "Bern" || rows[0]["B"] != "1.54" {
+			t.Errorf("%s: rows %v, err %v", name, rows, err)
+		}
+	}
+}
+
 func TestZurich(t *testing.T) {
 	// Each church's multiplier stands alone; a second value marks the municipality as varying.
 	if got, want := converted(t, Zurich, []byte(zurichSeries), 2026, nil), "5,9200,1400,1300,1400,0\n20,11200,1100,1000,1400,1\n"; got != want {
 		t.Errorf("got\n%swant\n%s", got, want)
 	}
 	head := strings.SplitN(zurichSeries, "\n", 2)[0] + "\n"
+	// A municipality of the directory the series has no row for.
+	if _, err := Zurich([]byte(zurichSeries), 2026, map[string]int{"DORF": 20, "AEUGST AM ALBIS": 5, "ZURICH": 261}); err == nil {
+		t.Error("a municipality missing: want an error")
+	}
 	refused(t, Zurich, 2026, nil, map[string][]byte{
 		"year not in it":       []byte(head + "2025,5,\"Aeugst a.A.\",90,0,0,104,0,0,103,0,0,104,0,0,103.5\n"),
 		"no multiplier":        []byte(head + "2026,5,\"Aeugst a.A.\",,0,0,106,0,0,105,0,0,106,0,0,105.67\n"),
@@ -160,6 +196,9 @@ func TestBern(t *testing.T) {
 	want := "304,14500,2185,1900,2760,1\n305,16000,1600,1900,2800,0\n351,15400,1871,1900,2800,0\n"
 	if got := converted(t, Bern, workbook(t, "Daten Gde", rows), 2026, nil); got != want {
 		t.Errorf("got\n%swant\n%s", got, want)
+	}
+	if _, err := Bern(workbook(t, "Daten Gde", rows), 2026, map[string]int{"BERN": 351, "KALLNACH": 304, "KAPPELEN": 305, "THUN": 942}); err == nil {
+		t.Error("a municipality missing: want an error")
 	}
 	refused(t, Bern, 2026, nil, map[string][]byte{
 		"no workbook":    []byte("no zip"),
@@ -274,13 +313,16 @@ Aarau             ref. Kirche Rohr
 		"unknown municipality": []byte(list + "Atlantis                       96         15         19          25\n"),
 		"municipality missing": []byte(strings.Replace(list, "Arni (AG)", "", 1)),
 		"municipality twice":   []byte(list + "Aarau                          96         15         19          25\n"),
+		"another year's list":  []byte(strings.Replace(list, "Jahr 2026", "Jahr 2025", 1)),
 		"not the list":         []byte("some other text"),
 	})
 }
 
 func TestStGallen(t *testing.T) {
 	places := map[string]int{"ST. GALLEN": 3203, "WITTENBACH": 3204, "ALTSTATTEN": 3251, "PFAFERS": 3294}
-	list := `Die Kantonssteuer beträgt 105 Prozent.
+	list := `Steuerfüsse der Gemeinden des Kantons St. Gallen im Jahr 2026
+
+Die Kantonssteuer beträgt 105 Prozent.
 
 Der Steuerfuss für Angehörige der christkatholischen Kirchgemeinde beträgt im ganzen
 Kanton 24 Prozent.
@@ -303,9 +345,12 @@ Pfäfers               0.8        136         24               22             26
 	if got := converted(t, StGallen, []byte(list), 2026, places); got != want {
 		t.Errorf("got\n%swant\n%s", got, want)
 	}
+	title := strings.SplitN(list, "\n", 2)[0] + "\n"
 	body := strings.SplitN(list, "Gemeinde ", 2)[1]
 	refused(t, StGallen, 2026, places, map[string][]byte{
-		"no remark on the Christ Catholics": []byte("Gemeinde " + body),
+		"no remark on the Christ Catholics": []byte(title + "Gemeinde " + body),
+		"another year's list":               []byte(strings.Replace(list, "Jahr 2026", "Jahr 2025", 1)),
+		"no title":                          []byte(strings.TrimPrefix(list, title)),
 		"unknown municipality":              []byte(list + "Atlantis              0.8        136         24               22             265          263\n"),
 		"municipality missing":              []byte(strings.Replace(list, "Wittenbach", "", 1)),
 		"a part first":                      []byte(strings.Replace(list, "St. Gallen                              0.8        138             --              --               --             --\n", "", 1)),
@@ -358,6 +403,8 @@ func TestRun(t *testing.T) {
 		"no date":            {"-municipalities", snap, "-out", dir},
 		"no year":            {"-canton", "ZH", "-multipliers", series, "-out", dir},
 		"no canton":          {"-multipliers", series, "-year", "2026", "-out", dir},
+		"no list":            {"-canton", "ZH", "-year", "2026", "-out", dir},
+		"nothing to convert": {"-out", dir},
 		"canton not in":      {"-canton", "XX", "-multipliers", series, "-year", "2026", "-out", dir},
 		"missing snapshot":   {"-municipalities", filepath.Join(dir, "none.csv"), "-date", "2027-01-01", "-out", dir},
 		"missing list":       {"-canton", "ZH", "-multipliers", filepath.Join(dir, "none.csv"), "-year", "2026", "-out", dir},
