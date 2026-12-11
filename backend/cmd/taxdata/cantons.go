@@ -34,11 +34,17 @@ type converter func(download []byte, year int, places map[string]int) ([]line, e
 //     https://www.ag.ch/de/themen/steuern-finanzen/steuern/steuern-berechnen/steuerberechnungen-neu
 //   - BE: Steuerverwaltung, "Steueranlagen der Gemeinden von 1983 bis …":
 //     https://www.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/gemeindeanlagen_de_fr.xlsx
+//   - BL: Statistisches Amt, "Steuerfüsse und Steuersätze der Einwohner- und Kirchgemeinden" (T_26_18), the Excel
+//     export, which is HTML in windows-1252: https://statistik.bl.ch/web_portal/export/20069
 //   - GE: the canton's office for the communes, "Taux de centimes additionnels":
 //     https://www.ge.ch/document/fiscalite-communes-taux-centimes-additionnels
+//   - LU: Dienststelle Steuern, "Steuereinheiten …" for natural persons, a PDF read like Aargau's. Linked from
+//     https://steuern.lu.ch/publikationen/nav_einheiten_tarife
 //   - SG: Kantonales Steueramt, "Steuerfüsse der Gemeinden des Kantons St. Gallen im Jahr …", a PDF read like
 //     Aargau's. Linked from
 //     https://www.sg.ch/steuern-finanzen/steuern/formulare-wegleitungen/einkommens-vermoegenssteuer-privatpersonen.html
+//   - TI: Divisione delle contribuzioni, "Moltiplicatori d'imposta comunale", the page itself:
+//     https://www4.ti.ch/dfe/dc/sportello/moltiplicatori-comunali
 //   - VD: Statistique Vaud, "Taux d'imposition de 1990 à …, par commune" (T22.18_Taux-impot_depuis-1990.xlsx), from
 //     https://www.vd.ch/etat-droit-finances/statistique/statistiques-par-domaine/18-finances-publiques-et-administration/finances-communales
 //   - ZH: Statistisches Amt, the municipal multipliers since 2012:
@@ -46,8 +52,11 @@ type converter func(download []byte, year int, places map[string]int) ([]line, e
 var cantons = map[string]converter{
 	"AG": Aargau,
 	"BE": Bern,
+	"BL": BaselLand,
 	"GE": Geneva,
+	"LU": Lucerne,
 	"SG": StGallen,
+	"TI": Ticino,
 	"VD": Vaud,
 	"ZH": Zurich,
 }
