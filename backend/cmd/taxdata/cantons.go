@@ -50,6 +50,8 @@ type converter func(download []byte, year int, places map[string]int) ([]line, e
 //     https://data.tg.ch/api/explore/v2.1/catalog/datasets/sk-stat-70/exports/csv
 //   - TI: Divisione delle contribuzioni, "Moltiplicatori d'imposta comunale", the page itself:
 //     https://www4.ti.ch/dfe/dc/sportello/moltiplicatori-comunali
+//   - UR: Amt für Steuern, "Steuersätze … für die Kantons- und Gemeindesteuern der natürlichen Personen", a PDF; what
+//     is read is its text, as "pdftotext -layout" writes it: https://www.ur.ch/_doc/439283
 //   - VD: Statistique Vaud, "Taux d'imposition de 1990 à …, par commune" (T22.18_Taux-impot_depuis-1990.xlsx), from
 //     https://www.vd.ch/etat-droit-finances/statistique/statistiques-par-domaine/18-finances-publiques-et-administration/finances-communales
 //   - ZH: Statistisches Amt, the municipal multipliers since 2012:
@@ -64,6 +66,7 @@ var cantons = map[string]converter{
 	"SG": StGallen,
 	"TG": Thurgau,
 	"TI": Ticino,
+	"UR": Ur,
 	"VD": Vaud,
 	"ZH": Zurich,
 }
