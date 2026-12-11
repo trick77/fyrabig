@@ -607,6 +607,7 @@ export const fr = {
     source: "Sources : LIFD art. 36 et 38, barème {{year}}.",
     sourceCanton: {
       AG: "Loi fiscale du canton d’Argovie §§ 43 et 45, barème {{year}}.",
+      AR: "Loi fiscale du canton d’Appenzell Rhodes-Extérieures art. 41, barème {{year}}.",
       BE: "Loi sur les impôts du canton de Berne art. 44, barème {{year}}.",
       BL: "Loi fiscale du canton de Bâle-Campagne § 36, barème {{year}}.",
       BS: "Loi fiscale du canton de Bâle-Ville §§ 39 et 228, barème {{year}}.",
@@ -623,6 +624,7 @@ export const fr = {
     },
     sourceMultipliers: {
       AG: "Coefficients {{year}} : Administration fiscale du canton d’Argovie.",
+      AR: "Coefficients {{year}} : Administration fiscale du canton d’Appenzell Rhodes-Extérieures.",
       BE: "Quotités d’impôt {{year}} : Intendance des impôts du canton de Berne.",
       BL: "Quotités d’impôt {{year}} : Office de statistique du canton de Bâle-Campagne.",
       BS: "Coefficients {{year}} de Riehen et Bettingen : Administration fiscale de Bâle-Ville. La ville de Bâle ne perçoit pas d’impôt communal.",

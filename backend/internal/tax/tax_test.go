@@ -241,6 +241,7 @@ func TestDirectory(t *testing.T) {
 	// what a canton's municipalities and parishes levy.
 	for code, want := range map[string]struct{ low, high, churchLow, churchHigh int64 }{
 		"AG": {40_00, 130_00, 9_00, 30_00},
+		"AR": {250_00, 460_00, 0, 85_00},
 		"BE": {60_00, 230_00, 5_00, 40_00},
 		"BL": {40_00, 80_00, 0, 12_00},
 		"BS": {0, 40_00, 0, 0},
@@ -275,8 +276,8 @@ func TestDirectory(t *testing.T) {
 			t.Errorf("%s: %d sets of multipliers for %d municipalities", code, n, len(Municipalities(code)))
 		}
 	}
-	if len(cantons) != 14 {
-		t.Errorf("%d cantons are in, the ranges above cover 14", len(cantons))
+	if len(cantons) != 15 {
+		t.Errorf("%d cantons are in, the ranges above cover 15", len(cantons))
 	}
 }
 

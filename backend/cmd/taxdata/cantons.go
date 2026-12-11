@@ -32,6 +32,9 @@ type converter func(download []byte, year int, places map[string]int) ([]line, e
 //   - AG: Kantonales Steueramt, "Verzeichnis der Gemeinde- und Kirchensteuerfüsse für das Jahr …", a PDF; what is
 //     read is its text, as "pdftotext -layout" writes it. Linked from
 //     https://www.ag.ch/de/themen/steuern-finanzen/steuern/steuern-berechnen/steuerberechnungen-neu
+//   - AR: Kantonale Steuerverwaltung, "Steuerfüsse … natürliche Personen", a PDF; what is read is its text, as
+//     "pdftotext -layout" writes it:
+//     https://ar.ch/fileadmin/user_upload/Departement_Finanzen/Steuerverwaltung/Bibliothek/2026/Steuerfuesse_2026.pdf
 //   - BE: Steuerverwaltung, "Steueranlagen der Gemeinden von 1983 bis …":
 //     https://www.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/gemeindeanlagen_de_fr.xlsx
 //   - BL: Statistisches Amt, "Steuerfüsse und Steuersätze der Einwohner- und Kirchgemeinden" (T_26_18), the Excel
@@ -62,6 +65,7 @@ type converter func(download []byte, year int, places map[string]int) ([]line, e
 //     https://www.web.statistik.zh.ch/ogd/data/steuerfuesse/kanton_zuerich_stf_timeseries.csv
 var cantons = map[string]converter{
 	"AG": Aargau,
+	"AR": AppenzellOuter,
 	"BE": Bern,
 	"BL": BaselLand,
 	"BS": BaselCity,

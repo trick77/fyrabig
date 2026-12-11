@@ -608,6 +608,7 @@ export const de = {
     source: "Quellen: DBG Art. 36 und 38, Tarif {{year}}.",
     sourceCanton: {
       AG: "Steuergesetz des Kantons Aargau §§ 43 und 45, Tarif {{year}}.",
+      AR: "Steuergesetz des Kantons Appenzell Ausserrhoden Art. 41, Tarif {{year}}.",
       BE: "Steuergesetz des Kantons Bern Art. 44, Tarif {{year}}.",
       BL: "Steuergesetz des Kantons Basel-Landschaft § 36, Tarif {{year}}.",
       BS: "Steuergesetz des Kantons Basel-Stadt §§ 39 und 228, Tarif {{year}}.",
@@ -624,6 +625,7 @@ export const de = {
     },
     sourceMultipliers: {
       AG: "Steuerfüsse {{year}}: Kantonales Steueramt Aargau.",
+      AR: "Steuerfüsse {{year}}: Steuerverwaltung des Kantons Appenzell Ausserrhoden.",
       BE: "Steueranlagen {{year}}: Steuerverwaltung des Kantons Bern.",
       BL: "Steuerfüsse {{year}}: Statistisches Amt des Kantons Basel-Landschaft.",
       BS: "Steuerfüsse {{year}} von Riehen und Bettingen: Steuerverwaltung Basel-Stadt. Die Stadt Basel erhebt keine Gemeindesteuer.",

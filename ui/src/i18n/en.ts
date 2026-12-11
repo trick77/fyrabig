@@ -601,6 +601,7 @@ export const en = {
     source: "Sources: DBG Art. 36 and 38, tariff {{year}}.",
     sourceCanton: {
       AG: "Tax Act of the canton of Aargau §§ 43 and 45, tariff {{year}}.",
+      AR: "Tax Act of the canton of Appenzell Ausserrhoden Art. 41, tariff {{year}}.",
       BE: "Tax Act of the canton of Bern Art. 44, tariff {{year}}.",
       BL: "Tax Act of the canton of Basel-Landschaft § 36, tariff {{year}}.",
       BS: "Tax Act of the canton of Basel-Stadt §§ 39 and 228, tariff {{year}}.",
@@ -617,6 +618,7 @@ export const en = {
     },
     sourceMultipliers: {
       AG: "Multipliers {{year}}: Cantonal Tax Office of Aargau.",
+      AR: "Multipliers {{year}}: Tax Administration of the canton of Appenzell Ausserrhoden.",
       BE: "Multipliers {{year}}: Tax Administration of the canton of Bern.",
       BL: "Multipliers {{year}}: Statistical Office of the canton of Basel-Landschaft.",
       BS: "Multipliers {{year}} of Riehen and Bettingen: Tax Administration of Basel-Stadt. The city of Basel levies no municipal tax.",
