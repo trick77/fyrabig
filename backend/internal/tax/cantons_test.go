@@ -83,7 +83,7 @@ func TestBernLeavesOutASpousesSmallBenefit(t *testing.T) {
 func TestParentTaxedAlone(t *testing.T) {
 	assets := []Asset{{ID: 1, Owner: Me, Kind: Fund, Amount: 400_000, Year: 2026}}
 	for code, c := range cantons {
-		h := Household{Canton: code, People: map[string]Person{Me: {Born: 1961}}}
+		h := Household{Canton: code, People: map[string]Person{Me: {Born: 1961, Sex: Male}}}
 		alone := Compare(Inputs{Assets: assets}, h)
 		parent := Compare(Inputs{Assets: assets, Parent: true}, h)
 		var married int64

@@ -68,10 +68,22 @@ type Household struct {
 	People map[string]Person
 }
 
-// Person is what the entry conversation knows of someone planned. Born is 0 when it is not known.
+// Person is what the entry conversation knows of someone planned: the year of birth, 0 when it is not known, and
+// the sex, Female or Male, empty when it is not known.
 type Person struct {
-	Born   int
-	Female bool
+	Born int
+	Sex  string
+}
+
+// The sexes a Person may have.
+const (
+	Female = "female"
+	Male   = "male"
+)
+
+// known is whether both are known.
+func (p Person) known() bool {
+	return p.Born > 0 && (p.Sex == Female || p.Sex == Male)
 }
 
 // benefit is what one person draws in one tax year, with their age in it: the year less the year of birth.
@@ -178,7 +190,7 @@ var cantons = map[string]canton{
 	"AG": {tax: aargau, rates: aargauRates, tariff: func(year int) int { return edition(aargauTariffs, year) }},
 	"BE": {tax: bern, rates: bernRates, tariff: func(year int) int { return edition(bernTariffs, year) }, taxable: bernTaxable},
 	"BL": {
-		each: baselLand, rates: baselLandRates, tariff: func(year int) int { return edition(baselLandMultipliers, year) },
+		each: baselLand, rates: baselLandRates, tariff: func(year int) int { return edition(baselLandTariffs, year) },
 		unrecorded: []string{Reformed, ChristCatholic},
 	},
 	"LU": {tax: lucerne, rates: lucerneRates, tariff: func(year int) int { return edition(lucerneTariffs, year) }},
@@ -274,7 +286,7 @@ func Compare(in Inputs, h Household) Result {
 	if cantonal && c.ages {
 		// Without the age and sex of whoever draws, such a canton's tax cannot be worked out: the federal tax alone.
 		for _, a := range in.Assets {
-			if a.Amount > 0 && a.Year > 0 && (a.Owner == Me || h.Couple) && h.People[a.Owner].Born <= 0 {
+			if a.Amount > 0 && a.Year > 0 && (a.Owner == Me || h.Couple) && !h.People[a.Owner].known() {
 				cantonal, m = false, nil
 				res.Cantonal, res.Municipal, res.Varies, res.NeedsBirth = false, false, false, true
 				res.Editions.Canton, res.Editions.Multipliers = 0, 0
@@ -286,7 +298,8 @@ func Compare(in Inputs, h Household) Result {
 		if !res.Churchless && slices.Contains(u.confessions, "") {
 			res.Church = false
 		}
-		if cantonal && slices.ContainsFunc(u.confessions, func(k string) bool { return slices.Contains(c.unrecorded, k) }) {
+		// Said only once every confession is chosen: until then the one missing is what to say.
+		if cantonal && !slices.Contains(u.confessions, "") && slices.ContainsFunc(u.confessions, func(k string) bool { return slices.Contains(c.unrecorded, k) }) {
 			res.Church, res.Unrecorded = false, true
 		}
 	}
@@ -307,7 +320,7 @@ func Compare(in Inputs, h Household) Result {
 			amount += a
 			byPerson = append(byPerson, a)
 			p := h.People[owner]
-			each = append(each, benefit{amount: a, age: year - p.Born, female: p.Female})
+			each = append(each, benefit{amount: a, age: year - p.Born, female: p.Sex == Female})
 		}
 		l.Federal = francs(federal(amount, u.married || u.parent, year))
 		if cantonal {

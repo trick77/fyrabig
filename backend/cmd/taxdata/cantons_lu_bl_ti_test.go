@@ -40,6 +40,9 @@ Meggen                         0.90     0.1445                          0.25   M
 		"a total that is off":  []byte(strings.Replace(list, "3.13", "3.14", 1)),
 		"municipality missing": []byte(strings.Replace(list, "Meggen         ", "", 1)),
 		"unknown municipality": []byte(list + "Atlantis                       0.90       0.25                          0.25   Luzern\n"),
+		// Without the Reformed parish's name, a total must not pass for its units.
+		"no Reformed parish": []byte(strings.Replace(list, "0.25   Luzern                                     3.13                3.15                 3.21                     2.90",
+			"0.25   3.13 3.15", 1)),
 	})
 }
 
