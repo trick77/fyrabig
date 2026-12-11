@@ -36,6 +36,9 @@ type converter func(download []byte, year int, places map[string]int) ([]line, e
 //     https://www.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/gemeindeanlagen_de_fr.xlsx
 //   - BL: Statistisches Amt, "Steuerfüsse und Steuersätze der Einwohner- und Kirchgemeinden" (T_26_18), the Excel
 //     export, which is HTML in windows-1252: https://statistik.bl.ch/web_portal/export/20069
+//   - BS: Steuerverwaltung, "Verzeichnis der Ansätze, Devisenkurse, Abzüge und Freibeträge für die Steuern von
+//     natürlichen Personen" (18000), a PDF; what is read is its text, as "pdftotext -layout" writes it:
+//     https://media.bs.ch/original_file/533ad44a44ceaf9be3374016c8f8bfecd7ab184a/18000-mb-np-ansaetze-devisenkurse-abzuege-freibetraege-v2026.pdf
 //   - GE: the canton's office for the communes, "Taux de centimes additionnels":
 //     https://www.ge.ch/document/fiscalite-communes-taux-centimes-additionnels
 //   - LU: Dienststelle Steuern, "Steuereinheiten …" for natural persons, a PDF read like Aargau's. Linked from
@@ -55,6 +58,7 @@ var cantons = map[string]converter{
 	"AG": Aargau,
 	"BE": Bern,
 	"BL": BaselLand,
+	"BS": BaselCity,
 	"GE": Geneva,
 	"LU": Lucerne,
 	"SG": StGallen,

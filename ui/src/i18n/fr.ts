@@ -595,7 +595,7 @@ export const fr = {
     noteYearJoint:
       "Tous les retraits en capital de la même année sont additionnés et imposés ensemble, pour les couples mariés et les partenaires enregistrés ceux des deux. Plus la somme est élevée, plus le taux l’est.",
     noteYearApart:
-      "Tous les retraits en capital de la même année sont additionnés et imposés ensemble. La Confédération additionne ceux des deux conjoints ou partenaires enregistrés ; le canton de Bâle-Campagne impose les retraits de chaque personne séparément. Plus la somme est élevée, plus le taux l’est.",
+      "Tous les retraits en capital de la même année sont additionnés et imposés ensemble. La Confédération additionne ceux des deux conjoints ou partenaires enregistrés ; le canton de {{canton}} impose les retraits de chaque personne séparément. Plus la somme est élevée, plus le taux l’est.",
     noteToday:
       "Le calcul utilise les barèmes et les coefficients d’aujourd’hui, aussi pour les années à venir. Les deux changent d’année en année.",
     noteVaries:
@@ -609,6 +609,7 @@ export const fr = {
       AG: "Loi fiscale du canton d’Argovie §§ 43 et 45, barème {{year}}.",
       BE: "Loi sur les impôts du canton de Berne art. 44, barème {{year}}.",
       BL: "Loi fiscale du canton de Bâle-Campagne § 36, barème {{year}}.",
+      BS: "Loi fiscale du canton de Bâle-Ville §§ 39 et 228, barème {{year}}.",
       GE: "Loi sur l’imposition des personnes physiques du canton de Genève (LIPP) art. 41 et 45, barème {{year}}.",
       LU: "Loi fiscale du canton de Lucerne §§ 58 et 259f, barème {{year}}.",
       SG: "Loi fiscale du canton de Saint-Gall art. 52, état {{year}}.",
@@ -621,6 +622,7 @@ export const fr = {
       AG: "Coefficients {{year}} : Administration fiscale du canton d’Argovie.",
       BE: "Quotités d’impôt {{year}} : Intendance des impôts du canton de Berne.",
       BL: "Quotités d’impôt {{year}} : Office de statistique du canton de Bâle-Campagne.",
+      BS: "Coefficients {{year}} de Riehen et Bettingen : Administration fiscale de Bâle-Ville. La ville de Bâle ne perçoit pas d’impôt communal.",
       GE: "Centimes additionnels communaux {{year}} : canton de Genève, Service des affaires communales.",
       LU: "Unités d’impôt {{year}} : Service des contributions du canton de Lucerne.",
       SG: "Coefficients {{year}} : Administration fiscale du canton de Saint-Gall.",

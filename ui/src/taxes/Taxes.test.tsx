@@ -600,6 +600,39 @@ describe("taxes", () => {
     expect(screen.queryByText(/einwohnerstärksten Ortsteile/)).toBeNull();
   });
 
+  it("says what sets Basel-Stadt apart", async () => {
+    const inCanton = (household = "married") => ({
+      ...COUPLE,
+      answers: { ...COUPLE.answers, canton: "BS", household },
+      tax: ENTERED,
+    });
+    await open(inCanton(), WORKED);
+    expect(
+      await screen.findByText(
+        /Kanton Basel-Stadt besteuert die Bezüge jeder Person für sich/,
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        /Steuergesetz des Kantons Basel-Stadt §§ 39 und 228, Tarif 2026/,
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        /Steuerfüsse 2026 von Riehen und Bettingen: Steuerverwaltung Basel-Stadt/,
+      ),
+    ).toBeVisible();
+    cleanup();
+    // One rate for all: a single parent's tariff holds at the Confederation
+    // alone.
+    await open(inCanton("single"), WORKED);
+    expect(
+      await screen.findByText(
+        /Der Kanton Basel-Stadt besteuert Kapitalbezüge für alle zum gleichen Satz/,
+      ),
+    ).toBeVisible();
+  });
+
   it("asks each of an unmarried couple for children, spouses not", async () => {
     const server = await open({
       ...COUPLE,

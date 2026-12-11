@@ -40,11 +40,27 @@ interface Props {
 }
 
 // The cantons with texts of their own: the source of their tariff.
-const SOURCED = ["AG", "BE", "BL", "GE", "LU", "SG", "TG", "TI", "VD", "ZH"];
+const SOURCED = [
+  "AG",
+  "BE",
+  "BL",
+  "BS",
+  "GE",
+  "LU",
+  "SG",
+  "TG",
+  "TI",
+  "VD",
+  "ZH",
+];
 
 // The cantons that tax capital benefits at one rate whatever the household:
 // the tariff of married couples for a parent holds at the Confederation only.
-const ONE_RATE = ["BL", "LU"];
+const ONE_RATE = ["BL", "BS", "LU"];
+
+// The cantons that tax each person's benefits apart, without adding up those
+// of a couple.
+const APART = ["BL", "BS"];
 
 // The cantons whose churches levy no tax: no confession is asked for, from
 // the first render on and whatever becomes of the result.
@@ -301,9 +317,10 @@ export function Taxes({ profile, onChange, onNewer }: Props) {
           {t(
             !joint(a)
               ? "taxes.noteYear"
-              : canton === "BL"
+              : APART.includes(canton)
                 ? "taxes.noteYearApart"
                 : "taxes.noteYearJoint",
+            { canton: t(`opt.canton.${canton}`) },
           )}
         </li>
         {alone && (

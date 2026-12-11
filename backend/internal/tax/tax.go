@@ -193,6 +193,10 @@ var cantons = map[string]canton{
 		each: baselLand, rates: baselLandRates, tariff: func(year int) int { return edition(baselLandTariffs, year) },
 		unrecorded: []string{Reformed, ChristCatholic},
 	},
+	"BS": {
+		each: baselCity, rates: baselCityRates, tariff: func(year int) int { return edition(baselCityTariffs, year) },
+		unrecorded: []string{Reformed, Catholic, ChristCatholic},
+	},
 	"LU": {tax: lucerne, rates: lucerneRates, tariff: func(year int) int { return edition(lucerneTariffs, year) }},
 	"TI": {
 		each: ticino, rates: ticinoRates, tariff: func(year int) int { return edition(ticinoTariffs, year) }, ages: true,
