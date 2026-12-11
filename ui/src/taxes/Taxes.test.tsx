@@ -749,6 +749,23 @@ describe("taxes", () => {
     ).toBeVisible();
   });
 
+  it("says where Schaffhausen's figures are from", async () => {
+    await open(
+      { ...COUPLE, answers: { ...COUPLE.answers, canton: "SH" }, tax: ENTERED },
+      WORKED,
+    );
+    expect(
+      await screen.findByText(
+        /Gesetz über die direkten Steuern des Kantons Schaffhausen Art. 38 und 40, Tarif 2026/,
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        /Steuerfüsse 2026: Steuerverwaltung des Kantons Schaffhausen/,
+      ),
+    ).toBeVisible();
+  });
+
   it("asks each of an unmarried couple for children, spouses not", async () => {
     const server = await open({
       ...COUPLE,

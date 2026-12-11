@@ -52,6 +52,7 @@ const SOURCED = [
   "LU",
   "OW",
   "SG",
+  "SH",
   "TG",
   "TI",
   "UR",

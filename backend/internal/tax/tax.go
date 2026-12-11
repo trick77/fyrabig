@@ -209,6 +209,7 @@ var cantons = map[string]canton{
 	"JU": {tax: jura, rates: juraMunicipal, tariff: func(year int) int { return edition(juraTariffs, year) }},
 	"OW": {tax: obwalden, rates: obwaldenMunicipal, tariff: func(year int) int { return edition(obwaldenRates, year) }},
 	"SG": {tax: stGallen, rates: stGallenParishes, tariff: func(year int) int { return edition(stGallenRates, year) }},
+	"SH": {tax: schaffhausen, rates: schaffhausenRates, tariff: func(year int) int { return edition(schaffhausenTariffs, year) }},
 	"TG": {tax: thurgau, rates: thurgauMunicipal, tariff: func(year int) int { return edition(thurgauRates, year) }},
 	"VD": {tax: vaud, rates: vaudRates, tariff: func(year int) int { return edition(vaudTariffs, year) }, churchless: true, spousesOnly: true},
 	"ZH": {tax: zurich, rates: zurichRates, tariff: func(year int) int { return edition(zurichTariffs, year) }},
