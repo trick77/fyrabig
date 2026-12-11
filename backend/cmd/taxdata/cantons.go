@@ -56,6 +56,8 @@ type converter func(download []byte, year int, places map[string]int) ([]line, e
 //   - SG: Kantonales Steueramt, "Steuerfüsse der Gemeinden des Kantons St. Gallen im Jahr …", a PDF read like
 //     Aargau's. Linked from
 //     https://www.sg.ch/steuern-finanzen/steuern/formulare-wegleitungen/einkommens-vermoegenssteuer-privatpersonen.html
+//   - SH: Kantonale Steuerverwaltung, "Steuerfüsse …", a PDF; what is read is its text, as "pdftotext -layout"
+//     writes it: https://sh.ch/CMS/get/file/7a9bb85b-3d02-4076-bec3-9f9936e71009
 //   - TG: Amt für Daten und Statistik, "Gesamtsteuerfüsse der Thurgauer Gemeinden", the CSV export:
 //     https://data.tg.ch/api/explore/v2.1/catalog/datasets/sk-stat-70/exports/csv
 //   - TI: Divisione delle contribuzioni, "Moltiplicatori d'imposta comunale", the page itself:
@@ -78,6 +80,7 @@ var cantons = map[string]converter{
 	"LU": Lucerne,
 	"OW": Obwalden,
 	"SG": StGallen,
+	"SH": Schaffhausen,
 	"TG": Thurgau,
 	"TI": Ticino,
 	"UR": Ur,
