@@ -167,7 +167,7 @@ func TestCompareWhatIsNotOnRecord(t *testing.T) {
 		want      Levels
 	}{
 		// A canton whose tariff is not in yet: the federal tax alone.
-		"canton not in": {Inputs{Municipality: 1061, Confession: Reformed, Assets: assets}, "LU", false, false, false,
+		"canton not in": {Inputs{Municipality: 2196, Confession: Reformed, Assets: assets}, "FR", false, false, false,
 			Levels{Federal: 10_501, Total: 10_501}},
 		"no municipality": {Inputs{Assets: assets}, "ZH", true, false, false,
 			Levels{Federal: 10_501, Canton: 10_906, Total: 21_407}},
@@ -207,7 +207,7 @@ func TestCompareWhatIsNotOnRecord(t *testing.T) {
 		}
 	}
 	// Nothing entered: no variants, and still what is on record.
-	res := Compare(Inputs{}, Household{Canton: "LU"})
+	res := Compare(Inputs{}, Household{Canton: "FR"})
 	if res.Plan != nil || res.Together != nil || res.Cantonal || res.Editions != (Editions{Federal: 2027}) {
 		t.Errorf("empty: %+v", res)
 	}
@@ -242,8 +242,11 @@ func TestDirectory(t *testing.T) {
 	for code, want := range map[string]struct{ low, high, churchLow, churchHigh int64 }{
 		"AG": {40_00, 130_00, 9_00, 30_00},
 		"BE": {60_00, 230_00, 5_00, 40_00},
+		"BL": {40_00, 80_00, 0, 12_00},
 		"GE": {20_00, 55_00, 0, 0},
+		"LU": {80_00, 250_00, 14_00, 50_00},
 		"SG": {55_00, 160_00, 14_00, 30_00},
+		"TI": {40_00, 100_00, 0, 0},
 		"VD": {40_00, 90_00, 0, 0},
 		"ZH": {50_00, 150_00, 1_00, 30_00},
 	} {
@@ -267,8 +270,8 @@ func TestDirectory(t *testing.T) {
 			t.Errorf("%s: %d sets of multipliers for %d municipalities", code, n, len(Municipalities(code)))
 		}
 	}
-	if len(cantons) != 6 {
-		t.Errorf("%d cantons are in, the ranges above cover 6", len(cantons))
+	if len(cantons) != 9 {
+		t.Errorf("%d cantons are in, the ranges above cover 9", len(cantons))
 	}
 }
 

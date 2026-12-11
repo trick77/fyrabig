@@ -222,12 +222,29 @@ func (a *API) taxes(w http.ResponseWriter, r *http.Request) {
 	if p.Tax != nil {
 		in = *p.Tax
 	}
-	h := p.Answers.Household
+	ans := p.Answers
+	h := ans.Household
+	people := map[string]tax.Person{}
+	for owner, who := range map[string][2]string{tax.Me: {ans.Birth, ans.Sex}, tax.Partner: {ans.PartnerBirth, ans.PartnerSex}} {
+		if person, ok := personOf(who[0], who[1]); ok {
+			people[owner] = person
+		}
+	}
 	httpx.WriteJSON(w, http.StatusOK, Taxes{Revision: p.Revision, Result: tax.Compare(in, tax.Household{
-		Canton: p.Answers.Canton,
+		Canton: ans.Canton,
 		Couple: h != "" && h != "single",
 		Joint:  h == "married" || h == "registered",
+		People: people,
 	})})
+}
+
+// personOf is someone's year of birth and sex as package tax takes them; not ok while either is unanswered.
+func personOf(birth, sex string) (tax.Person, bool) {
+	d, err := time.Parse(time.DateOnly, birth)
+	if err != nil || sex == "" {
+		return tax.Person{}, false
+	}
+	return tax.Person{Born: d.Year(), Female: sex == Female}, true
 }
 
 // Directory is the municipalities of one canton, with the day the official directory was read.

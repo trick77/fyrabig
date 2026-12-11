@@ -83,15 +83,23 @@ func TestBernLeavesOutASpousesSmallBenefit(t *testing.T) {
 func TestParentTaxedAlone(t *testing.T) {
 	assets := []Asset{{ID: 1, Owner: Me, Kind: Fund, Amount: 400_000, Year: 2026}}
 	for code, c := range cantons {
-		alone := Compare(Inputs{Assets: assets}, Household{Canton: code})
-		parent := Compare(Inputs{Assets: assets, Parent: true}, Household{Canton: code})
-		married, _, _ := c.tax(400_000, !c.spousesOnly, 2026, nil, nil)
+		h := Household{Canton: code, People: map[string]Person{Me: {Born: 1961}}}
+		alone := Compare(Inputs{Assets: assets}, h)
+		parent := Compare(Inputs{Assets: assets, Parent: true}, h)
+		var married int64
+		if c.each != nil {
+			married, _, _ = c.each([]benefit{{amount: 400_000, age: 65}}, !c.spousesOnly, 2026, nil, nil)
+		} else {
+			married, _, _ = c.tax(400_000, !c.spousesOnly, 2026, nil, nil)
+		}
 		if parent.Plan.Federal != francs(federal(400_000, true, 2026)) || parent.Plan.Federal >= alone.Plan.Federal {
 			t.Errorf("%s: federal %d as a parent, %d alone", code, parent.Plan.Federal, alone.Plan.Federal)
 		}
-		// Zurich's floor of 2 percent holds on either tariff at this amount.
+		// Zurich's floor of 2 percent holds on either tariff at this amount; Lucerne and Basel-Landschaft have one
+		// rate for all.
 		lower := parent.Plan.Canton < alone.Plan.Canton
-		if parent.Plan.Canton != francs(married) || lower == (c.spousesOnly || code == "ZH") {
+		same := c.spousesOnly || code == "ZH" || code == "LU" || code == "BL"
+		if parent.Plan.Canton != francs(married) || lower == same {
 			t.Errorf("%s: canton %d as a parent, %d alone", code, parent.Plan.Canton, alone.Plan.Canton)
 		}
 	}
