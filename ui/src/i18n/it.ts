@@ -601,6 +601,7 @@ export const it = {
     source: "Fonti: LIFD art. 36 e 38, tariffa {{year}}.",
     sourceCanton: {
       AG: "Legge tributaria del Cantone di Argovia §§ 43 e 45, tariffa {{year}}.",
+      AR: "Legge tributaria del Cantone di Appenzello Esterno art. 41, tariffa {{year}}.",
       BE: "Legge tributaria del Cantone di Berna art. 44, tariffa {{year}}.",
       BL: "Legge tributaria del Cantone di Basilea Campagna § 36, tariffa {{year}}.",
       BS: "Legge tributaria del Cantone di Basilea Città §§ 39 e 228, tariffa {{year}}.",
@@ -617,6 +618,7 @@ export const it = {
     },
     sourceMultipliers: {
       AG: "Moltiplicatori {{year}}: Ufficio cantonale delle contribuzioni di Argovia.",
+      AR: "Moltiplicatori {{year}}: Amministrazione fiscale del Cantone di Appenzello Esterno.",
       BE: "Moltiplicatori {{year}}: Amministrazione delle contribuzioni del Cantone di Berna.",
       BL: "Moltiplicatori {{year}}: Ufficio di statistica del Cantone di Basilea Campagna.",
       BS: "Moltiplicatori {{year}} di Riehen e Bettingen: Amministrazione delle contribuzioni di Basilea Città. La città di Basilea non riscuote imposte comunali.",

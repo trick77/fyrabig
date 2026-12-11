@@ -188,6 +188,7 @@ type canton struct {
 
 var cantons = map[string]canton{
 	"AG": {tax: aargau, rates: aargauRates, tariff: func(year int) int { return edition(aargauTariffs, year) }},
+	"AR": {tax: appenzellOuter, rates: appenzellOuterRates, tariff: func(year int) int { return edition(appenzellOuterTariffs, year) }},
 	"BE": {tax: bern, rates: bernRates, tariff: func(year int) int { return edition(bernTariffs, year) }, taxable: bernTaxable},
 	"BL": {
 		each: baselLand, rates: baselLandRates, tariff: func(year int) int { return edition(baselLandTariffs, year) },

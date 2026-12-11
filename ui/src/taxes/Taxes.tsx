@@ -42,6 +42,7 @@ interface Props {
 // The cantons with texts of their own: the source of their tariff.
 const SOURCED = [
   "AG",
+  "AR",
   "BE",
   "BL",
   "BS",

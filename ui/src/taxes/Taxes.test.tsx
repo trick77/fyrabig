@@ -715,6 +715,23 @@ describe("taxes", () => {
     ).toBeVisible();
   });
 
+  it("says where Appenzell Ausserrhoden's figures are from", async () => {
+    await open(
+      { ...COUPLE, answers: { ...COUPLE.answers, canton: "AR" }, tax: ENTERED },
+      WORKED,
+    );
+    expect(
+      await screen.findByText(
+        /Steuergesetz des Kantons Appenzell Ausserrhoden Art. 41, Tarif 2026/,
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        /Steuerfüsse 2026: Steuerverwaltung des Kantons Appenzell Ausserrhoden/,
+      ),
+    ).toBeVisible();
+  });
+
   it("asks each of an unmarried couple for children, spouses not", async () => {
     const server = await open({
       ...COUPLE,
