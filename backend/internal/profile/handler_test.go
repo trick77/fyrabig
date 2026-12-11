@@ -416,6 +416,39 @@ func TestTaxes(t *testing.T) {
 	}
 }
 
+// Ticino converts a benefit into a pension by the age and sex of whoever draws: the answers of the conversation.
+func TestTaxesTakeAgeAndSexAlong(t *testing.T) {
+	h, _ := rig(t)
+	tax := `"tax":{"municipality":5192,"confession":"none","assets":[{"id":1,"owner":"me","kind":"pk","amount":450000,"year":2026}]}`
+	canton := func(answers string) (int64, bool) {
+		t.Helper()
+		var p Profile
+		if err := json.Unmarshal(call(h, http.MethodGet, "").Body.Bytes(), &p); err != nil {
+			t.Fatal(err)
+		}
+		if w := call(h, http.MethodPut, fmt.Sprintf(`{"revision":%d,"answers":{%s},%s}`, p.Revision, answers, tax)); w.Code != http.StatusOK {
+			t.Fatalf("put: status=%d body=%s", w.Code, w.Body)
+		}
+		var res Taxes
+		if err := json.Unmarshal(get(h, "/api/taxes").Body.Bytes(), &res); err != nil {
+			t.Fatal(err)
+		}
+		if res.Plan == nil {
+			t.Fatalf("no plan: %+v", res)
+		}
+		return res.Plan.Canton, res.NeedsBirth
+	}
+	// package tax works the figures out: a man of 60 owes 9 440 in 2026, a woman of the same age less.
+	man, _ := canton(`"household":"single","canton":"TI","birth":"1966-05-01","sex":"male"`)
+	woman, _ := canton(`"household":"single","canton":"TI","birth":"1966-05-01","sex":"female"`)
+	if man != 9_440 || woman >= man {
+		t.Errorf("man %d, woman %d", man, woman)
+	}
+	if got, needs := canton(`"household":"single","canton":"TI","birth":"1966-05-01"`); got != 0 || !needs {
+		t.Errorf("no sex: canton %d, needs birth %v", got, needs)
+	}
+}
+
 func TestMunicipalities(t *testing.T) {
 	h, _ := rig(t)
 	var d Directory

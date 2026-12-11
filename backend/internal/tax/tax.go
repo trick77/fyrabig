@@ -7,7 +7,6 @@ package tax
 
 import (
 	"cmp"
-	"maps"
 	"slices"
 )
 
@@ -65,6 +64,21 @@ type Household struct {
 	// Couple is set when two people are planned, Joint when they are taxed together: married or in a registered
 	// partnership.
 	Couple, Joint bool
+	// People is who draws, by owner (Me, Partner): what a canton needs that converts a benefit into a pension.
+	People map[string]Person
+}
+
+// Person is what the entry conversation knows of someone planned. Born is 0 when it is not known.
+type Person struct {
+	Born   int
+	Female bool
+}
+
+// benefit is what one person draws in one tax year, with their age in it: the year less the year of birth.
+type benefit struct {
+	amount int64
+	age    int
+	female bool
 }
 
 // Levels is a tax by who levies it, in whole francs. Total is the sum of the four as shown, so the columns add up.
@@ -124,6 +138,12 @@ type Result struct {
 	Church bool `json:"church"`
 	// Churchless is set for a canton whose churches levy no tax: there is none to work out, whatever the confession.
 	Churchless bool `json:"churchless,omitempty"`
+	// Unrecorded is set when a church of a chosen confession levies a tax on capital benefits that is not on
+	// record here; Church is false then.
+	Unrecorded bool `json:"unrecorded,omitempty"`
+	// NeedsBirth is set for a canton whose tax depends on the age and sex of whoever draws when one of them is not
+	// known: Cantonal is false then.
+	NeedsBirth bool `json:"needsBirth,omitempty"`
 	// Varies is set for a municipality whose parts levy differently (Multipliers.Varies).
 	Varies   bool     `json:"varies,omitempty"`
 	Editions Editions `json:"editions"`
@@ -134,6 +154,13 @@ type Result struct {
 // they differ in how they tax, not only in what.
 type canton struct {
 	tax func(amount int64, married bool, year int, m *Multipliers, confessions []string) (canton, municipality, church int64)
+	// each takes the place of tax for a canton that needs to know who draws what: one that taxes each person apart,
+	// or converts a benefit into a pension by age and sex.
+	each func(b []benefit, married bool, year int, m *Multipliers, confessions []string) (canton, municipality, church int64)
+	// ages is set for a canton whose tax depends on the age and sex of whoever draws.
+	ages bool
+	// unrecorded is the confessions whose church tax on capital benefits is not on record.
+	unrecorded []string
 	// rates is the multipliers of its municipalities and the tax year they are of.
 	rates func() rates
 	// tariff is the tax year of the tariff a year is worked out with.
@@ -150,6 +177,15 @@ type canton struct {
 var cantons = map[string]canton{
 	"AG": {tax: aargau, rates: aargauRates, tariff: func(year int) int { return edition(aargauTariffs, year) }},
 	"BE": {tax: bern, rates: bernRates, tariff: func(year int) int { return edition(bernTariffs, year) }, taxable: bernTaxable},
+	"BL": {
+		each: baselLand, rates: baselLandRates, tariff: func(year int) int { return edition(baselLandMultipliers, year) },
+		unrecorded: []string{Reformed, ChristCatholic},
+	},
+	"LU": {tax: lucerne, rates: lucerneRates, tariff: func(year int) int { return edition(lucerneTariffs, year) }},
+	"TI": {
+		each: ticino, rates: ticinoRates, tariff: func(year int) int { return edition(ticinoTariffs, year) }, ages: true,
+		unrecorded: []string{Reformed, Catholic, ChristCatholic},
+	},
 	"GE": {tax: geneva, rates: genevaRates, tariff: func(year int) int { return edition(genevaTariffs, year) }, churchless: true},
 	"SG": {tax: stGallen, rates: stGallenParishes, tariff: func(year int) int { return edition(stGallenRates, year) }},
 	"VD": {tax: vaud, rates: vaudRates, tariff: func(year int) int { return edition(vaudTariffs, year) }, churchless: true, spousesOnly: true},
@@ -165,9 +201,11 @@ const anyYear = 9999
 // parent is a person taxed alone who lives with children and bears most of their upkeep. The tariff of married
 // couples holds for such a person too: DBG Art. 38 para. 2 with Art. 36 para. 2bis first sentence (not the second:
 // no reduction per child); Zurich StG § 35 paras. 2 and 2bis (ZStB 22.1 no. 4); Bern StG Art. 44 para. 2; Aargau
-// StG § 43 para. 2; St. Gallen StG Art. 52 para. 3; Geneva LIPP art. 45 para. 3 with art. 41 para. 3. All as they
-// stand on 1 January 2026, read 11 December 2026. Left out, so that such a person is worked out as everyone else:
-// those who support someone other than a child (Confederation, Bern, St. Gallen, Geneva), Geneva's rate of
+// StG § 43 para. 2; St. Gallen StG Art. 52 para. 3; Geneva LIPP art. 45 para. 3 with art. 41 para. 3; Ticino LT
+// art. 35 para. 2 (circolare 18/2020: one parent only). All as they stand on 1 January 2026, read 11 December 2026.
+// Lucerne and Basel-Landschaft tax capital benefits at one rate whatever the civil status. Left out, so that such a
+// person is worked out as everyone else: those who support someone other than a child (Confederation, Bern,
+// St. Gallen, Geneva, Ticino), Geneva's rate of
 // 55.56 percent for parents who share the upkeep (art. 41 para. 4), and the limits Geneva sets on a child's own
 // income (art. 39 para. 2). Vaud's art. 49 para. 4 gives the spouses' quotient to spouses and says nothing of a
 // parent taxed alone: there the flag changes nothing.
@@ -233,10 +271,23 @@ func Compare(in Inputs, h Household) Result {
 	if len(units) == 0 {
 		return res
 	}
+	if cantonal && c.ages {
+		// Without the age and sex of whoever draws, such a canton's tax cannot be worked out: the federal tax alone.
+		for _, a := range in.Assets {
+			if a.Amount > 0 && a.Year > 0 && (a.Owner == Me || h.Couple) && h.People[a.Owner].Born <= 0 {
+				cantonal, m = false, nil
+				res.Cantonal, res.Municipal, res.Varies, res.NeedsBirth = false, false, false, true
+				res.Editions.Canton, res.Editions.Multipliers = 0, 0
+			}
+		}
+	}
 	res.Church = res.Municipal
 	for _, u := range units {
 		if !res.Churchless && slices.Contains(u.confessions, "") {
 			res.Church = false
+		}
+		if cantonal && slices.ContainsFunc(u.confessions, func(k string) bool { return slices.Contains(c.unrecorded, k) }) {
+			res.Church, res.Unrecorded = false, true
 		}
 	}
 	res.Editions.Federal = edition(federalTariffs, last)
@@ -244,17 +295,32 @@ func Compare(in Inputs, h Household) Result {
 		res.Editions.Canton = c.tariff(last)
 	}
 
-	levy := func(byPerson []int64, u *unit, year int) (amount int64, l Levels) {
-		for _, a := range byPerson {
+	levy := func(byOwner map[string]int64, u *unit, year int) (amount int64, l Levels) {
+		// By owner, in a fixed order: a canton's tax must not depend on the order of a map.
+		var byPerson []int64
+		var each []benefit
+		for _, owner := range Owners {
+			a, ok := byOwner[owner]
+			if !ok {
+				continue
+			}
 			amount += a
+			byPerson = append(byPerson, a)
+			p := h.People[owner]
+			each = append(each, benefit{amount: a, age: year - p.Born, female: p.Female})
 		}
 		l.Federal = francs(federal(amount, u.married || u.parent, year))
 		if cantonal {
-			taxed := amount
-			if c.taxable != nil {
-				taxed = c.taxable(byPerson)
+			married := u.married || u.parent && !c.spousesOnly
+			var ct, mu, ch int64
+			switch {
+			case c.each != nil:
+				ct, mu, ch = c.each(each, married, year, m, u.confessions)
+			case c.taxable != nil:
+				ct, mu, ch = c.tax(c.taxable(byPerson), married, year, m, u.confessions)
+			default:
+				ct, mu, ch = c.tax(amount, married, year, m, u.confessions)
 			}
-			ct, mu, ch := c.tax(taxed, u.married || u.parent && !c.spousesOnly, year, m, u.confessions)
 			l.Canton, l.Municipality, l.Church = francs(ct), francs(mu), francs(ch)
 		}
 		l.Total = l.Federal + l.Canton + l.Municipality + l.Church
@@ -278,7 +344,7 @@ func Compare(in Inputs, h Household) Result {
 					entry = &Year{Year: y}
 					byYear[y] = entry
 				}
-				amount, levels := levy(slices.Collect(maps.Values(byOwner)), u, y)
+				amount, levels := levy(byOwner, u, y)
 				entry.Amount += amount
 				entry.add(levels)
 			}
