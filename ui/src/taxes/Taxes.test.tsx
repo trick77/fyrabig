@@ -766,6 +766,24 @@ describe("taxes", () => {
     ).toBeVisible();
   });
 
+  it("says where Graubünden's figures are from", async () => {
+    // The indexed amounts hold from the tax period 2025, which is the tariff year the result names.
+    await open(
+      { ...COUPLE, answers: { ...COUPLE.answers, canton: "GR" }, tax: ENTERED },
+      { ...WORKED, editions: { ...WORKED.editions, canton: 2025 } },
+    );
+    expect(
+      await screen.findByText(
+        /Steuergesetz für den Kanton Graubünden Art. 39 und 40a, Tarif 2025; teuerungsbereinigte Beträge nach dem Kantonsblatt der Eidgenössischen Steuerverwaltung/,
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        /Gemeindesteuerfüsse 2026: Steuerverwaltung des Kantons Graubünden/,
+      ),
+    ).toBeVisible();
+  });
+
   it("asks each of an unmarried couple for children, spouses not", async () => {
     const server = await open({
       ...COUPLE,
