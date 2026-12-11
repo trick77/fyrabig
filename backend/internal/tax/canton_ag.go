@@ -36,9 +36,10 @@ const (
 var aargauRates = multipliersOf("ag_")
 
 // aargauSimple is the simple cantonal tax on the capital benefits of one tax year, in Rappen. § 43 para. 2: for
-// spouses the rate of half the amount (tariff B; a parent taxed alone too, see unit). Para. 3: what goes beyond whole hundreds of francs is not counted. The amounts
-// of the tariff are cut to whole francs (Kantonales Steueramt, "Tarif für die Einkommenssteuer 2025", no. 5), and
-// so is the yearly tax: its example for 220 000 francs gives 19 105 and 5 731 on tariff A, 15 776 and 4 732 on B.
+// spouses the rate of half the amount (tariff B; a parent taxed alone too, see unit). Para. 3: what goes beyond
+// whole hundreds of francs is not counted. The amounts of the tariff are cut to whole francs (Kantonales Steueramt,
+// "Tarif für die Einkommenssteuer 2025", no. 5), and so is the yearly tax: its example for 220 000 francs gives
+// 19 105 and 5 731 on tariff A, 15 776 and 4 732 on B.
 func aargauSimple(amount int64, married bool, year int) int64 {
 	tariff := aargauTariffs[edition(aargauTariffs, year)]
 	base := whole100(amount * 100)

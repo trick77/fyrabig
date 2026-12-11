@@ -96,10 +96,19 @@ func TestParentTaxedAlone(t *testing.T) {
 		}
 	}
 	// Of an unmarried couple each has a flag of their own; spouses have the tariff anyway.
-	both := append(assets, Asset{ID: 2, Owner: Partner, Kind: Fund, Amount: 400_000, Year: 2026})
-	one := federal(400_000, false, 2026) + federal(400_000, true, 2026)
-	if res := Compare(Inputs{Assets: both, PartnerParent: true}, Household{Canton: "ZH", Couple: true}); res.Plan.Federal != francs(federal(400_000, false, 2026))+francs(federal(400_000, true, 2026)) {
-		t.Errorf("unmarried couple: federal %d, want about %d", res.Plan.Federal, francs(one))
+	both := append(assets, Asset{ID: 2, Owner: Partner, Kind: Fund, Amount: 250_000, Year: 2026})
+	unmarried := Household{Canton: "ZH", Couple: true}
+	for name, c := range map[string]struct {
+		in          Inputs
+		me, partner bool
+	}{
+		"the partner": {Inputs{Assets: both, PartnerParent: true}, false, true},
+		"me":          {Inputs{Assets: both, Parent: true}, true, false},
+	} {
+		want := francs(federal(400_000, c.me, 2026)) + francs(federal(250_000, c.partner, 2026))
+		if res := Compare(c.in, unmarried); res.Plan.Federal != want {
+			t.Errorf("unmarried couple, %s a parent: federal %d, want %d", name, res.Plan.Federal, want)
+		}
 	}
 	joint := Household{Canton: "ZH", Couple: true, Joint: true}
 	if with, without := Compare(Inputs{Assets: both, Parent: true}, joint), Compare(Inputs{Assets: both}, joint); !reflect.DeepEqual(with, without) {
