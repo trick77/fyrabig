@@ -519,6 +519,10 @@ export const de = {
     confessionOf: "Konfession von {{name}}",
     children: "Kinder im Haushalt",
     childrenOf: "Kinder im Haushalt von {{name}}",
+    childrenHint:
+      "Kinder im Haushalt bestimmen den Tarif, wenn du allein besteuert wirst. Es zählt das Jahr des Bezugs, nicht heute.",
+    childrenBoth:
+      "Für gemeinsame Kinder gilt der günstigere Tarif nur für einen von euch.",
     childrenNo: "Nein",
     childrenYes: "Ja, trägt den Unterhalt zur Hauptsache",
     noteParent:

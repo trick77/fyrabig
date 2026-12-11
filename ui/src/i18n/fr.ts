@@ -517,6 +517,10 @@ export const fr = {
     confessionOf: "Confession de {{name}}",
     children: "Enfants dans le ménage",
     childrenOf: "Enfants dans le ménage de {{name}}",
+    childrenHint:
+      "Les enfants dans le ménage déterminent le barème si tu es imposé seul. C’est l’année du retrait qui compte, pas aujourd’hui.",
+    childrenBoth:
+      "Pour des enfants communs, le barème plus favorable ne vaut que pour l’un de vous.",
     childrenNo: "Non",
     childrenYes: "Oui, assure l’essentiel de l’entretien",
     noteParent:

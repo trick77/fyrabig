@@ -123,7 +123,8 @@ export function Taxes({ profile, onChange, onNewer }: Props) {
       <p className="hint">
         {t(churchless ? "taxes.whereOnlyHint" : "taxes.whereHint", {
           canton: t(`opt.canton.${canton}`),
-        })}
+        })}{" "}
+        {alone && t("taxes.childrenHint")}
       </p>
       <div className="person">
         <Choice
@@ -197,6 +198,9 @@ export function Taxes({ profile, onChange, onNewer }: Props) {
           );
         })}
       </div>
+      {alone && inputs.parent && inputs.partnerParent && (
+        <p className="hint">{t("taxes.childrenBoth")}</p>
+      )}
 
       <h2>{t("taxes.assets")}</h2>
       <p className="hint">{t("taxes.assetsHint")}</p>

@@ -511,6 +511,10 @@ export const en = {
     confessionOf: "Confession of {{name}}",
     children: "Children in the household",
     childrenOf: "Children in the household of {{name}}",
+    childrenHint:
+      "Children in the household set the tariff when you are taxed alone. What counts is the year of the withdrawal, not today.",
+    childrenBoth:
+      "For children you have together, the lower tariff holds for one of you only.",
     childrenNo: "No",
     childrenYes: "Yes, bears most of their upkeep",
     noteParent:
