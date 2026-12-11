@@ -26,7 +26,7 @@ var (
 	// lucerneLine is a municipality of Lucerne's list: its name, its units, the Catholic parish's (and that parish's
 	// name where it is not the municipality's), the Reformed parish's and that parish's name, and the four totals with
 	// the canton's units, which the first row has on the line above.
-	lucerneLine = regexp.MustCompile(`^(\S.*?) {2,}(\d+\.\d+) +(\d+\.\d+) +(?:\D\S* +)?(\d+\.\d+) +\D.*?(?: +(\d+\.\d+) +(\d+\.\d+) +(\d+\.\d+) +(\d+\.\d+))? *$`)
+	lucerneLine = regexp.MustCompile(`^(\S.*?) {2,}(\d+\.\d+) +(\d+\.\d+) +(?:[^\d\s]\S* +)?(\d+\.\d+) +[^\d\s].*?(?: +(\d+\.\d+) +(\d+\.\d+) +(\d+\.\d+) +(\d+\.\d+))? *$`)
 	// lucerneYear is the list's title: "Steuereinheiten 2026".
 	lucerneYear = regexp.MustCompile(`Steuereinheiten\s+(\d{4})`)
 	// lucerneCanton is the canton's units, which the totals include: "Staatssteuer: 1.45 Einheiten".

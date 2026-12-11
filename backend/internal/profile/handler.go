@@ -238,13 +238,13 @@ func (a *API) taxes(w http.ResponseWriter, r *http.Request) {
 	})})
 }
 
-// personOf is someone's year of birth and sex as package tax takes them; not ok while either is unanswered.
+// personOf is someone's year of birth and sex as package tax takes them; not ok while the birth is unanswered.
 func personOf(birth, sex string) (tax.Person, bool) {
 	d, err := time.Parse(time.DateOnly, birth)
-	if err != nil || sex == "" {
+	if err != nil {
 		return tax.Person{}, false
 	}
-	return tax.Person{Born: d.Year(), Female: sex == Female}, true
+	return tax.Person{Born: d.Year(), Sex: sex}, true
 }
 
 // Directory is the municipalities of one canton, with the day the official directory was read.

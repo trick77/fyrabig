@@ -83,16 +83,23 @@ func TestTicino(t *testing.T) {
 
 	assets := []Asset{{ID: 1, Owner: Me, Kind: Fund, Amount: 450_000, Year: 2026}}
 	in := Inputs{Municipality: 5192, Confession: None, Assets: assets}
-	res := Compare(in, Household{Canton: "TI", People: map[string]Person{Me: {Born: 1966}}})
+	man := map[string]Person{Me: {Born: 1966, Sex: Male}}
+	res := Compare(in, Household{Canton: "TI", People: man})
 	if !res.Cantonal || !res.Municipal || !res.Church || res.NeedsBirth || res.Plan.Canton != 9_440 || res.Plan.Municipality != 7_552 {
 		t.Errorf("born 1966: %+v, %+v", res, res.Plan)
 	}
-	res = Compare(in, Household{Canton: "TI"})
-	if res.Cantonal || res.Municipal || res.Church || !res.NeedsBirth || res.Editions.Canton != 0 || res.Plan.Canton != 0 {
-		t.Errorf("no year of birth: %+v, %+v", res, res.Plan)
+	for name, people := range map[string]map[string]Person{
+		"nothing":          nil,
+		"no sex":           {Me: {Born: 1966}},
+		"no year of birth": {Me: {Sex: Female}},
+	} {
+		res = Compare(in, Household{Canton: "TI", People: people})
+		if res.Cantonal || res.Municipal || res.Church || !res.NeedsBirth || res.Editions.Canton != 0 || res.Plan.Canton != 0 {
+			t.Errorf("%s known: %+v, %+v", name, res, res.Plan)
+		}
 	}
 	// The partner's year of birth counts only where the partner is planned.
-	if res := Compare(in, Household{Canton: "TI", People: map[string]Person{Me: {Born: 1966}}, Couple: true}); !res.Cantonal {
+	if res := Compare(in, Household{Canton: "TI", People: man, Couple: true}); !res.Cantonal {
 		t.Errorf("a partner who draws nothing: %+v", res)
 	}
 }
@@ -115,12 +122,17 @@ func TestUnrecordedChurches(t *testing.T) {
 		"Basel-Landschaft, no church": {"BL", 2829, "", false, false},
 	} {
 		res := Compare(Inputs{Municipality: c.number, Confession: c.confession, Assets: assets},
-			Household{Canton: c.canton, People: map[string]Person{Me: {Born: 1961}}})
+			Household{Canton: c.canton, People: map[string]Person{Me: {Born: 1961, Sex: Male}}})
 		if res.Church != c.church || res.Unrecorded != c.unrecorded {
 			t.Errorf("%s: church %v, unrecorded %v", name, res.Church, res.Unrecorded)
 		}
 		if !c.church && res.Plan.Church != 0 {
 			t.Errorf("%s: church tax %d", name, res.Plan.Church)
 		}
+	}
+	// Spouses, one confession not chosen yet: that is what is said, not the church that is not on record.
+	res := Compare(Inputs{Municipality: 2829, Confession: Reformed, Assets: assets}, Household{Canton: "BL", Couple: true, Joint: true})
+	if res.Church || res.Unrecorded {
+		t.Errorf("a confession missing: church %v, unrecorded %v", res.Church, res.Unrecorded)
 	}
 }
