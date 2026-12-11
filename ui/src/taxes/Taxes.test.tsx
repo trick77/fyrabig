@@ -659,6 +659,34 @@ describe("taxes", () => {
     ).toBeVisible();
   });
 
+  it("says what sets Glarus apart", async () => {
+    await open(
+      {
+        ...COUPLE,
+        answers: { ...COUPLE.answers, canton: "GL", household: "single" },
+        tax: ENTERED,
+      },
+      WORKED,
+    );
+    expect(
+      await screen.findByText(
+        /Steuergesetz des Kantons Glarus Art. 36, Stand 2026/,
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        /Gemeinde- und Kirchensteuern 2026: Steuerverwaltung des Kantons Glarus/,
+      ),
+    ).toBeVisible();
+    // One rate for all: a single parent's tariff holds at the Confederation
+    // alone.
+    expect(
+      screen.getByText(
+        /Der Kanton Glarus besteuert Kapitalbezüge für alle zum gleichen Satz/,
+      ),
+    ).toBeVisible();
+  });
+
   it("asks each of an unmarried couple for children, spouses not", async () => {
     const server = await open({
       ...COUPLE,
