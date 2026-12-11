@@ -67,7 +67,11 @@ const SOURCED = [
 
 // The cantons that tax capital benefits at one rate whatever the household:
 // the tariff of married couples for a parent holds at the Confederation only.
-const ONE_RATE = ["BL", "BS", "GL", "LU", "OW", "UR"];
+const ONE_RATE = ["BL", "BS", "GL", "LU", "NW", "OW", "UR"];
+
+// The cantons that give the tariff of married couples to spouses alone, not
+// to a parent taxed alone.
+const SPOUSES_ONLY = ["NE", "VD"];
 
 // The cantons that tax each person's benefits apart, without adding up those
 // of a couple.
@@ -336,8 +340,10 @@ export function Taxes({ profile, onChange, onNewer }: Props) {
         </li>
         {alone && (
           <li>
-            {canton === "VD"
-              ? t("taxes.noteParentVaud")
+            {SPOUSES_ONLY.includes(canton)
+              ? t("taxes.noteParentSpousesOnly", {
+                  canton: t(`opt.canton.${canton}`),
+                })
               : ONE_RATE.includes(canton)
                 ? t("taxes.noteParentOneRate", {
                     canton: t(`opt.canton.${canton}`),

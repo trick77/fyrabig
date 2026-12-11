@@ -527,8 +527,8 @@ export const de = {
     childrenYes: "Ja, trägt den Unterhalt zur Hauptsache",
     noteParent:
       "Wer allein besteuert wird, mit Kindern im gleichen Haushalt lebt und ihren Unterhalt zur Hauptsache bestreitet, zahlt nach dem Tarif der Verheirateten. Das gilt pro Kind nur für einen Elternteil.",
-    noteParentVaud:
-      "Wer allein besteuert wird, mit Kindern im gleichen Haushalt lebt und ihren Unterhalt zur Hauptsache bestreitet, zahlt beim Bund nach dem Tarif der Verheirateten. Der Kanton Waadt sieht das für Kapitalbezüge nicht vor.",
+    noteParentSpousesOnly:
+      "Wer allein besteuert wird, mit Kindern im gleichen Haushalt lebt und ihren Unterhalt zur Hauptsache bestreitet, zahlt beim Bund nach dem Tarif der Verheirateten. Der Kanton {{canton}} sieht das für Kapitalbezüge nicht vor.",
     noteParentOneRate:
       "Wer allein besteuert wird, mit Kindern im gleichen Haushalt lebt und ihren Unterhalt zur Hauptsache bestreitet, zahlt beim Bund nach dem Tarif der Verheirateten. Der Kanton {{canton}} besteuert Kapitalbezüge für alle zum gleichen Satz.",
     noteAge:

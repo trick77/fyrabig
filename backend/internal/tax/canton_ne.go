@@ -58,8 +58,10 @@ func neuchatelTax(income int64, tariff []neuchatelBracket) int64 {
 
 // neuchatelSimple is the simple tax on the capital benefits of one tax year, in Rappen: LCdir art. 42 taxes them apart
 // with a full yearly tax at a quarter of the rate of art. 40bquater, at least 2.5 percent, without deductions. The
-// amount is cut to whole hundreds of francs (art. 40bquater para. 4); the rate's income is the amount, for spouses and
-// a parent taxed alone 52 percent of it (para. 3).
+// amount is cut to whole hundreds of francs (art. 40bquater para. 4); the rate's income is the amount, for spouses 52
+// percent of it (para. 3). The Service des contributions' Instructions générales name married people alone ("Pour les
+// personnes mariées …"), and art. 42 lit. c grants "aucune réduction supplémentaire du taux": a parent taxed alone
+// gets the single rate, not the spouses' (canton.spousesOnly).
 func neuchatelSimple(amount int64, married bool, year int) int64 {
 	t := neuchatelTariffs[edition(neuchatelTariffs, year)]
 	taxed := whole100(amount * 100)

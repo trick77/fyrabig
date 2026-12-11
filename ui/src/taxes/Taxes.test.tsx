@@ -786,7 +786,11 @@ describe("taxes", () => {
 
   it("says where Nidwalden's figures are from", async () => {
     await open(
-      { ...COUPLE, answers: { ...COUPLE.answers, canton: "NW" }, tax: ENTERED },
+      {
+        ...COUPLE,
+        answers: { ...COUPLE.answers, canton: "NW", household: "single" },
+        tax: ENTERED,
+      },
       WORKED,
     );
     expect(
@@ -799,12 +803,21 @@ describe("taxes", () => {
         /Steuerfüsse 2026, Rabatte abgezogen: Kantonales Steueramt Nidwalden/,
       ),
     ).toBeVisible();
+    expect(
+      screen.getByText(
+        /Der Kanton Nidwalden besteuert Kapitalbezüge für alle zum gleichen Satz/,
+      ),
+    ).toBeVisible();
   });
 
   it("asks for no confession in Neuchâtel and names its sources", async () => {
     // The tariff's periods run from 2024, the year the result names.
     await open(
-      { ...COUPLE, answers: { ...COUPLE.answers, canton: "NE" }, tax: ENTERED },
+      {
+        ...COUPLE,
+        answers: { ...COUPLE.answers, canton: "NE", household: "single" },
+        tax: ENTERED,
+      },
       {
         ...WORKED,
         churchless: true,
@@ -820,6 +833,11 @@ describe("taxes", () => {
     expect(
       screen.getByText(
         /Gemeindekoeffizienten 2026: Kanton Neuenburg, Service des contributions/,
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        /Der Kanton Neuenburg sieht das für Kapitalbezüge nicht vor/,
       ),
     ).toBeVisible();
   });

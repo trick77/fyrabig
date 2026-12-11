@@ -37,16 +37,16 @@ func TestBaselCity(t *testing.T) {
 	if canton != 1_437_500 || municipality != 1_078_125 {
 		t.Errorf("Bettingen: %d, %d", canton, municipality)
 	}
-	// Without a municipality the canton's tax is that of the city.
-	if canton, _, _ := baselCity(one(400_000), false, 2026, nil, nil); canton != 2_875_000 {
+	// Without a municipality the canton's share is what is known: half the tax, 14 375.00.
+	if canton, _, _ := baselCity(one(400_000), false, 2026, nil, nil); canton != 1_437_500 {
 		t.Errorf("no municipality: %d", canton)
 	}
 	// Benefits of spouses are not added up: 100 000 each is 4 750.00 each, 9 500.00 together, where 200 000 in
 	// one hand is 12 750.00.
-	if together, _, _ := baselCity([]benefit{{amount: 100_000}, {amount: 100_000}}, true, 2026, nil, nil); together != 950_000 {
+	if together, _, _ := baselCity([]benefit{{amount: 100_000}, {amount: 100_000}}, true, 2026, city, nil); together != 950_000 {
 		t.Errorf("spouses: %d", together)
 	}
-	if alone, _, _ := baselCity(one(200_000), false, 2026, nil, nil); alone != 1_275_000 {
+	if alone, _, _ := baselCity(one(200_000), false, 2026, city, nil); alone != 1_275_000 {
 		t.Errorf("200 000 alone: %d", alone)
 	}
 	// A Reformed person in Riehen: the church tax is not on record, and the sums say so.

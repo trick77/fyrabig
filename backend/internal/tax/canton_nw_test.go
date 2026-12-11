@@ -34,13 +34,12 @@ func TestNidwalden(t *testing.T) {
 	if simple := nidwaldenSimple(50_000, false, 2026); simple != 25_000 {
 		t.Errorf("single 50 000: %d", simple)
 	}
-	// Married 100 000: 100 000 / 1.85 = 54 054.05, cut to 54 000; the tariff gives 1 049.10, a quarter 0.4857
-	// percent, below the floor: 500.00.
-	if simple := nidwaldenSimple(100_000, true, 2026); simple != 50_000 {
+	// Married 100 000: the Grundtarif applies, so the same 611.95 as a single person.
+	if simple := nidwaldenSimple(100_000, true, 2026); simple != 61_195 {
 		t.Errorf("married 100 000: %d", simple)
 	}
 	// Above 166 000 the whole income is taxed at 2.75 percent, a quarter 0.6875: 400 000 gives 2 750.00, married
-	// too (216 200 stays above the bound).
+	// too (the same tariff).
 	if simple := nidwaldenSimple(400_000, false, 2026); simple != 275_000 {
 		t.Errorf("single 400 000: %d", simple)
 	}

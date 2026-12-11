@@ -73,6 +73,8 @@ type converter func(download []byte, year int, places map[string]int) ([]line, e
 //   - SO: Amt für Gemeinden, "Statistische Mitteilung Steuern und Gebühren …", a PDF; what is read is its text, as
 //     "pdftotext -layout" writes it:
 //     https://so.ch/fileadmin/internet/vwd/vwd-agem/pdf/Gemeindefinanzen/Statistik/2026/Statistische_Mitteilung_Steuern_und_Gebuehren_2026_V3.0.pdf
+//     Dornach's 2026 figure is the Regierungsratsbeschluss 2026/1230 of 30 June 2026 (rrb.so.ch), because the list
+//     prints the previous year's.
 //   - TG: Amt für Daten und Statistik, "Gesamtsteuerfüsse der Thurgauer Gemeinden", the CSV export:
 //     https://data.tg.ch/api/explore/v2.1/catalog/datasets/sk-stat-70/exports/csv
 //   - TI: Divisione delle contribuzioni, "Moltiplicatori d'imposta comunale", the page itself:

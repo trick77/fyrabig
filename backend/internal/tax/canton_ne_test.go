@@ -51,4 +51,14 @@ func TestNeuchatel(t *testing.T) {
 	if canton != 815_380 || municipality != 427_417 || church != 0 {
 		t.Errorf("Neuchâtel: %d, %d, %d", canton, municipality, church)
 	}
+	// A parent taxed alone gets no spouses' 52 percent: the single rate applies (art. 42 lit. c LCdir, the
+	// Instructions générales naming married people alone).
+	assets := []Asset{{ID: 1, Owner: Me, Kind: Fund, Amount: 200_000, Year: 2026}}
+	alone := Compare(Inputs{Assets: assets}, Household{Canton: "NE"})
+	parent := Compare(Inputs{Assets: assets, Parent: true}, Household{Canton: "NE"})
+	married := Compare(Inputs{Assets: assets}, Household{Canton: "NE", Couple: true, Joint: true})
+	if alone.Plan == nil || parent.Plan == nil || married.Plan == nil ||
+		parent.Plan.Canton != alone.Plan.Canton || parent.Plan.Canton != 8_154 || parent.Plan.Canton <= married.Plan.Canton {
+		t.Errorf("parent: %+v, alone: %+v, married: %+v", parent.Plan, alone.Plan, married.Plan)
+	}
 }
