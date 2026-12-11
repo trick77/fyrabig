@@ -527,6 +527,10 @@ export const fr = {
       "Qui est imposé seul, fait ménage commun avec des enfants et assure l’essentiel de leur entretien paie selon le barème des couples mariés. Pour chaque enfant, cela ne vaut que pour un seul parent.",
     noteParentVaud:
       "Qui est imposé seul, fait ménage commun avec des enfants et assure l’essentiel de leur entretien paie l’impôt fédéral selon le barème des couples mariés. Le canton de Vaud ne le prévoit pas pour les retraits en capital.",
+    noteParentOneRate:
+      "Qui est imposé seul, fait ménage commun avec des enfants et assure l’essentiel de leur entretien paie l’impôt fédéral selon le barème des couples mariés. Le canton de {{canton}} impose les retraits en capital au même taux pour tous.",
+    noteAge:
+      "Le Tessin convertit un retrait en capital en rente selon l’âge et le sexe et l’impose au taux de cette rente, au moins 2 et au plus 3 pour cent. L’âge est l’année du versement moins l’année de naissance.",
     choose: "À choisir",
     confessions: {
       reformed: "Évangélique réformée",
@@ -579,11 +583,17 @@ export const fr = {
       "Sans commune de domicile, l’impôt communal manque dans les totaux.",
     noConfession:
       "Tant qu’une confession manque, l’impôt ecclésiastique n’est pas complet dans les totaux.",
+    unrecorded:
+      "La manière dont l’Église de la confession choisie impose un retrait en capital n’est pas encore saisie ici. L’impôt ecclésiastique manque dans les totaux.",
+    needsBirth:
+      "Le Tessin convertit un retrait en capital en rente selon l’âge et le sexe. Sans la date de naissance et le sexe de l’entretien, seul l’impôt fédéral est calculé.",
     notes: "Bon à savoir",
     noteYear:
       "Tous les retraits en capital de la même année sont additionnés et imposés ensemble. Plus la somme est élevée, plus le taux l’est.",
     noteYearJoint:
       "Tous les retraits en capital de la même année sont additionnés et imposés ensemble, pour les couples mariés et les partenaires enregistrés ceux des deux. Plus la somme est élevée, plus le taux l’est.",
+    noteYearApart:
+      "Tous les retraits en capital de la même année sont additionnés et imposés ensemble. La Confédération additionne ceux des deux conjoints ou partenaires enregistrés ; le canton de Bâle-Campagne impose les retraits de chaque personne séparément. Plus la somme est élevée, plus le taux l’est.",
     noteToday:
       "Le calcul utilise les barèmes et les coefficients d’aujourd’hui, aussi pour les années à venir. Les deux changent d’année en année.",
     noteVaries:
@@ -596,16 +606,22 @@ export const fr = {
     sourceCanton: {
       AG: "Loi fiscale du canton d’Argovie §§ 43 et 45, barème {{year}}.",
       BE: "Loi sur les impôts du canton de Berne art. 44, barème {{year}}.",
+      BL: "Loi fiscale du canton de Bâle-Campagne § 36, barème {{year}}.",
       GE: "Loi sur l’imposition des personnes physiques du canton de Genève (LIPP) art. 41 et 45, barème {{year}}.",
+      LU: "Loi fiscale du canton de Lucerne §§ 58 et 259f, barème {{year}}.",
       SG: "Loi fiscale du canton de Saint-Gall art. 52, état {{year}}.",
+      TI: "Loi fiscale du canton du Tessin (LT) art. 35 et 38, barème {{year}} ; conversion en rente selon la table de l’AFC (circulaire 3/2009 de l’administration fiscale tessinoise).",
       VD: "Loi sur les impôts directs cantonaux du canton de Vaud (LI) art. 47 et 49, barème {{year}}.",
       ZH: "Loi fiscale du canton de Zurich §§ 35 et 37, barème {{year}}.",
     },
     sourceMultipliers: {
       AG: "Coefficients {{year}} : Administration fiscale du canton d’Argovie.",
       BE: "Quotités d’impôt {{year}} : Intendance des impôts du canton de Berne.",
+      BL: "Quotités d’impôt {{year}} : Office de statistique du canton de Bâle-Campagne.",
       GE: "Centimes additionnels communaux {{year}} : canton de Genève, Service des affaires communales.",
+      LU: "Unités d’impôt {{year}} : Service des contributions du canton de Lucerne.",
       SG: "Coefficients {{year}} : Administration fiscale du canton de Saint-Gall.",
+      TI: "Coefficients communaux {{year}} : canton du Tessin, Divisione delle contribuzioni.",
       VD: "Coefficients communaux {{year}} : Statistique Vaud.",
       ZH: "Coefficients {{year}} : Office de statistique du canton de Zurich.",
     },

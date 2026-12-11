@@ -521,6 +521,10 @@ export const en = {
       "Whoever is taxed alone, lives with children in the same household and bears most of their upkeep pays at the tariff for married couples. For each child this holds for one parent only.",
     noteParentVaud:
       "Whoever is taxed alone, lives with children in the same household and bears most of their upkeep pays the federal tax at the tariff for married couples. The canton of Vaud does not provide for this on capital withdrawals.",
+    noteParentOneRate:
+      "Whoever is taxed alone, lives with children in the same household and bears most of their upkeep pays the federal tax at the tariff for married couples. The canton of {{canton}} taxes capital withdrawals at the same rate for everyone.",
+    noteAge:
+      "Ticino converts a capital withdrawal into a pension by age and sex and taxes it at the rate of that pension, at least 2 and at most 3 percent. The age is the year of payout less the year of birth.",
     choose: "Please choose",
     confessions: {
       reformed: "Protestant Reformed",
@@ -573,11 +577,17 @@ export const en = {
       "Without the municipality of residence, the municipality’s tax is missing from the sums.",
     noConfession:
       "As long as a confession is missing, the church tax in the sums is not complete.",
+    unrecorded:
+      "How the church of the chosen confession taxes a capital withdrawal is not on record here yet. The church tax is missing from the sums.",
+    needsBirth:
+      "Ticino converts a capital withdrawal into a pension by age and sex. Without the date of birth and sex from the conversation, only the federal tax is worked out.",
     notes: "Good to know",
     noteYear:
       "All capital withdrawals of the same year are added up and taxed together. The higher the sum, the higher the rate.",
     noteYearJoint:
       "All capital withdrawals of the same year are added up and taxed together, for married couples and registered partners those of both. The higher the sum, the higher the rate.",
+    noteYearApart:
+      "All capital withdrawals of the same year are added up and taxed together. The Confederation adds up those of both spouses or registered partners; the canton of Basel-Landschaft taxes each person's withdrawals on their own. The higher the sum, the higher the rate.",
     noteToday:
       "This is worked out with today’s tariffs and multipliers, for future years too. Both change from year to year.",
     noteVaries:
@@ -590,16 +600,22 @@ export const en = {
     sourceCanton: {
       AG: "Tax Act of the canton of Aargau §§ 43 and 45, tariff {{year}}.",
       BE: "Tax Act of the canton of Bern Art. 44, tariff {{year}}.",
+      BL: "Tax Act of the canton of Basel-Landschaft § 36, tariff {{year}}.",
       GE: "Act on the taxation of natural persons of the canton of Geneva (LIPP) Art. 41 and 45, tariff {{year}}.",
+      LU: "Tax Act of the canton of Lucerne §§ 58 and 259f, tariff {{year}}.",
       SG: "Tax Act of the canton of St. Gallen Art. 52, as of {{year}}.",
+      TI: "Tax Act of the canton of Ticino (LT) Art. 35 and 38, tariff {{year}}; conversion into a pension by the table of the Federal Tax Administration (circular 3/2009 of the Ticino tax administration).",
       VD: "Act on direct cantonal taxes of the canton of Vaud (LI) Art. 47 and 49, tariff {{year}}.",
       ZH: "Tax Act of the canton of Zurich §§ 35 and 37, tariff {{year}}.",
     },
     sourceMultipliers: {
       AG: "Multipliers {{year}}: Cantonal Tax Office of Aargau.",
       BE: "Multipliers {{year}}: Tax Administration of the canton of Bern.",
+      BL: "Multipliers {{year}}: Statistical Office of the canton of Basel-Landschaft.",
       GE: "Communal surcharges {{year}}: canton of Geneva, Service des affaires communales.",
+      LU: "Tax units {{year}}: Tax Department of the canton of Lucerne.",
       SG: "Multipliers {{year}}: Cantonal Tax Office of St. Gallen.",
+      TI: "Communal multipliers {{year}}: canton of Ticino, Divisione delle contribuzioni.",
       VD: "Communal multipliers {{year}}: Statistique Vaud.",
       ZH: "Multipliers {{year}}: Statistical Office of the canton of Zurich.",
     },
