@@ -784,6 +784,23 @@ describe("taxes", () => {
     ).toBeVisible();
   });
 
+  it("says where Nidwalden's figures are from", async () => {
+    await open(
+      { ...COUPLE, answers: { ...COUPLE.answers, canton: "NW" }, tax: ENTERED },
+      WORKED,
+    );
+    expect(
+      await screen.findByText(
+        /Steuergesetz des Kantons Nidwalden Art. 40 und 42, Tarif 2026/,
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        /Steuerfüsse 2026, Rabatte abgezogen: Kantonales Steueramt Nidwalden/,
+      ),
+    ).toBeVisible();
+  });
+
   it("asks each of an unmarried couple for children, spouses not", async () => {
     const server = await open({
       ...COUPLE,
