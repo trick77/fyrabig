@@ -46,6 +46,9 @@ type converter func(download []byte, year int, places map[string]int) ([]line, e
 //     https://www.ge.ch/document/fiscalite-communes-taux-centimes-additionnels
 //   - GL: Kantonale Steuerverwaltung, "Gemeinde- und Kirchensteuer …", a PDF; what is read is its text, as
 //     "pdftotext -layout" writes it: https://www.gl.ch/public/upload/assets/63795/004%20Gemeindezuschl%C3%A4ge%202026.pdf
+//   - JU: Service des contributions, "Quotités d'impôt des communes et taux impôts …", a PDF; what is read is its
+//     text, as "pdftotext -layout" writes it:
+//     https://www.jura.ch/Htdocs/Files/v/df8873b29ac94b19ca37ba3cd2342e441d1d36d69901ca072f0552c0edab3822.pdf/quotites_2026.pdf
 //   - LU: Dienststelle Steuern, "Steuereinheiten …" for natural persons, a PDF read like Aargau's. Linked from
 //     https://steuern.lu.ch/publikationen/nav_einheiten_tarife
 //   - OW: Steuerverwaltung, "Steuerfüsse …", the page itself:
@@ -71,6 +74,7 @@ var cantons = map[string]converter{
 	"BS": BaselCity,
 	"GE": Geneva,
 	"GL": Glarus,
+	"JU": Jura,
 	"LU": Lucerne,
 	"OW": Obwalden,
 	"SG": StGallen,

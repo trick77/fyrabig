@@ -732,6 +732,23 @@ describe("taxes", () => {
     ).toBeVisible();
   });
 
+  it("says where Jura's figures are from", async () => {
+    await open(
+      { ...COUPLE, answers: { ...COUPLE.answers, canton: "JU" }, tax: ENTERED },
+      WORKED,
+    );
+    expect(
+      await screen.findByText(
+        /Steuergesetz des Kantons Jura \(LI\) Art. 37, Tarif 2026/,
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        /Steueranlagen 2026 der Gemeinden und Kirchensteuersätze: Kanton Jura, Service des contributions/,
+      ),
+    ).toBeVisible();
+  });
+
   it("asks each of an unmarried couple for children, spouses not", async () => {
     const server = await open({
       ...COUPLE,
