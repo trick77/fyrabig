@@ -526,6 +526,8 @@ export const it = {
       "Chi è tassato da solo, vive in comunione domestica con figli e provvede in modo essenziale al loro sostentamento paga l’imposta federale secondo la tariffa dei coniugati. Il Cantone di {{canton}} tassa i prelievi in capitale alla stessa aliquota per tutti.",
     noteAge:
       "Il Ticino converte un prelievo in capitale in una rendita secondo l’età e il sesso e lo tassa all’aliquota di questa rendita, almeno il 2 e al massimo il 3 per cento. L’età è l’anno del versamento meno l’anno di nascita.",
+    noteThurgau:
+      "In Turgovia i comuni scolastici e parrocchiali non coincidono con i comuni politici. Il calcolo usa il moltiplicatore totale che il Cantone indica per il Comune: quello delle frazioni più popolose. Secondo la frazione, l’imposta se ne discosta.",
     choose: "Da scegliere",
     confessions: {
       reformed: "Evangelica riformata",
@@ -604,6 +606,7 @@ export const it = {
       GE: "Legge sull’imposizione delle persone fisiche del Cantone di Ginevra (LIPP) art. 41 e 45, tariffa {{year}}.",
       LU: "Legge tributaria del Cantone di Lucerna §§ 58 e 259f, tariffa {{year}}.",
       SG: "Legge tributaria del Cantone di San Gallo art. 52, stato {{year}}.",
+      TG: "Legge tributaria del Cantone di Turgovia § 39, stato {{year}}.",
       TI: "Legge tributaria del Cantone Ticino (LT) art. 35 e 38, tariffa {{year}}; conversione in rendita secondo la tabella dell’AFC (circolare 3/2009 della Divisione delle contribuzioni).",
       VD: "Legge sulle imposte dirette cantonali del Cantone di Vaud (LI) art. 47 e 49, tariffa {{year}}.",
       ZH: "Legge tributaria del Cantone di Zurigo §§ 35 e 37, tariffa {{year}}.",
@@ -615,6 +618,7 @@ export const it = {
       GE: "Centesimi addizionali comunali {{year}}: Cantone di Ginevra, Service des affaires communales.",
       LU: "Unità d’imposta {{year}}: Servizio delle contribuzioni del Cantone di Lucerna.",
       SG: "Moltiplicatori {{year}}: Ufficio cantonale delle contribuzioni di San Gallo.",
+      TG: "Moltiplicatori {{year}}: Ufficio di statistica e dei dati del Cantone di Turgovia.",
       TI: "Moltiplicatori comunali {{year}}: Cantone Ticino, Divisione delle contribuzioni.",
       VD: "Moltiplicatori comunali {{year}}: Statistique Vaud.",
       ZH: "Moltiplicatori {{year}}: Ufficio di statistica del Cantone di Zurigo.",

@@ -531,6 +531,8 @@ export const fr = {
       "Qui est imposé seul, fait ménage commun avec des enfants et assure l’essentiel de leur entretien paie l’impôt fédéral selon le barème des couples mariés. Le canton de {{canton}} impose les retraits en capital au même taux pour tous.",
     noteAge:
       "Le Tessin convertit un retrait en capital en rente selon l’âge et le sexe et l’impose au taux de cette rente, au moins 2 et au plus 3 pour cent. L’âge est l’année du versement moins l’année de naissance.",
+    noteThurgau:
+      "En Thurgovie, les communes scolaires et paroissiales ne coïncident pas avec les communes politiques. Le calcul utilise le coefficient total que le canton indique pour la commune : celui des parties les plus peuplées. Selon la partie de commune, l’impôt s’en écarte.",
     choose: "À choisir",
     confessions: {
       reformed: "Évangélique réformée",
@@ -610,6 +612,7 @@ export const fr = {
       GE: "Loi sur l’imposition des personnes physiques du canton de Genève (LIPP) art. 41 et 45, barème {{year}}.",
       LU: "Loi fiscale du canton de Lucerne §§ 58 et 259f, barème {{year}}.",
       SG: "Loi fiscale du canton de Saint-Gall art. 52, état {{year}}.",
+      TG: "Loi fiscale du canton de Thurgovie § 39, état {{year}}.",
       TI: "Loi fiscale du canton du Tessin (LT) art. 35 et 38, barème {{year}} ; conversion en rente selon la table de l’AFC (circulaire 3/2009 de l’administration fiscale tessinoise).",
       VD: "Loi sur les impôts directs cantonaux du canton de Vaud (LI) art. 47 et 49, barème {{year}}.",
       ZH: "Loi fiscale du canton de Zurich §§ 35 et 37, barème {{year}}.",
@@ -621,6 +624,7 @@ export const fr = {
       GE: "Centimes additionnels communaux {{year}} : canton de Genève, Service des affaires communales.",
       LU: "Unités d’impôt {{year}} : Service des contributions du canton de Lucerne.",
       SG: "Coefficients {{year}} : Administration fiscale du canton de Saint-Gall.",
+      TG: "Coefficients {{year}} : Office de la statistique et des données du canton de Thurgovie.",
       TI: "Coefficients communaux {{year}} : canton du Tessin, Divisione delle contribuzioni.",
       VD: "Coefficients communaux {{year}} : Statistique Vaud.",
       ZH: "Coefficients {{year}} : Office de statistique du canton de Zurich.",

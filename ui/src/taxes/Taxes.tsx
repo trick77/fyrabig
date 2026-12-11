@@ -40,7 +40,7 @@ interface Props {
 }
 
 // The cantons with texts of their own: the source of their tariff.
-const SOURCED = ["AG", "BE", "BL", "GE", "LU", "SG", "TI", "VD", "ZH"];
+const SOURCED = ["AG", "BE", "BL", "GE", "LU", "SG", "TG", "TI", "VD", "ZH"];
 
 // The cantons that tax capital benefits at one rate whatever the household:
 // the tariff of married couples for a parent holds at the Confederation only.
@@ -318,6 +318,7 @@ export function Taxes({ profile, onChange, onNewer }: Props) {
           </li>
         )}
         {canton === "TI" && <li>{t("taxes.noteAge")}</li>}
+        {canton === "TG" && <li>{t("taxes.noteThurgau")}</li>}
         <li>{t("taxes.noteToday")}</li>
         {current?.varies && (
           <li>
