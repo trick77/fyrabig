@@ -4,8 +4,8 @@ package tax
 // 1 January 2026, read 10 December 2026.
 
 // stGallenRates is StG Art. 52 para. 2, unchanged since 2016: the simple tax is 2.0 percent for spouses taxed
-// together and 2.2 percent for everyone else, in hundredths of a percent. Para. 3 gives single parents the
-// spouses' rate; children are not asked for, so they are worked out as everyone else.
+// together and 2.2 percent for everyone else, in hundredths of a percent. Para. 3 gives a parent taxed
+// alone the spouses' rate (see unit).
 var stGallenRates = map[int]struct{ Single, Married int64 }{
 	2026: {Single: 220, Married: 200},
 }

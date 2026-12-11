@@ -1,6 +1,9 @@
 package tax
 
-import "testing"
+import (
+	"reflect"
+	"testing"
+)
 
 // francsOf is Rappen as francs, for figures the sources print in francs.
 func francsOf(rappen int64) float64 {
@@ -73,6 +76,34 @@ func TestBernLeavesOutASpousesSmallBenefit(t *testing.T) {
 	}}, couple)
 	if res.Plan == nil || res.Together == nil || res.Plan.Canton != francs(alone) || res.Together.Canton != francs(both) {
 		t.Errorf("spread: plan %+v, together %+v", res.Plan, res.Together)
+	}
+}
+
+// A parent taxed alone has the tariff of married couples, at the Confederation and in every canton but Vaud.
+func TestParentTaxedAlone(t *testing.T) {
+	assets := []Asset{{ID: 1, Owner: Me, Kind: Fund, Amount: 400_000, Year: 2026}}
+	for code, c := range cantons {
+		alone := Compare(Inputs{Assets: assets}, Household{Canton: code})
+		parent := Compare(Inputs{Assets: assets, Parent: true}, Household{Canton: code})
+		married, _, _ := c.tax(400_000, !c.spousesOnly, 2026, nil, nil)
+		if parent.Plan.Federal != francs(federal(400_000, true, 2026)) || parent.Plan.Federal >= alone.Plan.Federal {
+			t.Errorf("%s: federal %d as a parent, %d alone", code, parent.Plan.Federal, alone.Plan.Federal)
+		}
+		// Zurich's floor of 2 percent holds on either tariff at this amount.
+		lower := parent.Plan.Canton < alone.Plan.Canton
+		if parent.Plan.Canton != francs(married) || lower == (c.spousesOnly || code == "ZH") {
+			t.Errorf("%s: canton %d as a parent, %d alone", code, parent.Plan.Canton, alone.Plan.Canton)
+		}
+	}
+	// Of an unmarried couple each has a flag of their own; spouses have the tariff anyway.
+	both := append(assets, Asset{ID: 2, Owner: Partner, Kind: Fund, Amount: 400_000, Year: 2026})
+	one := federal(400_000, false, 2026) + federal(400_000, true, 2026)
+	if res := Compare(Inputs{Assets: both, PartnerParent: true}, Household{Canton: "ZH", Couple: true}); res.Plan.Federal != francs(federal(400_000, false, 2026))+francs(federal(400_000, true, 2026)) {
+		t.Errorf("unmarried couple: federal %d, want about %d", res.Plan.Federal, francs(one))
+	}
+	joint := Household{Canton: "ZH", Couple: true, Joint: true}
+	if with, without := Compare(Inputs{Assets: both, Parent: true}, joint), Compare(Inputs{Assets: both}, joint); !reflect.DeepEqual(with, without) {
+		t.Errorf("spouses: %+v with the flag, %+v without", with.Plan, without.Plan)
 	}
 }
 

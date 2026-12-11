@@ -8,7 +8,7 @@ package tax
 // stands on 1 January 2027 reads the same: no adjustment for 2027, inflation having been nil (Steuerverwaltung,
 // TaxInfo "Kein Ausgleich der kalten Progression per 2027").
 //
-// Para. 2 holds for single parents too; children are not asked for, so they are worked out as everyone else.
+// Para. 2 holds for a parent taxed alone too (see unit).
 var bernTariffs = map[int]status{
 	2026: {
 		Married: []slice{

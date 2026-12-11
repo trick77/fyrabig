@@ -53,8 +53,8 @@ func levied(base, share int64) int64 {
 
 // genevaBase is the base tax on the capital benefits of one tax year, in Rappen. LIPP art. 45 para. 2: at the rate
 // that is a fifth of the tariff of art. 41; para. 3: the benefits of one year and of both spouses are added up,
-// art. 41 paras. 2 to 4 reserved, so spouses pay the rate of half the sum (single parents too, who are worked out
-// as everyone else here, children not being asked for); para. 4: no social deductions.
+// art. 41 paras. 2 to 4 reserved, so spouses pay the rate of half the sum (a parent taxed alone too, see unit);
+// para. 4: no social deductions.
 func genevaBase(amount int64, married bool, year int) int64 {
 	tariff := genevaTariffs[edition(genevaTariffs, year)]
 	sum := amount * 100

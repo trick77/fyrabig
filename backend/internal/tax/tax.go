@@ -48,9 +48,14 @@ type Inputs struct {
 	// Municipality is the BFS number of the municipality of residence, 0 until chosen.
 	Municipality int `json:"municipality,omitempty"`
 	// Confession and PartnerConfession decide on the church tax; empty until chosen.
-	Confession        string  `json:"confession,omitempty"`
-	PartnerConfession string  `json:"partnerConfession,omitempty"`
-	Assets            []Asset `json:"assets"`
+	Confession        string `json:"confession,omitempty"`
+	PartnerConfession string `json:"partnerConfession,omitempty"`
+	// Parent and PartnerParent are set for someone who lives with children in one household and bears most of
+	// their upkeep: taxed alone, such a person has the tariff of married couples (see unit). They say nothing of
+	// spouses, who have that tariff anyway.
+	Parent        bool    `json:"parent,omitempty"`
+	PartnerParent bool    `json:"partnerParent,omitempty"`
+	Assets        []Asset `json:"assets"`
 }
 
 // Household is what the calculation needs of the entry conversation.
@@ -138,6 +143,8 @@ type canton struct {
 	// taxable is what the canton taxes of one year's benefits, given by person, where that is not their sum: a
 	// limit below which one person's benefits stay free. Nil for a canton that taxes the sum.
 	taxable func(byPerson []int64) int64
+	// spousesOnly is a canton that gives what spouses have to spouses alone, not to a parent taxed alone.
+	spousesOnly bool
 }
 
 var cantons = map[string]canton{
@@ -145,7 +152,7 @@ var cantons = map[string]canton{
 	"BE": {tax: bern, rates: bernRates, tariff: func(year int) int { return edition(bernTariffs, year) }, taxable: bernTaxable},
 	"GE": {tax: geneva, rates: genevaRates, tariff: func(year int) int { return edition(genevaTariffs, year) }, churchless: true},
 	"SG": {tax: stGallen, rates: stGallenParishes, tariff: func(year int) int { return edition(stGallenRates, year) }},
-	"VD": {tax: vaud, rates: vaudRates, tariff: func(year int) int { return edition(vaudTariffs, year) }, churchless: true},
+	"VD": {tax: vaud, rates: vaudRates, tariff: func(year int) int { return edition(vaudTariffs, year) }, churchless: true, spousesOnly: true},
 	"ZH": {tax: zurich, rates: zurichRates, tariff: func(year int) int { return edition(zurichTariffs, year) }},
 }
 
@@ -154,8 +161,19 @@ const anyYear = 9999
 
 // unit is who is taxed as one: a person, or a couple taxed jointly. amounts is what each of them draws in a year,
 // by year and owner.
+//
+// parent is a person taxed alone who lives with children and bears most of their upkeep. The tariff of married
+// couples holds for such a person too: DBG Art. 38 para. 2 with Art. 36 para. 2bis first sentence (not the second:
+// no reduction per child); Zurich StG § 35 paras. 2 and 2bis (ZStB 22.1 no. 4); Bern StG Art. 44 para. 2; Aargau
+// StG § 43 para. 2; St. Gallen StG Art. 52 para. 3; Geneva LIPP art. 45 para. 3 with art. 41 para. 3. All as they
+// stand on 1 January 2026, read 11 December 2026. Left out, so that such a person is worked out as everyone else:
+// those who support someone other than a child (Confederation, Bern, St. Gallen, Geneva), Geneva's rate of
+// 55.56 percent for parents who share the upkeep (art. 41 para. 4), and the limits Geneva sets on a child's own
+// income (art. 39 para. 2). Vaud's art. 49 para. 4 gives the spouses' quotient to spouses and says nothing of a
+// parent taxed alone: there the flag changes nothing.
 type unit struct {
 	married     bool
+	parent      bool
 	confessions []string
 	amounts     map[int]map[string]int64
 }
@@ -197,9 +215,9 @@ func Compare(in Inputs, h Household) Result {
 			case h.Joint:
 				u.confessions = []string{in.Confession, in.PartnerConfession}
 			case a.Owner == Partner:
-				u.confessions = []string{in.PartnerConfession}
+				u.confessions, u.parent = []string{in.PartnerConfession}, in.PartnerParent
 			default:
-				u.confessions = []string{in.Confession}
+				u.confessions, u.parent = []string{in.Confession}, in.Parent
 			}
 			units[key] = u
 		}
@@ -230,13 +248,13 @@ func Compare(in Inputs, h Household) Result {
 		for _, a := range byPerson {
 			amount += a
 		}
-		l.Federal = francs(federal(amount, u.married, year))
+		l.Federal = francs(federal(amount, u.married || u.parent, year))
 		if cantonal {
 			taxed := amount
 			if c.taxable != nil {
 				taxed = c.taxable(byPerson)
 			}
-			ct, mu, ch := c.tax(taxed, u.married, year, m, u.confessions)
+			ct, mu, ch := c.tax(taxed, u.married || u.parent && !c.spousesOnly, year, m, u.confessions)
 			l.Canton, l.Municipality, l.Church = francs(ct), francs(mu), francs(ch)
 		}
 		l.Total = l.Federal + l.Canton + l.Municipality + l.Church
