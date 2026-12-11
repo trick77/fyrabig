@@ -687,6 +687,34 @@ describe("taxes", () => {
     ).toBeVisible();
   });
 
+  it("says what sets Obwalden apart", async () => {
+    await open(
+      {
+        ...COUPLE,
+        answers: { ...COUPLE.answers, canton: "OW", household: "single" },
+        tax: ENTERED,
+      },
+      WORKED,
+    );
+    expect(
+      await screen.findByText(
+        /Steuergesetz des Kantons Obwalden Art. 38 und 40, Stand 2026/,
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        /Steuerfüsse 2026: Steuerverwaltung des Kantons Obwalden/,
+      ),
+    ).toBeVisible();
+    // One rate for all: a single parent's tariff holds at the Confederation
+    // alone.
+    expect(
+      screen.getByText(
+        /Der Kanton Obwalden besteuert Kapitalbezüge für alle zum gleichen Satz/,
+      ),
+    ).toBeVisible();
+  });
+
   it("asks each of an unmarried couple for children, spouses not", async () => {
     const server = await open({
       ...COUPLE,

@@ -48,6 +48,7 @@ const SOURCED = [
   "GE",
   "GL",
   "LU",
+  "OW",
   "SG",
   "TG",
   "TI",
@@ -58,7 +59,7 @@ const SOURCED = [
 
 // The cantons that tax capital benefits at one rate whatever the household:
 // the tariff of married couples for a parent holds at the Confederation only.
-const ONE_RATE = ["BL", "BS", "GL", "LU", "UR"];
+const ONE_RATE = ["BL", "BS", "GL", "LU", "OW", "UR"];
 
 // The cantons that tax each person's benefits apart, without adding up those
 // of a couple.
