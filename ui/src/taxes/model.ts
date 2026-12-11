@@ -30,6 +30,10 @@ export interface TaxInputs {
   municipality?: number;
   confession?: Confession;
   partnerConfession?: Confession;
+  // Lives with children and bears most of their upkeep: taxed alone, such a
+  // person has the tariff of married couples.
+  parent?: boolean;
+  partnerParent?: boolean;
   assets: Asset[];
 }
 

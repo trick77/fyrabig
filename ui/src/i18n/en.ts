@@ -509,6 +509,14 @@ export const en = {
     municipality: "Municipality of residence",
     confession: "Confession",
     confessionOf: "Confession of {{name}}",
+    children: "Children in the household",
+    childrenOf: "Children in the household of {{name}}",
+    childrenNo: "No",
+    childrenYes: "Yes, bears most of their upkeep",
+    noteParent:
+      "Whoever is taxed alone, lives with children in the same household and bears most of their upkeep pays at the tariff for married couples. For each child this holds for one parent only.",
+    noteParentVaud:
+      "Whoever is taxed alone, lives with children in the same household and bears most of their upkeep pays the federal tax at the tariff for married couples. The canton of Vaud does not provide for this on capital withdrawals.",
     choose: "Please choose",
     confessions: {
       reformed: "Protestant Reformed",

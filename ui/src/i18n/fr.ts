@@ -515,6 +515,14 @@ export const fr = {
     municipality: "Commune de domicile",
     confession: "Confession",
     confessionOf: "Confession de {{name}}",
+    children: "Enfants dans le ménage",
+    childrenOf: "Enfants dans le ménage de {{name}}",
+    childrenNo: "Non",
+    childrenYes: "Oui, assure l’essentiel de l’entretien",
+    noteParent:
+      "Qui est imposé seul, fait ménage commun avec des enfants et assure l’essentiel de leur entretien paie selon le barème des couples mariés. Pour chaque enfant, cela ne vaut que pour un seul parent.",
+    noteParentVaud:
+      "Qui est imposé seul, fait ménage commun avec des enfants et assure l’essentiel de leur entretien paie l’impôt fédéral selon le barème des couples mariés. Le canton de Vaud ne le prévoit pas pour les retraits en capital.",
     choose: "À choisir",
     confessions: {
       reformed: "Évangélique réformée",

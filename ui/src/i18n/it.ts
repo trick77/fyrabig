@@ -510,6 +510,14 @@ export const it = {
     municipality: "Comune di domicilio",
     confession: "Confessione",
     confessionOf: "Confessione di {{name}}",
+    children: "Figli nell’economia domestica",
+    childrenOf: "Figli nell’economia domestica di {{name}}",
+    childrenNo: "No",
+    childrenYes: "Sì, provvede in modo essenziale",
+    noteParent:
+      "Chi è tassato da solo, vive in comunione domestica con figli e provvede in modo essenziale al loro sostentamento paga secondo la tariffa dei coniugati. Per ogni figlio vale per un solo genitore.",
+    noteParentVaud:
+      "Chi è tassato da solo, vive in comunione domestica con figli e provvede in modo essenziale al loro sostentamento paga l’imposta federale secondo la tariffa dei coniugati. Il Cantone di Vaud non lo prevede per i prelievi in capitale.",
     choose: "Da scegliere",
     confessions: {
       reformed: "Evangelica riformata",

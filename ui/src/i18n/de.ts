@@ -517,6 +517,14 @@ export const de = {
     municipality: "Wohngemeinde",
     confession: "Konfession",
     confessionOf: "Konfession von {{name}}",
+    children: "Kinder im Haushalt",
+    childrenOf: "Kinder im Haushalt von {{name}}",
+    childrenNo: "Nein",
+    childrenYes: "Ja, trägt den Unterhalt zur Hauptsache",
+    noteParent:
+      "Wer allein besteuert wird, mit Kindern im gleichen Haushalt lebt und ihren Unterhalt zur Hauptsache bestreitet, zahlt nach dem Tarif der Verheirateten. Das gilt pro Kind nur für einen Elternteil.",
+    noteParentVaud:
+      "Wer allein besteuert wird, mit Kindern im gleichen Haushalt lebt und ihren Unterhalt zur Hauptsache bestreitet, zahlt beim Bund nach dem Tarif der Verheirateten. Der Kanton Waadt sieht das für Kapitalbezüge nicht vor.",
     choose: "Bitte wählen",
     confessions: {
       reformed: "Evangelisch-reformiert",
