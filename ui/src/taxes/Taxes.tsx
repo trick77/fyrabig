@@ -40,7 +40,11 @@ interface Props {
 }
 
 // The cantons with texts of their own: the source of their tariff.
-const SOURCED = ["AG", "BE", "GE", "SG", "VD", "ZH"];
+const SOURCED = ["AG", "BE", "BL", "GE", "LU", "SG", "TI", "VD", "ZH"];
+
+// The cantons that tax capital benefits at one rate whatever the household:
+// the tariff of married couples for a parent holds at the Confederation only.
+const ONE_RATE = ["BL", "LU"];
 
 // The cantons whose churches levy no tax: no confession is asked for, from
 // the first render on and whatever becomes of the result.
@@ -254,7 +258,9 @@ export function Taxes({ profile, onChange, onNewer }: Props) {
       )}
       {current && !current.cantonal && (
         <p className="hint" role="note">
-          {t("taxes.noCanton", { canton: t(`opt.canton.${canton}`) })}
+          {current.needsBirth
+            ? t("taxes.needsBirth")
+            : t("taxes.noCanton", { canton: t(`opt.canton.${canton}`) })}
         </p>
       )}
       {current?.cantonal && !current.municipal && (
@@ -264,7 +270,7 @@ export function Taxes({ profile, onChange, onNewer }: Props) {
       )}
       {current?.plan && current.municipal && !current.church && (
         <p className="hint" role="note">
-          {t("taxes.noConfession")}
+          {t(current.unrecorded ? "taxes.unrecorded" : "taxes.noConfession")}
         </p>
       )}
       <div className={pending ? "pending" : ""} aria-busy={pending}>
@@ -291,12 +297,27 @@ export function Taxes({ profile, onChange, onNewer }: Props) {
 
       <h2>{t("taxes.notes")}</h2>
       <ul className="notes">
-        <li>{t(joint(a) ? "taxes.noteYearJoint" : "taxes.noteYear")}</li>
+        <li>
+          {t(
+            !joint(a)
+              ? "taxes.noteYear"
+              : canton === "BL"
+                ? "taxes.noteYearApart"
+                : "taxes.noteYearJoint",
+          )}
+        </li>
         {alone && (
           <li>
-            {t(canton === "VD" ? "taxes.noteParentVaud" : "taxes.noteParent")}
+            {canton === "VD"
+              ? t("taxes.noteParentVaud")
+              : ONE_RATE.includes(canton)
+                ? t("taxes.noteParentOneRate", {
+                    canton: t(`opt.canton.${canton}`),
+                  })
+                : t("taxes.noteParent")}
           </li>
         )}
+        {canton === "TI" && <li>{t("taxes.noteAge")}</li>}
         <li>{t("taxes.noteToday")}</li>
         {current?.varies && (
           <li>

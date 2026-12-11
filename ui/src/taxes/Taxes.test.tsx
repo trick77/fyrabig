@@ -522,6 +522,64 @@ describe("taxes", () => {
     expect(screen.queryByText(/je nach Ortsteil/)).toBeNull();
   });
 
+  it("says what sets Lucerne, Basel-Landschaft and Ticino apart", async () => {
+    const inCanton = (canton: string, household = "married") => ({
+      ...COUPLE,
+      answers: { ...COUPLE.answers, canton, household },
+      tax: ENTERED,
+    });
+    // Ticino: the conversion by age, a church not on record, the sources.
+    await open(inCanton("TI"), {
+      ...WORKED,
+      church: false,
+      unrecorded: true,
+    });
+    expect(
+      await screen.findByText(/Wie die Kirche der gewählten Konfession/),
+    ).toBeVisible();
+    expect(screen.queryByText(/Solange eine Konfession fehlt/)).toBeNull();
+    expect(
+      screen.getByText(/Als Alter gilt das Jahr der Auszahlung/),
+    ).toBeVisible();
+    expect(
+      screen.getByText(/Steuergesetz des Kantons Tessin \(LT\) Art. 35 und 38/),
+    ).toBeVisible();
+    expect(screen.getByText(/Divisione delle contribuzioni/)).toBeVisible();
+    cleanup();
+    // Without a year of birth: the federal tax alone, and why.
+    const federal: Answer = {
+      ...WORKED,
+      cantonal: false,
+      municipal: false,
+      church: false,
+      needsBirth: true,
+      editions: { federal: 2027 },
+    };
+    await open(inCanton("TI"), federal);
+    expect(
+      await screen.findByText(/Ohne Geburtsdatum und Geschlecht/),
+    ).toBeVisible();
+    expect(screen.queryByText(/noch nicht hinterlegt/)).toBeNull();
+    cleanup();
+    // Basel-Landschaft taxes spouses apart.
+    await open(inCanton("BL"), WORKED);
+    expect(
+      await screen.findByText(/besteuert die Bezüge jeder Person für sich/),
+    ).toBeVisible();
+    expect(screen.getByText(/§ 36, Tarif 2026/)).toBeVisible();
+    cleanup();
+    // Lucerne has one rate for all: a parent's tariff holds at the
+    // Confederation alone.
+    await open(inCanton("LU", "single"), WORKED);
+    expect(
+      await screen.findByText(
+        /Der Kanton Luzern besteuert Kapitalbezüge für alle zum gleichen Satz/,
+      ),
+    ).toBeVisible();
+    expect(screen.getByText(/Steuereinheiten 2026/)).toBeVisible();
+    expect(screen.queryByText(/Als Alter gilt/)).toBeNull();
+  });
+
   it("asks each of an unmarried couple for children, spouses not", async () => {
     const server = await open({
       ...COUPLE,

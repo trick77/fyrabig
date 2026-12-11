@@ -529,6 +529,10 @@ export const de = {
       "Wer allein besteuert wird, mit Kindern im gleichen Haushalt lebt und ihren Unterhalt zur Hauptsache bestreitet, zahlt nach dem Tarif der Verheirateten. Das gilt pro Kind nur für einen Elternteil.",
     noteParentVaud:
       "Wer allein besteuert wird, mit Kindern im gleichen Haushalt lebt und ihren Unterhalt zur Hauptsache bestreitet, zahlt beim Bund nach dem Tarif der Verheirateten. Der Kanton Waadt sieht das für Kapitalbezüge nicht vor.",
+    noteParentOneRate:
+      "Wer allein besteuert wird, mit Kindern im gleichen Haushalt lebt und ihren Unterhalt zur Hauptsache bestreitet, zahlt beim Bund nach dem Tarif der Verheirateten. Der Kanton {{canton}} besteuert Kapitalbezüge für alle zum gleichen Satz.",
+    noteAge:
+      "Das Tessin rechnet einen Kapitalbezug nach Alter und Geschlecht in eine Rente um und besteuert ihn zum Satz dieser Rente, mindestens 2 und höchstens 3 Prozent. Als Alter gilt das Jahr der Auszahlung minus das Geburtsjahr.",
     choose: "Bitte wählen",
     confessions: {
       reformed: "Evangelisch-reformiert",
@@ -580,11 +584,17 @@ export const de = {
     noCommune: "Ohne Wohngemeinde fehlt die Gemeindesteuer in den Summen.",
     noConfession:
       "Solange eine Konfession fehlt, ist die Kirchensteuer in den Summen nicht vollständig.",
+    unrecorded:
+      "Wie die Kirche der gewählten Konfession einen Kapitalbezug besteuert, ist hier noch nicht hinterlegt. Die Kirchensteuer fehlt in den Summen.",
+    needsBirth:
+      "Das Tessin rechnet einen Kapitalbezug nach Alter und Geschlecht in eine Rente um. Ohne Geburtsdatum und Geschlecht aus dem Gespräch ist erst die Bundessteuer gerechnet.",
     notes: "Gut zu wissen",
     noteYear:
       "Alle Kapitalbezüge desselben Jahres werden zusammengezählt und gemeinsam besteuert. Je höher die Summe, desto höher der Satz.",
     noteYearJoint:
       "Alle Kapitalbezüge desselben Jahres werden zusammengezählt und gemeinsam besteuert, bei Ehepaaren und eingetragenen Partnern die von beiden. Je höher die Summe, desto höher der Satz.",
+    noteYearApart:
+      "Alle Kapitalbezüge desselben Jahres werden zusammengezählt und gemeinsam besteuert. Beim Bund zählen bei Ehepaaren und eingetragenen Partnern die von beiden zusammen, der Kanton Basel-Landschaft besteuert die Bezüge jeder Person für sich. Je höher die Summe, desto höher der Satz.",
     noteToday:
       "Gerechnet ist mit den Tarifen und Steuerfüssen von heute, auch für künftige Jahre. Beides ändert sich von Jahr zu Jahr.",
     noteVaries:
@@ -597,16 +607,22 @@ export const de = {
     sourceCanton: {
       AG: "Steuergesetz des Kantons Aargau §§ 43 und 45, Tarif {{year}}.",
       BE: "Steuergesetz des Kantons Bern Art. 44, Tarif {{year}}.",
+      BL: "Steuergesetz des Kantons Basel-Landschaft § 36, Tarif {{year}}.",
       GE: "Gesetz über die Besteuerung der natürlichen Personen des Kantons Genf (LIPP) Art. 41 und 45, Tarif {{year}}.",
+      LU: "Steuergesetz des Kantons Luzern §§ 58 und 259f, Tarif {{year}}.",
       SG: "Steuergesetz des Kantons St. Gallen Art. 52, Stand {{year}}.",
+      TI: "Steuergesetz des Kantons Tessin (LT) Art. 35 und 38, Tarif {{year}}; Umrechnung in eine Rente nach der Tabelle der ESTV (Kreisschreiben 3/2009 der Tessiner Steuerverwaltung).",
       VD: "Gesetz über die direkten Kantonssteuern des Kantons Waadt (LI) Art. 47 und 49, Tarif {{year}}.",
       ZH: "Steuergesetz des Kantons Zürich §§ 35 und 37, Tarif {{year}}.",
     },
     sourceMultipliers: {
       AG: "Steuerfüsse {{year}}: Kantonales Steueramt Aargau.",
       BE: "Steueranlagen {{year}}: Steuerverwaltung des Kantons Bern.",
+      BL: "Steuerfüsse {{year}}: Statistisches Amt des Kantons Basel-Landschaft.",
       GE: "Gemeindezuschläge {{year}}: Kanton Genf, Service des affaires communales.",
+      LU: "Steuereinheiten {{year}}: Dienststelle Steuern des Kantons Luzern.",
       SG: "Steuerfüsse {{year}}: Kantonales Steueramt St. Gallen.",
+      TI: "Gemeindesteuerfüsse {{year}}: Kanton Tessin, Divisione delle contribuzioni.",
       VD: "Gemeindesteuerfüsse {{year}}: Statistique Vaud.",
       ZH: "Steuerfüsse {{year}}: Statistisches Amt des Kantons Zürich.",
     },

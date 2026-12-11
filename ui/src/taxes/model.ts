@@ -79,6 +79,12 @@ export interface Taxes {
   church: boolean;
   // The canton's churches levy no tax: the result has no line for it.
   churchless?: boolean;
+  // A church of a chosen confession levies a tax on capital benefits that is
+  // not on record: church is false then.
+  unrecorded?: boolean;
+  // The canton converts a benefit by the age and sex of whoever draws, and
+  // one of them is not known: cantonal is false then.
+  needsBirth?: boolean;
   // Parts of the municipality levy differently; the first is worked out, in
   // Vaud the commune's own figure without its fractions'.
   varies?: boolean;

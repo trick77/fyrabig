@@ -522,6 +522,10 @@ export const it = {
       "Chi è tassato da solo, vive in comunione domestica con figli e provvede in modo essenziale al loro sostentamento paga secondo la tariffa dei coniugati. Per ogni figlio vale per un solo genitore.",
     noteParentVaud:
       "Chi è tassato da solo, vive in comunione domestica con figli e provvede in modo essenziale al loro sostentamento paga l’imposta federale secondo la tariffa dei coniugati. Il Cantone di Vaud non lo prevede per i prelievi in capitale.",
+    noteParentOneRate:
+      "Chi è tassato da solo, vive in comunione domestica con figli e provvede in modo essenziale al loro sostentamento paga l’imposta federale secondo la tariffa dei coniugati. Il Cantone di {{canton}} tassa i prelievi in capitale alla stessa aliquota per tutti.",
+    noteAge:
+      "Il Ticino converte un prelievo in capitale in una rendita secondo l’età e il sesso e lo tassa all’aliquota di questa rendita, almeno il 2 e al massimo il 3 per cento. L’età è l’anno del versamento meno l’anno di nascita.",
     choose: "Da scegliere",
     confessions: {
       reformed: "Evangelica riformata",
@@ -573,11 +577,17 @@ export const it = {
       "Senza il Comune di domicilio, l’imposta comunale manca nei totali.",
     noConfession:
       "Finché manca una confessione, l’imposta di culto nei totali non è completa.",
+    unrecorded:
+      "Come la Chiesa della confessione scelta tassa un prelievo in capitale non è ancora registrato qui. L’imposta di culto manca nei totali.",
+    needsBirth:
+      "Il Ticino converte un prelievo in capitale in una rendita secondo l’età e il sesso. Senza la data di nascita e il sesso del colloquio è calcolata solo l’imposta federale.",
     notes: "Buono a sapersi",
     noteYear:
       "Tutti i prelievi in capitale dello stesso anno vengono sommati e tassati insieme. Più alta è la somma, più alta è l’aliquota.",
     noteYearJoint:
       "Tutti i prelievi in capitale dello stesso anno vengono sommati e tassati insieme, per i coniugi e i partner registrati quelli di entrambi. Più alta è la somma, più alta è l’aliquota.",
+    noteYearApart:
+      "Tutti i prelievi in capitale dello stesso anno vengono sommati e tassati insieme. La Confederazione somma quelli di entrambi i coniugi o partner registrati; il Cantone di Basilea Campagna tassa i prelievi di ogni persona separatamente. Più alta è la somma, più alta è l’aliquota.",
     noteToday:
       "Il calcolo usa le tariffe e i moltiplicatori di oggi, anche per gli anni futuri. Entrambi cambiano di anno in anno.",
     noteVaries:
@@ -590,16 +600,22 @@ export const it = {
     sourceCanton: {
       AG: "Legge tributaria del Cantone di Argovia §§ 43 e 45, tariffa {{year}}.",
       BE: "Legge tributaria del Cantone di Berna art. 44, tariffa {{year}}.",
+      BL: "Legge tributaria del Cantone di Basilea Campagna § 36, tariffa {{year}}.",
       GE: "Legge sull’imposizione delle persone fisiche del Cantone di Ginevra (LIPP) art. 41 e 45, tariffa {{year}}.",
+      LU: "Legge tributaria del Cantone di Lucerna §§ 58 e 259f, tariffa {{year}}.",
       SG: "Legge tributaria del Cantone di San Gallo art. 52, stato {{year}}.",
+      TI: "Legge tributaria del Cantone Ticino (LT) art. 35 e 38, tariffa {{year}}; conversione in rendita secondo la tabella dell’AFC (circolare 3/2009 della Divisione delle contribuzioni).",
       VD: "Legge sulle imposte dirette cantonali del Cantone di Vaud (LI) art. 47 e 49, tariffa {{year}}.",
       ZH: "Legge tributaria del Cantone di Zurigo §§ 35 e 37, tariffa {{year}}.",
     },
     sourceMultipliers: {
       AG: "Moltiplicatori {{year}}: Ufficio cantonale delle contribuzioni di Argovia.",
       BE: "Moltiplicatori {{year}}: Amministrazione delle contribuzioni del Cantone di Berna.",
+      BL: "Moltiplicatori {{year}}: Ufficio di statistica del Cantone di Basilea Campagna.",
       GE: "Centesimi addizionali comunali {{year}}: Cantone di Ginevra, Service des affaires communales.",
+      LU: "Unità d’imposta {{year}}: Servizio delle contribuzioni del Cantone di Lucerna.",
       SG: "Moltiplicatori {{year}}: Ufficio cantonale delle contribuzioni di San Gallo.",
+      TI: "Moltiplicatori comunali {{year}}: Cantone Ticino, Divisione delle contribuzioni.",
       VD: "Moltiplicatori comunali {{year}}: Statistique Vaud.",
       ZH: "Moltiplicatori {{year}}: Ufficio di statistica del Cantone di Zurigo.",
     },
