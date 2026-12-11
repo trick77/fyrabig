@@ -841,6 +841,23 @@ describe("taxes", () => {
     ).toBeVisible();
   });
 
+  it("says where Solothurn's figures are from", async () => {
+    await open(
+      { ...COUPLE, answers: { ...COUPLE.answers, canton: "SO" }, tax: ENTERED },
+      WORKED,
+    );
+    expect(
+      await screen.findByText(
+        /Steuergesetz des Kantons Solothurn §§ 44 und 47, Tarif 2026/,
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        /Steuerfüsse 2026: Amt für Gemeinden des Kantons Solothurn; Dornach nach Beschluss des Regierungsrats vom 30. Juni 2026/,
+      ),
+    ).toBeVisible();
+  });
+
   it("asks each of an unmarried couple for children, spouses not", async () => {
     const server = await open({
       ...COUPLE,
