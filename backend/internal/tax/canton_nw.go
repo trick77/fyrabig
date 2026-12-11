@@ -6,21 +6,20 @@ package tax
 // multiplier.
 
 // nidwaldenTariff is StG Art. 40 and 42: the progressive steps of the income tariff, the whole-income step above Bound,
-// the divisor of Art. 40 para. 2 for spouses and single parents (1.85, in hundredths), the quarter of the rate of
-// Art. 42 para. 3 and its floor.
+// the quarter of the rate of Art. 42 para. 3 and its floor.
 type nidwaldenTariff struct {
 	Steps   []slice
 	Bound   int64
 	Flat    int64
-	Spouses int64
 	Quarter int64
 	Floor   int64
 }
 
 // nidwaldenTariffs is StG Art. 40 as in force in 2026, the amounts of GS 2026-007: 0 percent on the first 11 600
-// francs, 0.5 to 3.3 percent on the steps up to 166 000, 2.75 percent above it. The Steueramt's page calls this the
-// "Grundtarif"; Nidwalden has one tariff, and Art. 40 para. 2 divides the rate-setting income by 1.85 for spouses and
-// for a parent taxed alone. Art. 42 para. 3 takes a quarter of the rate, at least 0.5 percent.
+// francs, 0.5 to 3.3 percent on the steps up to 166 000, 2.75 percent above it. The Steueramt's page and the
+// Eidgenössische Steuerverwaltung's Steuermäppchen 2026, "Kapitalleistungen", both say the Grundtarif applies: a
+// quarter of the rate on the full capital benefit, at least 0.5 percent. Nidwalden has one tariff; the divisor of
+// Art. 40 para. 2 does not apply to a capital benefit.
 var nidwaldenTariffs = map[int]nidwaldenTariff{
 	2026: {
 		Steps: []slice{
@@ -30,7 +29,6 @@ var nidwaldenTariffs = map[int]nidwaldenTariff{
 		},
 		Bound:   166_000,
 		Flat:    275,
-		Spouses: 185,
 		Quarter: 4,
 		Floor:   50,
 	},
@@ -46,14 +44,10 @@ var nidwaldenRates = multipliersOf("nw_")
 
 // nidwaldenSimple is the simple tax on the capital benefits of one tax year, in Rappen: StG Art. 42 para. 1 taxes them
 // apart with a full yearly tax, para. 3 takes a quarter of Art. 40's rate with a floor of 0.5 percent, para. 4 grants
-// no deductions. The rate's income is the amount, or for spouses and a parent taxed alone the amount divided by 1.85
-// (Art. 40 para. 2), cut down to whole hundreds of francs as the Steueramt's Wegleitung does.
-func nidwaldenSimple(amount int64, married bool, year int) int64 {
+// no deductions. The Grundtarif applies to the full amount; married and single alike.
+func nidwaldenSimple(amount int64, _ bool, year int) int64 {
 	t := nidwaldenTariffs[edition(nidwaldenTariffs, year)]
 	income := amount * 100
-	if married {
-		income = whole100(amount * 100 * 100 / t.Spouses)
-	}
 	floor := amount * 100 * t.Floor / 10_000
 	if income <= 0 {
 		return floor

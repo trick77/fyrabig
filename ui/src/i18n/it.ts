@@ -520,10 +520,10 @@ export const it = {
     childrenYes: "Sì, provvede al loro sostentamento",
     noteParent:
       "Chi è tassato da solo, vive in comunione domestica con figli e provvede in modo essenziale al loro sostentamento paga secondo la tariffa dei coniugati. Per ogni figlio vale per un solo genitore.",
-    noteParentVaud:
-      "Chi è tassato da solo, vive in comunione domestica con figli e provvede in modo essenziale al loro sostentamento paga l’imposta federale secondo la tariffa dei coniugati. Il Cantone di Vaud non lo prevede per i prelievi in capitale.",
+    noteParentSpousesOnly:
+      "Chi è tassato da solo, vive in comunione domestica con figli e provvede in modo essenziale al loro sostentamento paga l’imposta federale secondo la tariffa dei coniugati. Per {{canton}}, questa tariffa non vale per i prelievi in capitale.",
     noteParentOneRate:
-      "Chi è tassato da solo, vive in comunione domestica con figli e provvede in modo essenziale al loro sostentamento paga l’imposta federale secondo la tariffa dei coniugati. Il Cantone di {{canton}} tassa i prelievi in capitale alla stessa aliquota per tutti.",
+      "Chi è tassato da solo, vive in comunione domestica con figli e provvede in modo essenziale al loro sostentamento paga l’imposta federale secondo la tariffa dei coniugati. Per {{canton}}, i prelievi in capitale sono tassati alla stessa aliquota per tutti.",
     noteAge:
       "Il Ticino converte un prelievo in capitale in una rendita secondo l’età e il sesso e lo tassa all’aliquota di questa rendita, almeno il 2 e al massimo il 3 per cento. L’età è l’anno del versamento meno l’anno di nascita.",
     noteThurgau:
@@ -589,7 +589,7 @@ export const it = {
     noteYearJoint:
       "Tutti i prelievi in capitale dello stesso anno vengono sommati e tassati insieme, per i coniugi e i partner registrati quelli di entrambi. Più alta è la somma, più alta è l’aliquota.",
     noteYearApart:
-      "Tutti i prelievi in capitale dello stesso anno vengono sommati e tassati insieme. La Confederazione somma quelli di entrambi i coniugi o partner registrati; il Cantone di {{canton}} tassa i prelievi di ogni persona separatamente. Più alta è la somma, più alta è l’aliquota.",
+      "Tutti i prelievi in capitale dello stesso anno vengono sommati e tassati insieme. La Confederazione somma quelli di entrambi i coniugi o partner registrati; per {{canton}}, ogni persona è tassata separatamente. Più alta è la somma, più alta è l’aliquota.",
     noteToday:
       "Il calcolo usa le tariffe e i moltiplicatori di oggi, anche per gli anni futuri. Entrambi cambiano di anno in anno.",
     noteVaries:

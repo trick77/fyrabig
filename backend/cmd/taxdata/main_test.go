@@ -441,7 +441,7 @@ func TestRunGathered(t *testing.T) {
 		}
 		return path
 	}
-	write("municipalities_2026-01-01.csv", []byte("2008,FR,Châtillon (FR)\n2053,FR,Belmont-Broye\n2055,FR,Cheyres-Châbles\n261,ZH,Zürich\n"))
+	write("municipalities_2026-01-01.csv", []byte("2008,FR,Châtillon (FR)\n2053,FR,Belmont-Broye\n2055,FR,Cheyres-Châbles\n5,ZH,Aeugst am Albis\n20,ZH,Dorf\n"))
 	communes := write("communes.xlsx", workbook(t, "Worksheet", [][]string{
 		{"", "", "Statistiques 2026"},
 		{"2053", "Belmont-Broye", "78.0"},
@@ -458,10 +458,20 @@ func TestRunGathered(t *testing.T) {
 		string(got) != "2008,6500,0,800,0,0\n2053,7800,900,850,0,0\n2055,7000,0,0,0,0\n" {
 		t.Errorf("%q, err %v", got, err)
 	}
+	// Only a canton whose list comes in several files reads labels; for the others a plain path may hold "=".
+	odd := filepath.Join(dir, "year=2026")
+	if err := os.MkdirAll(odd, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	series := filepath.Join(odd, "series.csv")
+	if err := os.WriteFile(series, []byte(zurichSeries), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := run([]string{"-canton", "ZH", "-multipliers", series, "-year", "2026", "-out", dir}); err != nil {
+		t.Errorf("a plain path holding \"=\": %v", err)
+	}
 	for name, args := range map[string][]string{
 		"a bare path for a canton of several files": {"-canton", "FR", "-multipliers", communes, "-year", "2026", "-out", dir},
-		"a label for a canton of one file": {"-canton", "ZH", "-multipliers",
-			"communes=" + write("series.csv", []byte(zurichSeries)), "-year", "2026", "-out", dir},
 		"a label missing": {"-canton", "FR", "-multipliers",
 			"communes=" + communes + ",catholic=" + catholic, "-year", "2026", "-out", dir},
 	} {

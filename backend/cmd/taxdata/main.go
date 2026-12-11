@@ -109,9 +109,6 @@ func run(args []string) error {
 				return fmt.Errorf("%s: %w", *multipliers, err)
 			}
 		} else {
-			if strings.Contains(*multipliers, "=") {
-				return fmt.Errorf("%s: a labelled list is only for a canton whose list comes in several files", *multipliers)
-			}
 			download, err := os.ReadFile(*multipliers) //nolint:gosec // as above
 			if err != nil {
 				return err

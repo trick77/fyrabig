@@ -525,10 +525,10 @@ export const fr = {
     childrenYes: "Oui, assure l’essentiel de l’entretien",
     noteParent:
       "Qui est imposé seul, fait ménage commun avec des enfants et assure l’essentiel de leur entretien paie selon le barème des couples mariés. Pour chaque enfant, cela ne vaut que pour un seul parent.",
-    noteParentVaud:
-      "Qui est imposé seul, fait ménage commun avec des enfants et assure l’essentiel de leur entretien paie l’impôt fédéral selon le barème des couples mariés. Le canton de Vaud ne le prévoit pas pour les retraits en capital.",
+    noteParentSpousesOnly:
+      "Qui est imposé seul, fait ménage commun avec des enfants et assure l’essentiel de leur entretien paie l’impôt fédéral selon le barème des couples mariés. Pour {{canton}}, ce barème ne s’applique pas aux retraits en capital.",
     noteParentOneRate:
-      "Qui est imposé seul, fait ménage commun avec des enfants et assure l’essentiel de leur entretien paie l’impôt fédéral selon le barème des couples mariés. Le canton de {{canton}} impose les retraits en capital au même taux pour tous.",
+      "Qui est imposé seul, fait ménage commun avec des enfants et assure l’essentiel de leur entretien paie l’impôt fédéral selon le barème des couples mariés. Pour {{canton}}, les retraits en capital sont imposés au même taux pour tous.",
     noteAge:
       "Le Tessin convertit un retrait en capital en rente selon l’âge et le sexe et l’impose au taux de cette rente, au moins 2 et au plus 3 pour cent. L’âge est l’année du versement moins l’année de naissance.",
     noteThurgau:
@@ -595,7 +595,7 @@ export const fr = {
     noteYearJoint:
       "Tous les retraits en capital de la même année sont additionnés et imposés ensemble, pour les couples mariés et les partenaires enregistrés ceux des deux. Plus la somme est élevée, plus le taux l’est.",
     noteYearApart:
-      "Tous les retraits en capital de la même année sont additionnés et imposés ensemble. La Confédération additionne ceux des deux conjoints ou partenaires enregistrés ; le canton de {{canton}} impose les retraits de chaque personne séparément. Plus la somme est élevée, plus le taux l’est.",
+      "Tous les retraits en capital de la même année sont additionnés et imposés ensemble. La Confédération additionne ceux des deux conjoints ou partenaires enregistrés ; pour {{canton}}, chaque personne est imposée séparément. Plus la somme est élevée, plus le taux l’est.",
     noteToday:
       "Le calcul utilise les barèmes et les coefficients d’aujourd’hui, aussi pour les années à venir. Les deux changent d’année en année.",
     noteVaries:

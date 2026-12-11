@@ -31,8 +31,12 @@ func baselCity(b []benefit, _ bool, year int, m *Multipliers, _ []string) (canto
 	for _, one := range b {
 		tax += progressive(one.amount*100, baselCityTariffs[edition(baselCityTariffs, year)]) / scale
 	}
-	// Without a municipality the canton's tax is that of the city, which levies no municipal tax.
-	if m == nil || m.Municipality == 0 {
+	// The canton levies half of everyone's tax; the other half is the city's full tax or the municipality's. Without
+	// a municipality, the canton's share is what is known; in the city it is the whole tax (§ 2 para. 3).
+	if m == nil {
+		return times(tax, baselCityShare[edition(baselCityShare, year)]), 0, 0
+	}
+	if m.Municipality == 0 {
 		return tax, 0, 0
 	}
 	return times(tax, baselCityShare[edition(baselCityShare, year)]), times(tax, m.Municipality), 0

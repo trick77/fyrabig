@@ -519,8 +519,8 @@ export const en = {
     childrenYes: "Yes, bears most of their upkeep",
     noteParent:
       "Whoever is taxed alone, lives with children in the same household and bears most of their upkeep pays at the tariff for married couples. For each child this holds for one parent only.",
-    noteParentVaud:
-      "Whoever is taxed alone, lives with children in the same household and bears most of their upkeep pays the federal tax at the tariff for married couples. The canton of Vaud does not provide for this on capital withdrawals.",
+    noteParentSpousesOnly:
+      "Whoever is taxed alone, lives with children in the same household and bears most of their upkeep pays the federal tax at the tariff for married couples. The canton of {{canton}} does not provide for this on capital withdrawals.",
     noteParentOneRate:
       "Whoever is taxed alone, lives with children in the same household and bears most of their upkeep pays the federal tax at the tariff for married couples. The canton of {{canton}} taxes capital withdrawals at the same rate for everyone.",
     noteAge:
