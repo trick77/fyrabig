@@ -70,6 +70,9 @@ type converter func(download []byte, year int, places map[string]int) ([]line, e
 //     https://www.sg.ch/steuern-finanzen/steuern/formulare-wegleitungen/einkommens-vermoegenssteuer-privatpersonen.html
 //   - SH: Kantonale Steuerverwaltung, "Steuerfüsse …", a PDF; what is read is its text, as "pdftotext -layout"
 //     writes it: https://sh.ch/CMS/get/file/7a9bb85b-3d02-4076-bec3-9f9936e71009
+//   - SO: Amt für Gemeinden, "Statistische Mitteilung Steuern und Gebühren …", a PDF; what is read is its text, as
+//     "pdftotext -layout" writes it:
+//     https://so.ch/fileadmin/internet/vwd/vwd-agem/pdf/Gemeindefinanzen/Statistik/2026/Statistische_Mitteilung_Steuern_und_Gebuehren_2026_V3.0.pdf
 //   - TG: Amt für Daten und Statistik, "Gesamtsteuerfüsse der Thurgauer Gemeinden", the CSV export:
 //     https://data.tg.ch/api/explore/v2.1/catalog/datasets/sk-stat-70/exports/csv
 //   - TI: Divisione delle contribuzioni, "Moltiplicatori d'imposta comunale", the page itself:
@@ -96,6 +99,7 @@ var cantons = map[string]converter{
 	"OW": Obwalden,
 	"SG": StGallen,
 	"SH": Schaffhausen,
+	"SO": Solothurn,
 	"TG": Thurgau,
 	"TI": Ticino,
 	"UR": Ur,
