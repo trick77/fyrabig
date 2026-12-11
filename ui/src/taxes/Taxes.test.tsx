@@ -580,6 +580,26 @@ describe("taxes", () => {
     expect(screen.queryByText(/Als Alter gilt/)).toBeNull();
   });
 
+  it("says what sets Thurgau apart", async () => {
+    await open(
+      { ...COUPLE, answers: { ...COUPLE.answers, canton: "TG" }, tax: ENTERED },
+      WORKED,
+    );
+    expect(
+      await screen.findByText(
+        /Steuergesetz des Kantons Thurgau § 39, Stand 2026/,
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(/Amt für Daten und Statistik des Kantons Thurgau/),
+    ).toBeVisible();
+    expect(screen.getByText(/einwohnerstärksten Ortsteile/)).toBeVisible();
+    cleanup();
+    // Another canton says nothing of Thurgau's parts.
+    await open(ZURICH, WORKED);
+    expect(screen.queryByText(/einwohnerstärksten Ortsteile/)).toBeNull();
+  });
+
   it("asks each of an unmarried couple for children, spouses not", async () => {
     const server = await open({
       ...COUPLE,

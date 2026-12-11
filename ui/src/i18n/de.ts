@@ -533,6 +533,8 @@ export const de = {
       "Wer allein besteuert wird, mit Kindern im gleichen Haushalt lebt und ihren Unterhalt zur Hauptsache bestreitet, zahlt beim Bund nach dem Tarif der Verheirateten. Der Kanton {{canton}} besteuert Kapitalbezüge für alle zum gleichen Satz.",
     noteAge:
       "Das Tessin rechnet einen Kapitalbezug nach Alter und Geschlecht in eine Rente um und besteuert ihn zum Satz dieser Rente, mindestens 2 und höchstens 3 Prozent. Als Alter gilt das Jahr der Auszahlung minus das Geburtsjahr.",
+    noteThurgau:
+      "Im Thurgau decken sich Schul- und Kirchgemeinden nicht mit den politischen Gemeinden. Gerechnet ist mit dem Gesamtsteuerfuss, den der Kanton für die Gemeinde ausweist: dem der einwohnerstärksten Ortsteile. Je nach Ortsteil weicht die Steuer davon ab.",
     choose: "Bitte wählen",
     confessions: {
       reformed: "Evangelisch-reformiert",
@@ -611,6 +613,7 @@ export const de = {
       GE: "Gesetz über die Besteuerung der natürlichen Personen des Kantons Genf (LIPP) Art. 41 und 45, Tarif {{year}}.",
       LU: "Steuergesetz des Kantons Luzern §§ 58 und 259f, Tarif {{year}}.",
       SG: "Steuergesetz des Kantons St. Gallen Art. 52, Stand {{year}}.",
+      TG: "Steuergesetz des Kantons Thurgau § 39, Stand {{year}}.",
       TI: "Steuergesetz des Kantons Tessin (LT) Art. 35 und 38, Tarif {{year}}; Umrechnung in eine Rente nach der Tabelle der ESTV (Kreisschreiben 3/2009 der Tessiner Steuerverwaltung).",
       VD: "Gesetz über die direkten Kantonssteuern des Kantons Waadt (LI) Art. 47 und 49, Tarif {{year}}.",
       ZH: "Steuergesetz des Kantons Zürich §§ 35 und 37, Tarif {{year}}.",
@@ -622,6 +625,7 @@ export const de = {
       GE: "Gemeindezuschläge {{year}}: Kanton Genf, Service des affaires communales.",
       LU: "Steuereinheiten {{year}}: Dienststelle Steuern des Kantons Luzern.",
       SG: "Steuerfüsse {{year}}: Kantonales Steueramt St. Gallen.",
+      TG: "Gesamtsteuerfüsse {{year}}: Amt für Daten und Statistik des Kantons Thurgau.",
       TI: "Gemeindesteuerfüsse {{year}}: Kanton Tessin, Divisione delle contribuzioni.",
       VD: "Gemeindesteuerfüsse {{year}}: Statistique Vaud.",
       ZH: "Steuerfüsse {{year}}: Statistisches Amt des Kantons Zürich.",

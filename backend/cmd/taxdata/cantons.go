@@ -43,6 +43,8 @@ type converter func(download []byte, year int, places map[string]int) ([]line, e
 //   - SG: Kantonales Steueramt, "Steuerfüsse der Gemeinden des Kantons St. Gallen im Jahr …", a PDF read like
 //     Aargau's. Linked from
 //     https://www.sg.ch/steuern-finanzen/steuern/formulare-wegleitungen/einkommens-vermoegenssteuer-privatpersonen.html
+//   - TG: Amt für Daten und Statistik, "Gesamtsteuerfüsse der Thurgauer Gemeinden", the CSV export:
+//     https://data.tg.ch/api/explore/v2.1/catalog/datasets/sk-stat-70/exports/csv
 //   - TI: Divisione delle contribuzioni, "Moltiplicatori d'imposta comunale", the page itself:
 //     https://www4.ti.ch/dfe/dc/sportello/moltiplicatori-comunali
 //   - VD: Statistique Vaud, "Taux d'imposition de 1990 à …, par commune" (T22.18_Taux-impot_depuis-1990.xlsx), from
@@ -56,6 +58,7 @@ var cantons = map[string]converter{
 	"GE": Geneva,
 	"LU": Lucerne,
 	"SG": StGallen,
+	"TG": Thurgau,
 	"TI": Ticino,
 	"VD": Vaud,
 	"ZH": Zurich,

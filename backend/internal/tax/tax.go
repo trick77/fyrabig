@@ -200,6 +200,7 @@ var cantons = map[string]canton{
 	},
 	"GE": {tax: geneva, rates: genevaRates, tariff: func(year int) int { return edition(genevaTariffs, year) }, churchless: true},
 	"SG": {tax: stGallen, rates: stGallenParishes, tariff: func(year int) int { return edition(stGallenRates, year) }},
+	"TG": {tax: thurgau, rates: thurgauMunicipal, tariff: func(year int) int { return edition(thurgauRates, year) }},
 	"VD": {tax: vaud, rates: vaudRates, tariff: func(year int) int { return edition(vaudTariffs, year) }, churchless: true, spousesOnly: true},
 	"ZH": {tax: zurich, rates: zurichRates, tariff: func(year int) int { return edition(zurichTariffs, year) }},
 }

@@ -525,6 +525,8 @@ export const en = {
       "Whoever is taxed alone, lives with children in the same household and bears most of their upkeep pays the federal tax at the tariff for married couples. The canton of {{canton}} taxes capital withdrawals at the same rate for everyone.",
     noteAge:
       "Ticino converts a capital withdrawal into a pension by age and sex and taxes it at the rate of that pension, at least 2 and at most 3 percent. The age is the year of payout less the year of birth.",
+    noteThurgau:
+      "In Thurgau the school and church parishes do not coincide with the political municipalities. The calculation uses the total multiplier the canton gives for the municipality: that of the most populous parts. Depending on the part of the municipality, the tax differs from it.",
     choose: "Please choose",
     confessions: {
       reformed: "Protestant Reformed",
@@ -604,6 +606,7 @@ export const en = {
       GE: "Act on the taxation of natural persons of the canton of Geneva (LIPP) Art. 41 and 45, tariff {{year}}.",
       LU: "Tax Act of the canton of Lucerne §§ 58 and 259f, tariff {{year}}.",
       SG: "Tax Act of the canton of St. Gallen Art. 52, as of {{year}}.",
+      TG: "Tax Act of the canton of Thurgau § 39, as of {{year}}.",
       TI: "Tax Act of the canton of Ticino (LT) Art. 35 and 38, tariff {{year}}; conversion into a pension by the table of the Federal Tax Administration (circular 3/2009 of the Ticino tax administration).",
       VD: "Act on direct cantonal taxes of the canton of Vaud (LI) Art. 47 and 49, tariff {{year}}.",
       ZH: "Tax Act of the canton of Zurich §§ 35 and 37, tariff {{year}}.",
@@ -615,6 +618,7 @@ export const en = {
       GE: "Communal surcharges {{year}}: canton of Geneva, Service des affaires communales.",
       LU: "Tax units {{year}}: Tax Department of the canton of Lucerne.",
       SG: "Multipliers {{year}}: Cantonal Tax Office of St. Gallen.",
+      TG: "Multipliers {{year}}: Statistical Office of the canton of Thurgau.",
       TI: "Communal multipliers {{year}}: canton of Ticino, Divisione delle contribuzioni.",
       VD: "Communal multipliers {{year}}: Statistique Vaud.",
       ZH: "Multipliers {{year}}: Statistical Office of the canton of Zurich.",
