@@ -824,6 +824,23 @@ describe("taxes", () => {
     ).toBeVisible();
   });
 
+  it("says where Fribourg's figures are from", async () => {
+    await open(
+      { ...COUPLE, answers: { ...COUPLE.answers, canton: "FR" }, tax: ENTERED },
+      WORKED,
+    );
+    expect(
+      await screen.findByText(
+        /Gesetz über die direkten Kantonssteuern des Kantons Freiburg \(DStG\) Art. 39, Tarif 2026/,
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        /Gemeindesteuerfüsse 2026: Kanton Freiburg, Amt für Gemeinden; Steuerfüsse der Pfarreien: Open Data des Kantons Freiburg/,
+      ),
+    ).toBeVisible();
+  });
+
   it("asks each of an unmarried couple for children, spouses not", async () => {
     const server = await open({
       ...COUPLE,

@@ -44,6 +44,11 @@ type converter func(download []byte, year int, places map[string]int) ([]line, e
 //     https://media.bs.ch/original_file/533ad44a44ceaf9be3374016c8f8bfecd7ab184a/18000-mb-np-ansaetze-devisenkurse-abzuege-freibetraege-v2026.pdf
 //   - GE: the canton's office for the communes, "Taux de centimes additionnels":
 //     https://www.ge.ch/document/fiscalite-communes-taux-centimes-additionnels
+//   - FR: Service des communes, "Coefficients et taux d'impôts" (label "communes"), the XLSX:
+//     https://www.fr.ch/cafcom/print/xls?rapport=coefficients_et_taux_impots&year=2026&entityType=COMMUNE
+//     and the Catholic and Reformed parish coefficients (labels "catholic" and "reformed") of the canton's open data:
+//     https://opendata.fr.ch/api/explore/v2.1/catalog/datasets/18_03_coefficients_impots_catholiques/exports/csv?use_labels=true
+//     https://opendata.fr.ch/api/explore/v2.1/catalog/datasets/18_03_coefficients_impots_reformes/exports/csv?use_labels=true
 //   - GL: Kantonale Steuerverwaltung, "Gemeinde- und Kirchensteuer …", a PDF; what is read is its text, as
 //     "pdftotext -layout" writes it: https://www.gl.ch/public/upload/assets/63795/004%20Gemeindezuschl%C3%A4ge%202026.pdf
 //   - GR: Steuerverwaltung, "Gemeindesteuerfüsse …", a PDF; what is read is its text, as "pdftotext -layout" writes
@@ -99,7 +104,16 @@ var cantons = map[string]converter{
 }
 
 func known() []string {
-	return slices.Sorted(maps.Keys(cantons))
+	names := slices.Collect(maps.Keys(cantons))
+	names = append(names, slices.Collect(maps.Keys(gathered))...)
+	slices.Sort(names)
+	return names
+}
+
+// gathered are the cantons whose list comes in several downloads, by label: run reads each label's file and passes
+// them to the converter together.
+var gathered = map[string]func(downloads map[string][]byte, year int, places map[string]int) ([]line, error){
+	"FR": Fribourg,
 }
 
 // written is the lines as package tax embeds them, by number:

@@ -430,6 +430,47 @@ func TestRun(t *testing.T) {
 	}
 }
 
+// A canton whose list comes in several downloads takes them as label=path pairs.
+func TestRunGathered(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name string, content []byte) string {
+		t.Helper()
+		path := filepath.Join(dir, name)
+		if err := os.WriteFile(path, content, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	write("municipalities_2026-01-01.csv", []byte("2008,FR,Châtillon (FR)\n2053,FR,Belmont-Broye\n2055,FR,Cheyres-Châbles\n261,ZH,Zürich\n"))
+	communes := write("communes.xlsx", workbook(t, "Worksheet", [][]string{
+		{"", "", "Statistiques 2026"},
+		{"2053", "Belmont-Broye", "78.0"},
+		{"2008", "Châtillon (FR)", "65.0"},
+		{"2055", "Cheyres-Châbles", "70.0"},
+	}))
+	catholic := write("catholic.csv", []byte("\ufeffAnnée;Commune id;Coefficient impôt revenu\r\n2026;2053;8.5\r\n2026;2008;8.0\r\n"))
+	reformed := write("reformed.csv", []byte("\ufeffAnnée;Commune id;Coefficient impôt revenu\r\n2026;2053;9.0\r\n"))
+	if err := run([]string{"-canton", "FR", "-multipliers",
+		"communes=" + communes + ",catholic=" + catholic + ",reformed=" + reformed, "-year", "2026", "-out", dir}); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := os.ReadFile(filepath.Join(dir, "fr_2026.csv")); err != nil ||
+		string(got) != "2008,6500,0,800,0,0\n2053,7800,900,850,0,0\n2055,7000,0,0,0,0\n" {
+		t.Errorf("%q, err %v", got, err)
+	}
+	for name, args := range map[string][]string{
+		"a bare path for a canton of several files": {"-canton", "FR", "-multipliers", communes, "-year", "2026", "-out", dir},
+		"a label for a canton of one file": {"-canton", "ZH", "-multipliers",
+			"communes=" + write("series.csv", []byte(zurichSeries)), "-year", "2026", "-out", dir},
+		"a label missing": {"-canton", "FR", "-multipliers",
+			"communes=" + communes + ",catholic=" + catholic, "-year", "2026", "-out", dir},
+	} {
+		if err := run(args); err == nil {
+			t.Errorf("%s: want an error", name)
+		}
+	}
+}
+
 // A list without numbers is matched by name against the directory already in the folder.
 func TestRunMatchesNamesAgainstTheDirectoryThere(t *testing.T) {
 	dir := t.TempDir()
