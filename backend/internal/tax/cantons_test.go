@@ -276,7 +276,7 @@ func TestVaud(t *testing.T) {
 
 func TestChurchlessCantons(t *testing.T) {
 	assets := []Asset{{Owner: Me, Kind: Fund, Amount: 500_000, Year: 2026}}
-	for canton, municipality := range map[string]int{"GE": 6621, "VD": 5586} {
+	for canton, municipality := range map[string]int{"GE": 6621, "NE": 6458, "VD": 5586} {
 		// No confession chosen: there is none to choose.
 		res := Compare(Inputs{Municipality: municipality, Assets: assets}, Household{Canton: canton})
 		if !res.Churchless || !res.Church || !res.Municipal || res.Plan == nil || res.Plan.Church != 0 || res.Plan.Municipality == 0 {

@@ -51,6 +51,7 @@ const SOURCED = [
   "GR",
   "JU",
   "LU",
+  "NE",
   "NW",
   "OW",
   "SG",
@@ -72,7 +73,7 @@ const APART = ["BL", "BS"];
 
 // The cantons whose churches levy no tax: no confession is asked for, from
 // the first render on and whatever becomes of the result.
-const CHURCHLESS = ["GE", "VD"];
+const CHURCHLESS = ["GE", "NE", "VD"];
 
 // Taxes is what drawing pension assets as capital costs in tax: where the
 // household lives, what it draws when, and its plan next to drawing

@@ -250,6 +250,7 @@ func TestDirectory(t *testing.T) {
 		"GR": {25_00, 135_00, 0, 30_00},
 		"JU": {100_00, 260_00, 0, 14_00},
 		"LU": {80_00, 250_00, 14_00, 50_00},
+		"NE": {55_00, 85_00, 0, 0},
 		"NW": {110_00, 260_00, 0, 60_00},
 		"OW": {370_00, 540_00, 0, 75_00},
 		"SG": {55_00, 160_00, 14_00, 30_00},
@@ -280,8 +281,8 @@ func TestDirectory(t *testing.T) {
 			t.Errorf("%s: %d sets of multipliers for %d municipalities", code, n, len(Municipalities(code)))
 		}
 	}
-	if len(cantons) != 19 {
-		t.Errorf("%d cantons are in, the ranges above cover 19", len(cantons))
+	if len(cantons) != 20 {
+		t.Errorf("%d cantons are in, the ranges above cover 20", len(cantons))
 	}
 }
 
