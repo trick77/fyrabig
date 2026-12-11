@@ -199,6 +199,7 @@ var cantons = map[string]canton{
 		unrecorded: []string{Reformed, Catholic, ChristCatholic},
 	},
 	"LU": {tax: lucerne, rates: lucerneRates, tariff: func(year int) int { return edition(lucerneTariffs, year) }},
+	"NW": {tax: nidwalden, rates: nidwaldenRates, tariff: func(year int) int { return edition(nidwaldenTariffs, year) }},
 	"TI": {
 		each: ticino, rates: ticinoRates, tariff: func(year int) int { return edition(ticinoTariffs, year) }, ages: true,
 		unrecorded: []string{Reformed, Catholic, ChristCatholic},
