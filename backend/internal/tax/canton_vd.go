@@ -27,7 +27,8 @@ var vaudTariffs = map[int][]slice{
 var vaudCoefficients = map[int]int64{2026: 155_00}
 
 // LI art. 43 para. 2 let. b: the parts of spouses living together, in tenths. Art. 49 para. 4 gives them the
-// quotient of spouses without children.
+// quotient of spouses without children, whether they have any or not; of a parent taxed alone (let. c: 1.3) it says
+// nothing, and such a parent is worked out with one part.
 const vaudSpouses = 18
 
 // vaudRates is the coefficients of Vaud's communes: Statistique Vaud, "Taux d'imposition de 1990 à 2026, par
