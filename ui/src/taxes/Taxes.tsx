@@ -67,6 +67,9 @@ export function Taxes({ profile, onChange, onNewer }: Props) {
   const places = useDirectory(canton);
   const directory = places.list;
   const churchless = CHURCHLESS.includes(canton);
+  // Whoever is taxed alone is asked for children: spouses have the tariff
+  // a parent gets anyway.
+  const alone = !joint(a);
   // What pension or capital has as the part drawn as capital, to take over.
   const funds = useResult(api.comparison, profile.revision, onNewer);
 
@@ -144,29 +147,52 @@ export function Taxes({ profile, onChange, onNewer }: Props) {
         )}
       </div>
       <div className="people">
-        {(churchless ? [] : people).map((who) => {
+        {(churchless && !alone ? [] : people).map((who) => {
           const key = who === "me" ? "confession" : "partnerConfession";
+          const parent = who === "me" ? "parent" : "partnerParent";
           return (
             <div className="person" key={who}>
-              <Choice
-                label={
-                  title(who)
-                    ? t("taxes.confessionOf", { name: name(who) })
-                    : t("taxes.confession")
-                }
-                value={inputs[key] ?? ""}
-                empty={t("taxes.choose")}
-                options={CONFESSIONS.map((c) => ({
-                  value: c,
-                  text: t(`taxes.confessions.${c}`),
-                }))}
-                onChange={(v) =>
-                  onChange((s) => ({
-                    ...s,
-                    [key]: (v || undefined) as Confession | undefined,
-                  }))
-                }
-              />
+              {alone && (
+                <Choice
+                  label={
+                    title(who)
+                      ? t("taxes.childrenOf", { name: name(who) })
+                      : t("taxes.children")
+                  }
+                  value={inputs[parent] ? "yes" : "no"}
+                  options={[
+                    { value: "no", text: t("taxes.childrenNo") },
+                    { value: "yes", text: t("taxes.childrenYes") },
+                  ]}
+                  onChange={(v) =>
+                    onChange((s) => ({
+                      ...s,
+                      [parent]: v === "yes" || undefined,
+                    }))
+                  }
+                />
+              )}
+              {churchless || (
+                <Choice
+                  label={
+                    title(who)
+                      ? t("taxes.confessionOf", { name: name(who) })
+                      : t("taxes.confession")
+                  }
+                  value={inputs[key] ?? ""}
+                  empty={t("taxes.choose")}
+                  options={CONFESSIONS.map((c) => ({
+                    value: c,
+                    text: t(`taxes.confessions.${c}`),
+                  }))}
+                  onChange={(v) =>
+                    onChange((s) => ({
+                      ...s,
+                      [key]: (v || undefined) as Confession | undefined,
+                    }))
+                  }
+                />
+              )}
             </div>
           );
         })}
@@ -262,6 +288,11 @@ export function Taxes({ profile, onChange, onNewer }: Props) {
       <h2>{t("taxes.notes")}</h2>
       <ul className="notes">
         <li>{t(joint(a) ? "taxes.noteYearJoint" : "taxes.noteYear")}</li>
+        {alone && (
+          <li>
+            {t(canton === "VD" ? "taxes.noteParentVaud" : "taxes.noteParent")}
+          </li>
+        )}
         <li>{t("taxes.noteToday")}</li>
         {current?.varies && (
           <li>

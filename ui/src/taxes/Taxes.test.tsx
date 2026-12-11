@@ -1,4 +1,5 @@
 import {
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -521,6 +522,29 @@ describe("taxes", () => {
     expect(screen.queryByText(/je nach Ortsteil/)).toBeNull();
   });
 
+  it("asks each of an unmarried couple for children, spouses not", async () => {
+    const server = await open({
+      ...COUPLE,
+      answers: { ...COUPLE.answers, canton: "VD", household: "unmarried" },
+    });
+    expect(screen.queryByLabelText(/Konfession/)).toBeNull();
+    expect(screen.getByLabelText("Kinder im Haushalt von Jan")).toBeVisible();
+    expect(
+      screen.getByText(
+        /Der Kanton Waadt sieht das für Kapitalbezüge nicht vor/,
+      ),
+    ).toBeVisible();
+    fireEvent.change(screen.getByLabelText("Kinder im Haushalt von Maria"), {
+      target: { value: "yes" },
+    });
+    await waitFor(() => expect(stored(server)?.partnerParent).toBe(true));
+    expect(stored(server)?.parent).toBeUndefined();
+    cleanup();
+    await open(ZURICH);
+    expect(screen.queryByLabelText(/Kinder im Haushalt/)).toBeNull();
+    expect(screen.queryByText(/Tarif der Verheirateten/)).toBeNull();
+  });
+
   it("plans one person without names, taxed alone", async () => {
     const single = {
       ...ZURICH,
@@ -531,6 +555,16 @@ describe("taxes", () => {
     expect(screen.queryByText(/Konfession von/)).toBeNull();
     expect(screen.queryByRole("group", { name: "Jan" })).toBeNull();
     expect(screen.queryByText(/bei Ehepaaren/)).toBeNull();
+    // Taxed alone: asked for children, which spouses are not.
+    expect(screen.getByText(/nach dem Tarif der Verheirateten/)).toBeVisible();
+    fireEvent.change(screen.getByLabelText("Kinder im Haushalt"), {
+      target: { value: "yes" },
+    });
+    await waitFor(() => expect(stored(server)?.parent).toBe(true));
+    fireEvent.change(screen.getByLabelText("Kinder im Haushalt"), {
+      target: { value: "no" },
+    });
+    await waitFor(() => expect(stored(server)?.parent).toBeUndefined());
     fireEvent.click(
       screen.getByRole("button", { name: "Guthaben hinzufügen" }),
     );
