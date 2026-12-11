@@ -801,6 +801,29 @@ describe("taxes", () => {
     ).toBeVisible();
   });
 
+  it("asks for no confession in Neuchâtel and names its sources", async () => {
+    // The tariff's periods run from 2024, the year the result names.
+    await open(
+      { ...COUPLE, answers: { ...COUPLE.answers, canton: "NE" }, tax: ENTERED },
+      {
+        ...WORKED,
+        churchless: true,
+        editions: { ...WORKED.editions, canton: 2024 },
+      },
+    );
+    expect(screen.queryByLabelText(/Konfession/)).toBeNull();
+    expect(
+      await screen.findByText(
+        /Gesetz über die direkten Steuern des Kantons Neuenburg \(LCdir\) Art. 40bquater und 42, Tarif 2024/,
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        /Gemeindekoeffizienten 2026: Kanton Neuenburg, Service des contributions/,
+      ),
+    ).toBeVisible();
+  });
+
   it("asks each of an unmarried couple for children, spouses not", async () => {
     const server = await open({
       ...COUPLE,

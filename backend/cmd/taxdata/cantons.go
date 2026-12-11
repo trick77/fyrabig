@@ -53,6 +53,8 @@ type converter func(download []byte, year int, places map[string]int) ([]line, e
 //     https://www.jura.ch/Htdocs/Files/v/df8873b29ac94b19ca37ba3cd2342e441d1d36d69901ca072f0552c0edab3822.pdf/quotites_2026.pdf
 //   - LU: Dienststelle Steuern, "Steuereinheiten …" for natural persons, a PDF read like Aargau's. Linked from
 //     https://steuern.lu.ch/publikationen/nav_einheiten_tarife
+//   - NE: Service des contributions, "Coefficients et barèmes", the page itself:
+//     https://www.ne.ch/themes/impots/coefficients-et-baremes
 //   - NW: Kantonales Steueramt, "Steuerfüsse … (natürliche Personen)", a PDF; what is read is its text, as
 //     "pdftotext -layout" writes it:
 //     https://www.steuern-nw.ch/app/uploads/2025/12/NW-1173433-v1-Steuerfuesse_2026.pdf
@@ -84,6 +86,7 @@ var cantons = map[string]converter{
 	"GR": Grisons,
 	"JU": Jura,
 	"LU": Lucerne,
+	"NE": Neuchatel,
 	"NW": Nidwalden,
 	"OW": Obwalden,
 	"SG": StGallen,
