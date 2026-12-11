@@ -47,6 +47,7 @@ const SOURCED = [
   "BL",
   "BS",
   "GE",
+  "FR",
   "GL",
   "GR",
   "JU",

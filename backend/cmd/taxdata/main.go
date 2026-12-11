@@ -3,6 +3,7 @@
 //
 //	go run ./cmd/taxdata -municipalities snapshot.csv -date 2026-01-01 -out internal/tax/data
 //	go run ./cmd/taxdata -canton BE -multipliers gemeindeanlagen_de_fr.xlsx -year 2026 -out internal/tax/data
+//	go run ./cmd/taxdata -canton FR -multipliers communes=a.xlsx,catholic=b.csv,reformed=c.csv -year 2026 -out internal/tax/data
 //
 // What a file stands for goes into its name; the one it replaces is removed. A list has to name every municipality
 // the directory of municipalities in -out has for the canton, and one without BFS numbers is matched against it by
@@ -42,7 +43,7 @@ func run(args []string) error {
 	municipalities := fs.String("municipalities", "", "BFS snapshot of the directory of municipalities (CSV)")
 	date := fs.String("date", "", "the day the snapshot stands for (YYYY-MM-DD)")
 	canton := fs.String("canton", "", "the canton -multipliers is of (two letters)")
-	multipliers := fs.String("multipliers", "", "the canton's list of multipliers, as downloaded")
+	multipliers := fs.String("multipliers", "", "the canton's list of multipliers, as downloaded; several as label=path,...")
 	year := fs.Int("year", 0, "the tax year to take the multipliers of")
 	out := fs.String("out", "", "directory to write to")
 	if err := fs.Parse(args); err != nil {
@@ -80,8 +81,9 @@ func run(args []string) error {
 		return errors.New("nothing to convert: name -municipalities or -multipliers")
 	}
 	if *multipliers != "" {
+		gather, several := gathered[*canton]
 		convert, ok := cantons[*canton]
-		if !ok {
+		if !several && !ok {
 			return fmt.Errorf("-multipliers needs -canton, one of %s", strings.Join(known(), ", "))
 		}
 		if *year <= 0 {
@@ -97,13 +99,26 @@ func run(args []string) error {
 		if err != nil {
 			return err
 		}
-		download, err := os.ReadFile(*multipliers) //nolint:gosec // as above
-		if err != nil {
-			return err
-		}
-		lines, err := convert(download, *year, places)
-		if err != nil {
-			return fmt.Errorf("%s: %w", *multipliers, err)
+		var lines []line
+		if several {
+			downloads, err := labelled(*multipliers)
+			if err != nil {
+				return err
+			}
+			if lines, err = gather(downloads, *year, places); err != nil {
+				return fmt.Errorf("%s: %w", *multipliers, err)
+			}
+		} else {
+			if strings.Contains(*multipliers, "=") {
+				return fmt.Errorf("%s: a labelled list is only for a canton whose list comes in several files", *multipliers)
+			}
+			download, err := os.ReadFile(*multipliers) //nolint:gosec // as above
+			if err != nil {
+				return err
+			}
+			if lines, err = convert(download, *year, places); err != nil {
+				return fmt.Errorf("%s: %w", *multipliers, err)
+			}
 		}
 		files = append(files, file{strings.ToLower(*canton) + "_", strconv.Itoa(*year), written(lines)})
 	}
@@ -113,6 +128,26 @@ func run(args []string) error {
 		}
 	}
 	return nil
+}
+
+// labelled reads a comma-separated list of label=path downloads.
+func labelled(list string) (map[string][]byte, error) {
+	downloads := map[string][]byte{}
+	for _, item := range strings.Split(list, ",") {
+		label, path, ok := strings.Cut(item, "=")
+		if !ok || label == "" || path == "" {
+			return nil, fmt.Errorf("%q: a labelled list is label=path,label=path", item)
+		}
+		if _, twice := downloads[label]; twice {
+			return nil, fmt.Errorf("label %q twice", label)
+		}
+		data, err := os.ReadFile(path) //nolint:gosec // the paths are the arguments of whoever runs it
+		if err != nil {
+			return nil, err
+		}
+		downloads[label] = data
+	}
+	return downloads, nil
 }
 
 // embedded is the directory of municipalities already in dir.
