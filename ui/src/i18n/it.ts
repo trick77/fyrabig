@@ -512,8 +512,12 @@ export const it = {
     confessionOf: "Confessione di {{name}}",
     children: "Figli nell’economia domestica",
     childrenOf: "Figli nell’economia domestica di {{name}}",
+    childrenHint:
+      "I figli nell’economia domestica determinano la tariffa se sei tassato da solo. Conta l’anno del prelievo, non oggi.",
+    childrenBoth:
+      "Per i figli comuni la tariffa più favorevole vale per uno solo di voi.",
     childrenNo: "No",
-    childrenYes: "Sì, provvede in modo essenziale",
+    childrenYes: "Sì, provvede al loro sostentamento",
     noteParent:
       "Chi è tassato da solo, vive in comunione domestica con figli e provvede in modo essenziale al loro sostentamento paga secondo la tariffa dei coniugati. Per ogni figlio vale per un solo genitore.",
     noteParentVaud:

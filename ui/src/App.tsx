@@ -325,6 +325,7 @@ export default function App() {
             ? {
                 ...p.tax,
                 partnerConfession: undefined,
+                partnerParent: undefined,
                 assets: p.tax.assets.filter((x) => x.owner !== "partner"),
               }
             : p.tax,

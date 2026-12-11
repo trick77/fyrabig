@@ -539,6 +539,13 @@ describe("taxes", () => {
     });
     await waitFor(() => expect(stored(server)?.partnerParent).toBe(true));
     expect(stored(server)?.parent).toBeUndefined();
+    expect(screen.getByText(/Es zählt das Jahr des Bezugs/)).toBeVisible();
+    // Both: common children count for one of them.
+    expect(screen.queryByText(/nur für einen von euch/)).toBeNull();
+    fireEvent.change(screen.getByLabelText("Kinder im Haushalt von Jan"), {
+      target: { value: "yes" },
+    });
+    expect(await screen.findByText(/nur für einen von euch/)).toBeVisible();
     cleanup();
     await open(ZURICH);
     expect(screen.queryByLabelText(/Kinder im Haushalt/)).toBeNull();
@@ -623,7 +630,12 @@ describe("taxes", () => {
   });
 
   it("drops the partner's pots with the partner", async () => {
-    const server = await open({ ...ZURICH, tax: ENTERED });
+    // Whether the partner lives with children goes too: a later one is
+    // someone else.
+    const server = await open({
+      ...ZURICH,
+      tax: { ...ENTERED, partnerParent: true },
+    });
     fireEvent.click(
       within(screen.getByRole("navigation", { name: "Hauptmenü" })).getByRole(
         "button",
