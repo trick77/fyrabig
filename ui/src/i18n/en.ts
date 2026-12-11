@@ -589,7 +589,7 @@ export const en = {
     noteYearJoint:
       "All capital withdrawals of the same year are added up and taxed together, for married couples and registered partners those of both. The higher the sum, the higher the rate.",
     noteYearApart:
-      "All capital withdrawals of the same year are added up and taxed together. The Confederation adds up those of both spouses or registered partners; the canton of Basel-Landschaft taxes each person's withdrawals on their own. The higher the sum, the higher the rate.",
+      "All capital withdrawals of the same year are added up and taxed together. The Confederation adds up those of both spouses or registered partners; the canton of {{canton}} taxes each person's withdrawals on their own. The higher the sum, the higher the rate.",
     noteToday:
       "This is worked out with today’s tariffs and multipliers, for future years too. Both change from year to year.",
     noteVaries:
@@ -603,6 +603,7 @@ export const en = {
       AG: "Tax Act of the canton of Aargau §§ 43 and 45, tariff {{year}}.",
       BE: "Tax Act of the canton of Bern Art. 44, tariff {{year}}.",
       BL: "Tax Act of the canton of Basel-Landschaft § 36, tariff {{year}}.",
+      BS: "Tax Act of the canton of Basel-Stadt §§ 39 and 228, tariff {{year}}.",
       GE: "Act on the taxation of natural persons of the canton of Geneva (LIPP) Art. 41 and 45, tariff {{year}}.",
       LU: "Tax Act of the canton of Lucerne §§ 58 and 259f, tariff {{year}}.",
       SG: "Tax Act of the canton of St. Gallen Art. 52, as of {{year}}.",
@@ -615,6 +616,7 @@ export const en = {
       AG: "Multipliers {{year}}: Cantonal Tax Office of Aargau.",
       BE: "Multipliers {{year}}: Tax Administration of the canton of Bern.",
       BL: "Multipliers {{year}}: Statistical Office of the canton of Basel-Landschaft.",
+      BS: "Multipliers {{year}} of Riehen and Bettingen: Tax Administration of Basel-Stadt. The city of Basel levies no municipal tax.",
       GE: "Communal surcharges {{year}}: canton of Geneva, Service des affaires communales.",
       LU: "Tax units {{year}}: Tax Department of the canton of Lucerne.",
       SG: "Multipliers {{year}}: Cantonal Tax Office of St. Gallen.",

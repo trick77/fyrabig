@@ -596,7 +596,7 @@ export const de = {
     noteYearJoint:
       "Alle Kapitalbezüge desselben Jahres werden zusammengezählt und gemeinsam besteuert, bei Ehepaaren und eingetragenen Partnern die von beiden. Je höher die Summe, desto höher der Satz.",
     noteYearApart:
-      "Alle Kapitalbezüge desselben Jahres werden zusammengezählt und gemeinsam besteuert. Beim Bund zählen bei Ehepaaren und eingetragenen Partnern die von beiden zusammen, der Kanton Basel-Landschaft besteuert die Bezüge jeder Person für sich. Je höher die Summe, desto höher der Satz.",
+      "Alle Kapitalbezüge desselben Jahres werden zusammengezählt und gemeinsam besteuert. Beim Bund zählen bei Ehepaaren und eingetragenen Partnern die von beiden zusammen, der Kanton {{canton}} besteuert die Bezüge jeder Person für sich. Je höher die Summe, desto höher der Satz.",
     noteToday:
       "Gerechnet ist mit den Tarifen und Steuerfüssen von heute, auch für künftige Jahre. Beides ändert sich von Jahr zu Jahr.",
     noteVaries:
@@ -610,6 +610,7 @@ export const de = {
       AG: "Steuergesetz des Kantons Aargau §§ 43 und 45, Tarif {{year}}.",
       BE: "Steuergesetz des Kantons Bern Art. 44, Tarif {{year}}.",
       BL: "Steuergesetz des Kantons Basel-Landschaft § 36, Tarif {{year}}.",
+      BS: "Steuergesetz des Kantons Basel-Stadt §§ 39 und 228, Tarif {{year}}.",
       GE: "Gesetz über die Besteuerung der natürlichen Personen des Kantons Genf (LIPP) Art. 41 und 45, Tarif {{year}}.",
       LU: "Steuergesetz des Kantons Luzern §§ 58 und 259f, Tarif {{year}}.",
       SG: "Steuergesetz des Kantons St. Gallen Art. 52, Stand {{year}}.",
@@ -622,6 +623,7 @@ export const de = {
       AG: "Steuerfüsse {{year}}: Kantonales Steueramt Aargau.",
       BE: "Steueranlagen {{year}}: Steuerverwaltung des Kantons Bern.",
       BL: "Steuerfüsse {{year}}: Statistisches Amt des Kantons Basel-Landschaft.",
+      BS: "Steuerfüsse {{year}} von Riehen und Bettingen: Steuerverwaltung Basel-Stadt. Die Stadt Basel erhebt keine Gemeindesteuer.",
       GE: "Gemeindezuschläge {{year}}: Kanton Genf, Service des affaires communales.",
       LU: "Steuereinheiten {{year}}: Dienststelle Steuern des Kantons Luzern.",
       SG: "Steuerfüsse {{year}}: Kantonales Steueramt St. Gallen.",

@@ -589,7 +589,7 @@ export const it = {
     noteYearJoint:
       "Tutti i prelievi in capitale dello stesso anno vengono sommati e tassati insieme, per i coniugi e i partner registrati quelli di entrambi. Più alta è la somma, più alta è l’aliquota.",
     noteYearApart:
-      "Tutti i prelievi in capitale dello stesso anno vengono sommati e tassati insieme. La Confederazione somma quelli di entrambi i coniugi o partner registrati; il Cantone di Basilea Campagna tassa i prelievi di ogni persona separatamente. Più alta è la somma, più alta è l’aliquota.",
+      "Tutti i prelievi in capitale dello stesso anno vengono sommati e tassati insieme. La Confederazione somma quelli di entrambi i coniugi o partner registrati; il Cantone di {{canton}} tassa i prelievi di ogni persona separatamente. Più alta è la somma, più alta è l’aliquota.",
     noteToday:
       "Il calcolo usa le tariffe e i moltiplicatori di oggi, anche per gli anni futuri. Entrambi cambiano di anno in anno.",
     noteVaries:
@@ -603,6 +603,7 @@ export const it = {
       AG: "Legge tributaria del Cantone di Argovia §§ 43 e 45, tariffa {{year}}.",
       BE: "Legge tributaria del Cantone di Berna art. 44, tariffa {{year}}.",
       BL: "Legge tributaria del Cantone di Basilea Campagna § 36, tariffa {{year}}.",
+      BS: "Legge tributaria del Cantone di Basilea Città §§ 39 e 228, tariffa {{year}}.",
       GE: "Legge sull’imposizione delle persone fisiche del Cantone di Ginevra (LIPP) art. 41 e 45, tariffa {{year}}.",
       LU: "Legge tributaria del Cantone di Lucerna §§ 58 e 259f, tariffa {{year}}.",
       SG: "Legge tributaria del Cantone di San Gallo art. 52, stato {{year}}.",
@@ -615,6 +616,7 @@ export const it = {
       AG: "Moltiplicatori {{year}}: Ufficio cantonale delle contribuzioni di Argovia.",
       BE: "Moltiplicatori {{year}}: Amministrazione delle contribuzioni del Cantone di Berna.",
       BL: "Moltiplicatori {{year}}: Ufficio di statistica del Cantone di Basilea Campagna.",
+      BS: "Moltiplicatori {{year}} di Riehen e Bettingen: Amministrazione delle contribuzioni di Basilea Città. La città di Basilea non riscuote imposte comunali.",
       GE: "Centesimi addizionali comunali {{year}}: Cantone di Ginevra, Service des affaires communales.",
       LU: "Unità d’imposta {{year}}: Servizio delle contribuzioni del Cantone di Lucerna.",
       SG: "Moltiplicatori {{year}}: Ufficio cantonale delle contribuzioni di San Gallo.",
