@@ -45,6 +45,8 @@ type converter func(download []byte, year int, places map[string]int) ([]line, e
 //     "pdftotext -layout" writes it: https://www.gl.ch/public/upload/assets/63795/004%20Gemeindezuschl%C3%A4ge%202026.pdf
 //   - LU: Dienststelle Steuern, "Steuereinheiten …" for natural persons, a PDF read like Aargau's. Linked from
 //     https://steuern.lu.ch/publikationen/nav_einheiten_tarife
+//   - OW: Steuerverwaltung, "Steuerfüsse …", the page itself:
+//     https://www.ow.ch/publikationen/8258
 //   - SG: Kantonales Steueramt, "Steuerfüsse der Gemeinden des Kantons St. Gallen im Jahr …", a PDF read like
 //     Aargau's. Linked from
 //     https://www.sg.ch/steuern-finanzen/steuern/formulare-wegleitungen/einkommens-vermoegenssteuer-privatpersonen.html
@@ -66,6 +68,7 @@ var cantons = map[string]converter{
 	"GE": Geneva,
 	"GL": Glarus,
 	"LU": Lucerne,
+	"OW": Obwalden,
 	"SG": StGallen,
 	"TG": Thurgau,
 	"TI": Ticino,

@@ -96,10 +96,10 @@ func TestParentTaxedAlone(t *testing.T) {
 			t.Errorf("%s: federal %d as a parent, %d alone", code, parent.Plan.Federal, alone.Plan.Federal)
 		}
 		// Zurich's floor of 2 percent holds on either tariff at this amount; Lucerne, Basel-Landschaft, Basel-Stadt,
-		// Uri and Glarus have one rate for all.
+		// Uri, Glarus and Obwalden have one rate for all.
 		lower := parent.Plan.Canton < alone.Plan.Canton
 		same := c.spousesOnly || code == "ZH" || code == "LU" || code == "BL" || code == "BS" || code == "UR" ||
-			code == "GL"
+			code == "GL" || code == "OW"
 		if parent.Plan.Canton != francs(married) || lower == same {
 			t.Errorf("%s: canton %d as a parent, %d alone", code, parent.Plan.Canton, alone.Plan.Canton)
 		}
