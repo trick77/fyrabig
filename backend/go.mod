@@ -6,7 +6,7 @@ require (
 	github.com/ncruces/go-sqlite3 v0.39.0
 	github.com/trick77/ship/kit v0.26.0
 	github.com/trick77/ship/kit/auth v0.4.7
-	golang.org/x/crypto v0.61.0
+	golang.org/x/crypto v0.62.0
 )
 
 require (
