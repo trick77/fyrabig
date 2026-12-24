@@ -20,6 +20,9 @@ type Routes struct {
 	API func(mux *http.ServeMux)
 	// Hosts are the names the server answers to besides the loopback ones (Config.Hosts).
 	Hosts []string
+	// TrustedProxies is the number of proxies the access log looks past for the caller's address
+	// (Config.TrustedProxies); without it every line would name the proxy.
+	TrustedProxies int
 	// Ready are the readiness checks.
 	Ready []httpx.Check
 }
@@ -42,7 +45,8 @@ func Build(rt Routes) http.Handler {
 	}
 	// SecurityHeaders sits outside Recover, so a panic's 500 keeps its headers.
 	return httpx.Chain(mux,
-		httpx.AccessLog(slog.Default(), httpx.AccessLogOptions{}),
+		httpx.AccessLog(slog.Default(), httpx.AccessLogOptions{
+			ClientIP: func(r *http.Request) string { return httpx.ClientIP(r, rt.TrustedProxies) }}),
 		httpx.SecurityHeadersWith(httpx.SecurityOptions{HTMLOnly: true,
 			NoIndex: func(p string) bool { return strings.HasPrefix(p, "/api/") }}),
 		httpx.Recover(slog.Default()),
