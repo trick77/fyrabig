@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"slices"
 	"strings"
@@ -297,10 +298,26 @@ func (a *API) load(ctx context.Context) (Profile, error) {
 		return p, err
 	}
 	if err := json.Unmarshal([]byte(row.Doc), &p); err != nil {
-		return p, err
+		return p, docError(err)
 	}
 	p.Revision = row.Revision
 	return p, nil
+}
+
+// docError says where a stored document is broken without quoting it: the error ends up in the log, and
+// encoding/json's own names the value, which is an amount or an answer of the household.
+func docError(err error) error {
+	var (
+		wrongType *json.UnmarshalTypeError
+		syntax    *json.SyntaxError
+	)
+	switch {
+	case errors.As(err, &wrongType):
+		return fmt.Errorf("stored profile: %s is no %s", wrongType.Field, wrongType.Type)
+	case errors.As(err, &syntax):
+		return fmt.Errorf("stored profile: malformed JSON at byte %d", syntax.Offset)
+	}
+	return errors.New("stored profile: unreadable")
 }
 
 // Parse reads a profile as a client sends it and reports what is wrong with it.
