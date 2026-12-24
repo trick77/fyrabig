@@ -1,10 +1,12 @@
 package profile
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -12,6 +14,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/trick77/ship/kit/logging"
 
 	"github.com/trick77/fyrabig/backend/internal/account"
 	"github.com/trick77/fyrabig/backend/internal/ahv"
@@ -745,6 +749,43 @@ func TestAHVStoreFailureIs500(t *testing.T) {
 	mux.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/ahv", nil))
 	if w.Code != http.StatusInternalServerError {
 		t.Errorf("status=%d, want 500", w.Code)
+	}
+}
+
+// The log gets the place of the damage, never the household's figures or names.
+func TestBrokenDocumentIsLoggedWithoutItsValues(t *testing.T) {
+	for name, tc := range map[string]struct{ doc, secret, want string }{
+		"fraction": {`{"pension":{"me":{"capital":654321.5}}}`, "654321", "pension.me.capital is no int64"},
+		"text":     {`{"started":"Muster"}`, "Muster", "started is no bool"},
+		"cut":      {`{"answers":{"name":"Muster`, "Muster", "malformed JSON at byte"},
+		"garbled":  {`Muster`, "M", "malformed JSON at byte 1"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			var buf bytes.Buffer
+			prev := slog.Default()
+			t.Cleanup(func() { slog.SetDefault(prev) })
+			if _, err := logging.Setup(logging.Options{Format: logging.ECS, Service: "test", Writer: &buf}); err != nil {
+				t.Fatal(err)
+			}
+			mux := http.NewServeMux()
+			(&API{Store: broken{doc: tc.doc}}).Register(mux, signedIn)
+			w := call(mux, http.MethodGet, "")
+			if w.Code != http.StatusInternalServerError || strings.Contains(w.Body.String(), "stored profile") {
+				t.Errorf("status=%d body=%s, want a 500 without the cause", w.Code, w.Body)
+			}
+			var line map[string]any
+			if err := json.Unmarshal(buf.Bytes(), &line); err != nil {
+				t.Fatalf("%v: %s", err, buf.String())
+			}
+			msg, _ := line["error.message"].(string)
+			if line["message"] != "request failed" || !strings.Contains(msg, tc.want) || strings.Contains(msg, tc.secret) {
+				t.Errorf("line=%s, want %q and no %q", buf.String(), tc.want, tc.secret)
+			}
+		})
+	}
+	// Anything else encoding/json may report is not quoted either.
+	if err := docError(errors.New("bad value 654321")); strings.Contains(err.Error(), "654321") {
+		t.Errorf("err=%v quotes the value", err)
 	}
 }
 
