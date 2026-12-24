@@ -6,6 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -14,7 +15,6 @@ import (
 	"github.com/trick77/ship/kit/httpx"
 	"github.com/trick77/ship/kit/logging"
 	"github.com/trick77/ship/kit/run"
-	"github.com/trick77/ship/kit/version"
 
 	"github.com/trick77/fyrabig/backend/internal/account"
 	"github.com/trick77/fyrabig/backend/internal/app"
@@ -31,6 +31,11 @@ var healthcheckFlag = flag.Bool("healthcheck", false, "probe the local /readyz a
 
 func main() {
 	flag.Parse()
+	// Before the configuration is read, at the default level: a bad one is reported in the same format.
+	if err := setupLog(""); err != nil {
+		slog.Error("logging setup", logging.Err(err))
+		os.Exit(1)
+	}
 	cfg, err := app.LoadConfig(os.Getenv)
 	if err != nil {
 		slog.Error("config", logging.Err(err))
@@ -43,10 +48,17 @@ func main() {
 		slog.Error("fatal", logging.Err(err))
 		os.Exit(1)
 	}
+	slog.Info("stopped")
+}
+
+func setupLog(level string) error {
+	_, err := logging.Setup(logging.Options{Level: level, LevelVar: "BACKEND_LOG_LEVEL",
+		Format: logging.ECS, Service: "fyrabig"})
+	return err
 }
 
 func serve(cfg app.Config) error {
-	if _, err := logging.Setup(logging.Options{Level: cfg.LogLevel, LevelVar: "BACKEND_LOG_LEVEL"}); err != nil {
+	if err := setupLog(cfg.LogLevel); err != nil {
 		return err
 	}
 	ctx, stop := run.Context(context.Background())
@@ -87,9 +99,11 @@ func serve(cfg app.Config) error {
 			accounts.Register(mux)
 			profiles.Register(mux, accounts.Require)
 		},
-		Hosts: cfg.Hosts,
-		Ready: []httpx.Check{{Name: "db", Run: st.Ping}},
+		Hosts:          cfg.Hosts,
+		TrustedProxies: cfg.TrustedProxies,
+		Ready:          []httpx.Check{{Name: "db", Run: st.Ping}},
 	}))
-	slog.Info("listening", "addr", cfg.Addr, "version", version.String())
-	return httpx.Serve(ctx, srv, httpDrain)
+	return httpx.ServeReady(ctx, srv, httpDrain, func(a net.Addr) {
+		slog.Info("started", "addr", a.String())
+	})
 }

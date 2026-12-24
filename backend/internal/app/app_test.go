@@ -1,11 +1,16 @@
 package app
 
 import (
+	"bytes"
+	"encoding/json"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/trick77/ship/kit/logging"
 )
 
 func vars(m map[string]string) func(string) string { return func(k string) string { return m[k] } }
@@ -97,6 +102,35 @@ func TestBuild(t *testing.T) {
 	if w := do(h, "GET", "/api/profile", nil); w.Header().Get("X-Robots-Tag") == "" ||
 		w.Header().Get("X-Content-Type-Options") != "nosniff" {
 		t.Errorf("headers on the API: %v", w.Header())
+	}
+}
+
+// The access line names the caller, one address, not the proxy in front nor what the caller claims to be; and never
+// the query.
+func TestAccessLogNamesTheCaller(t *testing.T) {
+	for _, tc := range []struct {
+		proxies int
+		want    string
+	}{{0, "192.0.2.1"}, {1, "203.0.113.7"}} {
+		var buf bytes.Buffer
+		prev := slog.Default()
+		t.Cleanup(func() { slog.SetDefault(prev) })
+		if _, err := logging.Setup(logging.Options{Level: "debug", Format: logging.ECS, Service: "test",
+			Writer: &buf}); err != nil {
+			t.Fatal(err)
+		}
+		h := Build(Routes{UI: echo("ui"), Hosts: []string{"example.com"}, TrustedProxies: tc.proxies})
+		w := do(h, "GET", "/?name=Muster", map[string]string{"X-Forwarded-For": "198.51.100.9, 203.0.113.7"})
+		if w.Code != http.StatusOK {
+			t.Fatalf("status=%d", w.Code)
+		}
+		var line map[string]any
+		if err := json.Unmarshal(buf.Bytes(), &line); err != nil {
+			t.Fatalf("%v: %s", err, buf.String())
+		}
+		if line["message"] != "http_request" || line["client.ip"] != tc.want || strings.Contains(buf.String(), "Muster") {
+			t.Errorf("%d proxies: %s, want client.ip %s and no query", tc.proxies, buf.String(), tc.want)
+		}
 	}
 }
 
