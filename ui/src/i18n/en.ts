@@ -34,14 +34,14 @@ export const en = {
       "Your details were changed somewhere else in the meantime. You now see the current state; your last entry was not saved.",
     dismiss: "Close message",
     retry: "Try again",
-    expired: "You are no longer signed in. Please sign in again.",
+    expired: "You are no longer logged in. Please log in again.",
     noSession:
-      "Signing in worked, but your browser did not keep it. Under this address that takes HTTPS.",
+      "Logging in worked, but your browser did not keep it. Under this address that takes HTTPS.",
     failed: "That did not work. Please try again.",
   },
   account: {
-    signIn: "Sign in",
-    signOut: "Sign out",
+    signIn: "Log in",
+    signOut: "Log out",
     email: "Email address",
     password: "Password",
     newPassword: "New password",
@@ -53,7 +53,7 @@ export const en = {
       lead: "That was the last question. Thank you, {{name}}.",
       why: "So far your answers are in this browser only. Create an account now: then they stay saved, and you reach your overview from any device.",
       noMail:
-        "The address is your sign-in name. fyrabig never sends you an email.",
+        "The address is your login name. fyrabig never sends you an email.",
       go: "Create account",
     },
     recoveryCode: {
@@ -66,7 +66,7 @@ export const en = {
       go: "I have noted it",
     },
     login: {
-      title: "Sign in",
+      title: "Log in",
       forgot: "Forgot your password?",
       fresh: "No account yet?",
       start: "Answer a few questions first",
@@ -75,24 +75,24 @@ export const en = {
       title: "Set a new password",
       text: "You need your recovery code: the last one you noted.",
       go: "Set password",
-      back: "Back to sign-in",
+      back: "Back to login",
     },
     manage: {
       title: "Account",
-      as: "You are signed in as {{email}}.",
+      as: "You are logged in as {{email}}.",
       back: "Back to your details",
       change: "Change password",
       changed:
-        "Your password is changed. You are now signed out on other devices.",
+        "Your password is changed. You are now logged out on other devices.",
       code: "Recovery code",
       codeText:
         "If you no longer have the code, create a new one here. The previous one stops working.",
       codePassword: "Password for the new code",
       codeGo: "Create a new code",
-      everywhere: "Sign out everywhere",
+      everywhere: "Log out everywhere",
       everywhereText:
-        "Signs you out on every device, this one too. “Sign out” at the foot of the page only covers this browser.",
-      everywhereGo: "Sign out on all devices",
+        "Logs you out on every device, this one too. “Log out” at the foot of the page only covers this browser.",
+      everywhereGo: "Log out on all devices",
       remove: "Delete account",
       removeText:
         "Deletes your account and everything in it. This cannot be undone.",
