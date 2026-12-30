@@ -26,7 +26,7 @@ services:
     read_only: true
     cap_drop: [ALL]
     security_opt:
-      - no-new-privileges:true
+      - no-new-privileges=true
     # Nothing from .env: that file is production's (PUBLIC_FQDN), and here no name but localhost applies. No proxy
     # in front, so none is trusted.
     environment:
