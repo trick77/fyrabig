@@ -188,7 +188,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the first load
+    // oxlint-disable-next-line react/set-state-in-effect -- the first load
     void fetchProfile();
   }, [fetchProfile]);
 
