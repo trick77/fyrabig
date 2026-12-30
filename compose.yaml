@@ -19,7 +19,7 @@ services:
     read_only: true
     cap_drop: [ALL]
     security_opt:
-      - no-new-privileges:true
+      - no-new-privileges=true
     environment:
       # The one name the server answers to besides localhost: the one Traefik routes. Under it the session cookie is
       # Secure.
