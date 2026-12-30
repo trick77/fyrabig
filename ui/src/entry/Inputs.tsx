@@ -48,7 +48,7 @@ function useFocus<T extends HTMLElement>() {
 // clean is a name as stored: pasted tabs and line breaks become spaces (the
 // server refuses control characters), runs of space one, none at the ends.
 export const clean = (s: string): string =>
-  // eslint-disable-next-line no-control-regex -- control characters are the point
+  // oxlint-disable-next-line no-control-regex -- control characters are the point
   s.replace(/[\u0000-\u001f\u007f\s]+/g, " ").trim();
 
 function LineInput({ q, answers, onAnswer }: Props) {
